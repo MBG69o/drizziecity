@@ -114,3 +114,7 @@ Se não souber qual é, envie um sample da tabela Accounts (hash + salt) para an
 ## Licença
 
 Privado
+
+## FF Rooms API
+
+A pasta [`ff-rooms-api/`](ff-rooms-api/README.md) contém uma API independente para gerenciar salas personalizadas de Free Fire (criar, configurar modo/tempo/rounds, iniciar, pausar, lançar resultados e fechar).
