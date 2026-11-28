@@ -131,6 +131,55 @@ function RB(w, h, d, r) {
 // para-lama em arco (meia casca de cilindro, metade de cima)
 const ARC = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true, 0, Math.PI);
 
+// superfície "loft": seções em retângulo de cantos arredondados (laterais + teto) ao longo de z.
+// secs: [z, meiaLargura, yBase, yTopo, raio] em z crescente. Tampa traseira/dianteira opcionais.
+function loft(secs, o = {}) {
+  const AS = 6;
+  const prof = (hw, y0, y1, r) => {
+    r = Math.min(r, hw * 0.9, (y1 - y0) * 0.9);
+    const pts = [[hw, y0]];
+    for (let i = 0; i <= AS; i++) { const a = (i / AS) * Math.PI / 2; pts.push([hw - r + Math.cos(a) * r, y1 - r + Math.sin(a) * r]); }
+    for (let i = 0; i <= AS; i++) { const a = Math.PI / 2 + (i / AS) * Math.PI / 2; pts.push([-hw + r + Math.cos(a) * r, y1 - r + Math.sin(a) * r]); }
+    pts.push([-hw, y0]);
+    return pts;
+  };
+  const rings = secs.map(([z, hw, y0, y1, r]) => prof(hw, y0, y1, r).map(([x, y]) => [x, y, z]));
+  const m = rings[0].length, n = rings.length;
+  const pos = [], uv = [], idx = [];
+  const zs = secs[0][0], ze = secs[n - 1][0];
+  let ylo = Infinity, yhi = -Infinity;
+  for (const r of rings) for (const v of r) { ylo = Math.min(ylo, v[1]); yhi = Math.max(yhi, v[1]); }
+  // UV como no extrude: u ao longo do comprimento, v na altura (sujeira de baixo para cima)
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = rings[i][j]; pos.push(...v); uv.push((v[2] - zs) / (ze - zs || 1), (v[1] - ylo) / (yhi - ylo || 1)); }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) {
+    const a = i * m + j, b = a + 1, c = a + m, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const out = [g];
+  const cap = (ring, front) => {
+    const cy = (ring[0][1] + ring[Math.floor(m / 2)][1]) / 2, cz = ring[0][2];
+    const p = [0, cy, cz], P2 = [], U = [];
+    for (let j = 0; j < m; j++) {
+      const a = ring[j], b = ring[(j + 1) % m];
+      const tri = front ? [p, a, b] : [p, b, a];
+      for (const v of tri) { P2.push(...v); U.push(0.5 + v[0] * 0.1, 0.5); }
+    }
+    const cg = new THREE.BufferGeometry();
+    cg.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3));
+    cg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    cg.computeVertexNormals();
+    out.push(cg);
+  };
+  if (o.capBack) cap(rings[0], false);
+  if (o.capFront) cap(rings[n - 1], true);
+  return out;
+}
+
 // perfil lateral (z,y) extrudado na largura (x) com bordas arredondadas
 function extrude(draw, width, bevel = 0.06, segs = 3) {
   const sh = new THREE.Shape();
@@ -348,9 +397,19 @@ export function buildTruck(def) {
     ex(P, extrude((s) => { s.moveTo(f - 0.42, Y(2.06)); s.lineTo(f + 0.04, Y(2.0)); s.lineTo(f + 0.04, Y(1.95)); s.lineTo(f - 0.42, Y(2.0)); }, cabW - 0.12, 0.015, 1));
     for (let i = -2; i <= 2; i++) box(AM, 0.13, 0.06, 0.08, i * 0.34, Y(2.06), f - 0.12);
     // grade com frisos e emblema
-    box(GR, cabW * 0.68, 0.55 * k, 0.03, 0, Y(0.62), f + 0.03, -0.05);
-    for (const y of [0.42, 0.62, 0.82]) box(C, cabW * 0.7, 0.035, 0.035, 0, Y(y), f + 0.05);
-    box(C, 0.24, 0.24, 0.04, 0, Y(0.98), f + 0.02, 0, 0, Math.PI / 4);
+    const gw = cabW * 0.8, gh = 0.66 * k, gy = Y(0.6);
+    box(GR, gw, gh, 0.03, 0, gy, f + 0.02);
+    box(D, gw - 0.04, gh - 0.04, 0.02, 0, gy, f + 0.005);
+    for (const y of [-0.22, -0.07, 0.08, 0.23]) box(C, gw - 0.06, 0.045, 0.05, 0, gy + y * k, f + 0.05);
+    for (const sd of [-1, 1]) box(C, 0.06, gh + 0.06, 0.06, sd * gw / 2, gy, f + 0.04);
+    box(C, gw + 0.06, 0.06, 0.06, 0, gy + gh / 2, f + 0.04);
+    box(C, gw + 0.06, 0.06, 0.06, 0, gy - gh / 2, f + 0.04);
+    rbox(C, 0.36, 0.12, 0.05, 0, Y(1.0), f + 0.02, 0.03);
+    // borracha do para-brisa, defletores de canto e placa
+    slantQuad(D, f - 0.1, Y(1.05), f - 0.42, Y(2.03), cabW - 0.2, 0.068);
+    for (const sd of [-1, 1]) box(P, 0.04, Y(1.95) - Y(0.25), 0.3, sd * (W2 + 0.05), (Y(1.95) + Y(0.25)) / 2, f - 0.2, 0, sd * 0.55, 0);
+    box(D, 0.58, 0.18, 0.02, 0, H - 0.34, f + 0.215);
+    box(AL, 0.52, 0.14, 0.02, 0, H - 0.34, f + 0.225);
     // para-choque esculpido, faróis, piscas e neblina
     ex(D, extrude((s) => {
       s.moveTo(f - 0.35, H - 0.55); s.lineTo(f + 0.05, H - 0.55);
@@ -360,6 +419,7 @@ export function buildTruck(def) {
     for (const sd of [-1, 1]) {
       LP.quad([sd * (W2 - 0.12) - (sd > 0 ? 0.62 : 0), H - 0.2, f + 0.235], [sd * (W2 - 0.12) + (sd > 0 ? 0 : 0.62), H - 0.2, f + 0.235], [sd * (W2 - 0.12) + (sd > 0 ? 0 : 0.62), H + 0.06, f + 0.2], [sd * (W2 - 0.12) - (sd > 0 ? 0.62 : 0), H + 0.06, f + 0.2], [0, 0, 1], [0, 0, 1, 0, 1, 1, 0, 1]);
       cyl(LI, 0.075, 0.04, sd * (W2 - 0.4), H - 0.42, f + 0.235, Math.PI / 2, 0, 0, 12);
+      box(AM, 0.14, 0.2, 0.04, sd * (W2 - 0.02), H - 0.07, f + 0.17, 0, sd * 0.6, 0);
       // para-lama dianteiro
       D.add(ARC, mat(sd * (W2 - 0.25), wr, wb, 0, 0, Math.PI / 2, wr + 0.12, 0.44, wr + 0.12));
       // degraus atrás da roda
@@ -392,87 +452,116 @@ export function buildTruck(def) {
     IN.add(sw, mat(0.55, Y(1.18), f - 0.72, 0.55, 0, 0));
     for (const sd of [-1, 1]) { box(IN, 0.55, 0.15, 0.55, sd * 0.55, Y(0.55), f - 1.25); box(IN, 0.55, 0.75, 0.12, sd * 0.55, Y(0.95), f - 1.55, -0.15); }
   } else {
-    // ===== bicudo (capô longo) =====
-    const hf = zf, hoodL = 2.05, hb = hf - hoodL, hoodW = cabW * 0.64;
+    // ===== bicudo (capô longo) — superfícies curvas (loft) =====
+    const hf = zf, hb = hf - 2.15;
     cf = hb;
-    const sleeperL = hi ? 1.9 : 1.2;
+    const sleeperL = hi ? 2.0 : 1.3;
     cabBack = cf - 1.8 - sleeperL;
-    ex(P, extrude((s) => {
-      s.moveTo(hb, H - 0.15); s.lineTo(hf - 0.1, H - 0.15); s.lineTo(hf, H - 0.05);
-      s.lineTo(hf, Y(1.0));
-      s.quadraticCurveTo(hf, Y(1.18), hf - 0.28, Y(1.21));
-      s.lineTo(hb, Y(1.36)); s.lineTo(hb, H - 0.15);
-    }, hoodW, 0.12));
-    // grade alta cromada, enfeite do capô
-    rbox(C, hoodW * 0.9, 1.12 * k, 0.12, 0, Y(0.48), hf + 0.15, 0.04);
-    box(GR, hoodW * 0.76, 1.0 * k, 0.03, 0, Y(0.48), hf + 0.22);
-    box(C, 0.08, 0.12, 0.28, 0, Y(1.27), hf - 0.15);
-    // para-lamas envolventes
-    const R = wr + 0.14;
+    const top = hi ? Y(3.1) : Y(2.45);
+    const roofY = Y(2.24);
+    const lf = (b, secs, o) => { for (const g of loft(secs, o)) b.add(g, mat(0, 0, 0)); };
+    // capô: afunila e desce para a frente, cantos bem arredondados
+    lf(P, [[hb, 0.99, Y(0.2), Y(1.4), 0.34], [hb + 0.8, 0.97, Y(0.2), Y(1.34), 0.34], [hf - 0.55, 0.91, Y(0.2), Y(1.2), 0.3], [hf - 0.16, 0.85, Y(0.2), Y(1.11), 0.22]]);
+    // vão do motor (escuro) entre os para-lamas
+    box(D, 1.5, 0.75, 1.9, 0, 0.98, hf - 1.15);
+    // grade alta: moldura cromada + colmeia + emblema
+    lf(C, [[hf - 0.2, 0.88, 0.58, Y(1.13), 0.2], [hf + 0.05, 0.86, 0.58, Y(1.1), 0.18]], { capFront: false });
+    box(GR, 1.5, Y(1.02) - 0.66, 0.03, 0, (Y(1.02) + 0.66) / 2, hf + 0.02);
+    for (let x = -0.66; x <= 0.67; x += 0.165) box(C, 0.025, Y(1.02) - 0.66, 0.04, x, (Y(1.02) + 0.66) / 2, hf + 0.04);
+    box(C, 1.62, 0.07, 0.08, 0, Y(1.06), hf + 0.05);
+    box(C, 1.62, 0.07, 0.08, 0, 0.64, hf + 0.05);
+    rbox(C, 0.32, 0.1, 0.06, 0, Y(0.95), hf + 0.08, 0.03);
+    box(C, 0.05, 0.1, 0.3, 0, Y(1.17), hf - 0.3); // enfeite do capô
+    // para-lamas envolventes, com saia até o degrau
+    const R = wr + 0.15;
     for (const sd of [-1, 1]) {
       ex(P, extrude((s) => {
-        s.moveTo(wb + R * Math.cos(-0.35), wr + R * Math.sin(-0.35));
-        s.absarc(wb, wr, R, -0.35, Math.PI, false);
-        s.lineTo(wb - R - 0.55, wr + 0.02);
-        s.lineTo(wb - R - 0.55, wr - 0.06);
-        s.lineTo(wb - R + 0.08, wr - 0.06);
-        s.absarc(wb, wr, R - 0.08, Math.PI, -0.35, true);
-      }, 0.62, 0.03, 2), sd * (W2 - 0.31));
-      // faróis na frente do para-lama
-      LP.quad([sd * (W2 - 0.31) - 0.24, wr + 0.32, wb + R + 0.02], [sd * (W2 - 0.31) + 0.24, wr + 0.32, wb + R + 0.02], [sd * (W2 - 0.31) + 0.24, wr + 0.56, wb + R - 0.03], [sd * (W2 - 0.31) - 0.24, wr + 0.56, wb + R - 0.03], [0, 0.2, 1], [0, 0, 1, 0, 1, 1, 0, 1]);
-      // filtros de ar e degraus
-      cyl(C, 0.2, 1.1, sd * (W2 + 0.02), Y(0.95), cf + 0.15);
-      cyl(C, 0.06, 0.55, sd * (W2 + 0.02), Y(1.7), cf + 0.15);
-      for (const kk of [0, 1]) box(ST, 0.42, 0.05, 0.6, sd * (W2 - 0.2), 0.48 + kk * 0.36, cf - 0.55);
+        s.moveTo(wb + R * Math.cos(-0.5), wr + R * Math.sin(-0.5));
+        s.absarc(wb, wr, R, -0.5, Math.PI, false);
+        s.lineTo(wb - R - 0.35, wr + 0.02);
+        s.lineTo(wb - R - 0.35, wr - 0.07);
+        s.lineTo(wb - R + 0.08, wr - 0.07);
+        s.absarc(wb, wr, R - 0.08, Math.PI, -0.5, true);
+      }, 0.66, 0.04, 3), sd * (W2 - 0.3));
+      // faróis retangulares duplos com aro cromado + pisca âmbar lateral
+      const lx = sd * (W2 - 0.3), lz = wb + R * 0.86, ly = wr + 0.36;
+      box(C, 0.56, 0.24, 0.06, lx, ly, lz - 0.02, -0.5);
+      for (const o of [-0.13, 0.13]) LP.quad([lx + o - 0.11, ly - 0.09, lz + 0.03], [lx + o + 0.11, ly - 0.09, lz + 0.03], [lx + o + 0.11, ly + 0.09, lz - 0.06], [lx + o - 0.11, ly + 0.09, lz - 0.06], [0, 0.45, 0.9], [0, 0, 1, 0, 1, 1, 0, 1]);
+      box(AM, 0.03, 0.08, 0.22, sd * (W2 + 0.04), wr + 0.42, wb + 0.25);
+      // filtros de ar cromados ao lado do capô
+      cyl(C, 0.22, 1.05, sd * (W2 + 0.03), Y(0.9), cf + 0.2, 0, 0, 0, 20);
+      cyl(D, 0.225, 0.05, sd * (W2 + 0.03), Y(0.6), cf + 0.2, 0, 0, 0, 20);
+      cyl(D, 0.225, 0.05, sd * (W2 + 0.03), Y(1.2), cf + 0.2, 0, 0, 0, 20);
+      cyl(C, 0.06, 0.5, sd * (W2 + 0.03), Y(1.6), cf + 0.2);
+      // degraus e caixa de bateria
+      for (const kk of [0, 1]) box(AL, 0.4, 0.05, 0.6, sd * (W2 - 0.2), 0.5 + kk * 0.36, cf - 0.55);
       box(D, 0.06, 0.95, 0.65, sd * (W2 - 0.01), 0.72, cf - 0.55);
     }
-    // para-choque cromado
+    // para-choque cromado com cantos envolventes e borracha
     ex(C, extrude((s) => {
-      s.moveTo(hf - 0.05, H - 0.62); s.lineTo(hf + 0.3, H - 0.62);
-      s.quadraticCurveTo(hf + 0.38, H - 0.6, hf + 0.38, H - 0.42);
-      s.lineTo(hf + 0.34, H - 0.14); s.lineTo(hf - 0.05, H - 0.14);
-    }, cabW + 0.1, 0.05));
-    // cabine
-    ex(P, extrude((s) => {
-      s.moveTo(cf - 1.8, H); s.lineTo(cf - 0.05, H); s.lineTo(cf, Y(0.3)); s.lineTo(cf, Y(1.36));
-      s.lineTo(cf - 0.3, Y(2.1));
-      s.quadraticCurveTo(cf - 0.4, Y(2.24), cf - 0.62, Y(2.25));
-      s.lineTo(cf - 1.65, Y(2.25)); s.quadraticCurveTo(cf - 1.8, Y(2.25), cf - 1.8, Y(2.1)); s.lineTo(cf - 1.8, H);
-    }, cabW, 0.07));
-    // dormitório com defletor
-    const top = hi ? Y(3.05) : Y(2.4);
-    ex(P, extrude((s) => {
-      s.moveTo(cabBack, H); s.lineTo(cf - 1.76, H); s.lineTo(cf - 1.76, Y(2.2));
-      s.quadraticCurveTo(cf - 1.95, top, cf - 2.6, top);
-      s.lineTo(cabBack + 0.15, top); s.quadraticCurveTo(cabBack, top, cabBack, top - 0.15); s.lineTo(cabBack, H);
-    }, cabW - 0.04, 0.07));
-    for (const sd of [-1, 1]) slantQuad(GL, cf, Y(1.38), cf - 0.3, Y(2.08), cabW / 2 - 0.24, 0.075, sd * (cabW / 4 - 0.04));
-    for (const x of [-0.6, 0.6]) box(D, 0.6, 0.03, 0.03, x, Y(1.42), cf + 0.06, 0, 0, 0.2);
-    rbox(P, cabW - 0.1, 0.12, 0.45, 0, Y(2.2), cf + 0.08, 0.04, -0.25);
-    for (let i = -2; i <= 2; i++) box(AM, 0.13, 0.06, 0.08, i * 0.34, Y(2.3), cf - 0.1);
+      s.moveTo(hf - 0.05, H - 0.58); s.lineTo(hf + 0.2, H - 0.58);
+      s.quadraticCurveTo(hf + 0.3, H - 0.56, hf + 0.3, H - 0.42);
+      s.lineTo(hf + 0.27, H - 0.2); s.lineTo(hf - 0.05, H - 0.2);
+    }, cabW + 0.06, 0.07));
+    box(D, cabW - 0.1, 0.05, 0.04, 0, H - 0.43, hf + 0.31);
+    for (const sd of [-1, 1]) box(D, 0.16, 0.12, 0.1, sd * 0.4, H - 0.62, hf + 0.24); // ganchos
+    box(D, 0.58, 0.18, 0.02, 0, H - 0.31, hf + 0.3);
+    box(AL, 0.52, 0.14, 0.02, 0, H - 0.31, hf + 0.31); // placa
+    // cabine: laterais retas, teto curvo e para-brisa inclinado
+    lf(P, [[cf - 1.8, W2, H, roofY, 0.24], [cf - 0.62, W2, H, roofY, 0.24], [cf - 0.3, W2 - 0.02, H, Y(1.98), 0.2], [cf - 0.02, W2 - 0.04, H, Y(1.4), 0.16]], { capFront: true });
+    // para-brisa bipartido
+    for (const sd of [-1, 1]) slantQuad(GL, cf - 0.08, Y(1.47), cf - 0.56, Y(2.12), W2 - 0.22, 0.012, sd * (W2 / 2 - 0.03));
+    slantQuad(D, cf - 0.08, Y(1.47), cf - 0.56, Y(2.12), 0.06, 0.02, 0);
+    for (const x of [-0.6, 0.6]) box(D, 0.62, 0.03, 0.03, x, Y(1.5), cf + 0.04, 0, 0, 0.2);
+    // para-sol com 5 luzes de cabine e buzinas a ar no teto
+    rbox(P, cabW - 0.1, 0.1, 0.42, 0, Y(2.2), cf - 0.5, 0.04, -0.32);
+    for (let i = -2; i <= 2; i++) box(AM, 0.12, 0.06, 0.07, i * 0.3, Y(2.27), cf - 0.42);
+    for (const sd of [-1, 1]) { cyl(C, 0.045, 0.55, sd * 0.25, roofY + 0.08, cf - 1.0, Math.PI / 2); cyl(C, 0.07, 0.12, sd * 0.25, roofY + 0.08, cf - 0.7, Math.PI / 2); }
+    // dormitório + defletor no teto
+    lf(P, [[cabBack, W2 - 0.02, H, top, 0.4], [cf - 1.78, W2 - 0.02, H, top, 0.4]], { capBack: true, capFront: !hi });
+    if (hi) lf(P, [[cf - 1.8, W2 - 0.03, Y(2.0), top - 0.01, 0.38], [cf - 1.15, W2 - 0.12, Y(2.0), Y(2.55), 0.3], [cf - 0.62, W2 - 0.22, Y(2.0), roofY + 0.04, 0.2]], { capFront: true });
+    // portas, janelas, puxadores, retrovisores altos
     for (const sd of [-1, 1]) {
-      const x = sd * (W2 + 0.072);
-      box(D, 0.02, Y(2.0) - Y(0.15), 0.025, x, (Y(2.0) + Y(0.15)) / 2, cf - 1.2);
-      box(D, 0.02, 0.025, 1.1, x, Y(0.15), cf - 0.65);
-      box(C, 0.04, 0.05, 0.2, sd * (W2 + 0.09), Y(1.1), cf - 1.05);
-      box(C, 0.4, 0.04, 0.04, sd * (W2 + 0.22), Y(2.0), cf - 0.25, 0, sd * -0.3, 0);
-      box(C, 0.04, 0.55, 0.04, sd * (W2 + 0.42), Y(1.75), cf - 0.12);
-      rbox(C, 0.15, 0.7, 0.3, sd * (W2 + 0.48), Y(1.6), cf - 0.1, 0.05);
-      box(GL, 0.02, 0.6, 0.22, sd * (W2 + 0.4), Y(1.6), cf - 0.1);
-      cyl(C, 0.11, 3.0, sd * (W2 - 0.12), Y(2.4), cabBack - 0.22);
-      cyl(C, 0.15, 1.0, sd * (W2 - 0.12), Y(1.6), cabBack - 0.22);
+      const x = sd * (W2 + 0.006);
+      box(D, 0.02, Y(2.0) - Y(0.12), 0.025, x, (Y(2.0) + Y(0.12)) / 2, cf - 1.25);
+      box(D, 0.02, Y(1.35) - Y(0.12), 0.025, x, (Y(1.35) + Y(0.12)) / 2, cf - 0.08);
+      box(D, 0.02, 0.025, 1.15, x, Y(0.12), cf - 0.66);
+      box(C, 0.04, 0.05, 0.2, sd * (W2 + 0.03), Y(1.1), cf - 1.08);
+      box(C, 0.035, 1.05, 0.035, sd * (W2 + 0.06), Y(1.05), cf - 1.33); // pega-mão
+      box(C, 0.42, 0.035, 0.035, sd * (W2 + 0.2), Y(2.0), cf - 0.25, 0, sd * -0.3, 0);
+      box(C, 0.42, 0.035, 0.035, sd * (W2 + 0.2), Y(1.25), cf - 0.25, 0, sd * -0.3, 0);
+      box(C, 0.035, 0.8, 0.035, sd * (W2 + 0.4), Y(1.62), cf - 0.12);
+      rbox(C, 0.12, 0.72, 0.3, sd * (W2 + 0.47), Y(1.62), cf - 0.12, 0.04);
+      box(GL, 0.02, 0.64, 0.24, sd * (W2 + 0.4), Y(1.62), cf - 0.12);
+      rbox(D, 0.1, 0.22, 0.2, sd * (W2 + 0.46), Y(1.08), cf - 0.12, 0.04); // espelho convexo
+      // escapamento vertical cromado com protetor perfurado
+      const ezz = cabBack - 0.2, exx = sd * (W2 - 0.12);
+      cyl(C, 0.1, top + 0.9 - 1.3, exx, (top + 0.9 + 1.3) / 2, ezz, 0, 0, 0, 16);
+      cyl(AL, 0.135, 1.3, exx, Y(1.5), ezz, 0, 0, 0, 16);
+      box(D, 0.08, 0.08, 0.25, exx, Y(1.0), ezz + 0.15);
+      // tanque cromado sob a porta, com cintas e degrau
+      cyl(C, 0.33, 1.6, sd * 0.94, 0.8, cf - 1.05, Math.PI / 2, 0, 0, 22);
+      for (const kk of [-0.6, 0.6]) cyl(D, 0.345, 0.07, sd * 0.94, 0.8, cf - 1.05 + kk, Math.PI / 2, 0, 0, 22);
+      cyl(D, 0.06, 0.05, sd * 0.94, 1.13, cf - 1.4);
+      // saia do dormitório
+      if (hi) box(P, 0.05, 0.6, cf - 1.9 - cabBack - 0.6, sd * (W2 - 0.04), 0.8, (cf - 1.9 + cabBack + 0.6) / 2);
     }
-    sides(GL, [[cf - 0.07, Y(1.44)], [cf - 1.12, Y(1.44)], [cf - 1.12, Y(2.06)], [cf - 0.32, Y(2.06)]], W2 + 0.075);
-    sides(GL, [[cf - 2.3, Y(1.4)], [cf - 2.7, Y(1.4)], [cf - 2.7, Y(1.75)], [cf - 2.3, Y(1.75)]], W2 + 0.055);
-    sides(DC, [[cf - 0.05, Y(0.3)], [cabBack + 0.1, Y(0.3)], [cabBack + 0.1, Y(1.15)], [cf - 0.05, Y(1.15)]], W2 + 0.08);
+    sides(GL, [[cf - 0.1, Y(1.42)], [cf - 1.15, Y(1.42)], [cf - 1.15, Y(2.04)], [cf - 0.48, Y(2.04)]], W2 + 0.012);
+    sides(GL, [[cf - 2.35, Y(1.45)], [cf - 2.8, Y(1.45)], [cf - 2.8, Y(1.8)], [cf - 2.35, Y(1.8)]], W2 - 0.01);
+    sides(DC, [[cf - 0.05, Y(0.25)], [cabBack + 0.12, Y(0.25)], [cabBack + 0.12, Y(1.2)], [cf - 0.05, Y(1.2)]], W2 + 0.02);
+    // luzes de posição laterais (âmbar)
+    for (const sd of [-1, 1]) for (const z of [cf - 0.3, cabBack + 0.3]) box(AM, 0.03, 0.06, 0.12, sd * (W2 + 0.01), Y(2.15), z);
+    // interior
     box(IN, cabW - 0.3, 0.3, 0.5, 0, Y(1.25), cf - 0.35);
     IN.add(new THREE.TorusGeometry(0.22, 0.025, 6, 18), mat(0.55, Y(1.42), cf - 0.65, 0.6, 0, 0));
     for (const sd of [-1, 1]) { box(IN, 0.55, 0.15, 0.55, sd * 0.55, Y(0.7), cf - 1.1); box(IN, 0.55, 0.8, 0.12, sd * 0.55, Y(1.1), cf - 1.4, -0.15); }
+    // para-lamas traseiros cromados (quarter fenders) sobre os eixos de tração
+    for (const sd of [-1, 1]) for (const z of def.axles >= 3 ? [0.68, -0.68] : [0]) C.add(ARC, mat(sd * 0.98, wr, z, 0, 0, Math.PI / 2, wr + 0.1, 0.62, wr + 0.1));
   }
 
   // tanques, escapamento (cara-chata), passarela e quinta roda
-  if (!small) {
-    const tz = conv ? cf - 1.4 : wb - 1.6;
+  if (!small && !conv) {
+    const tz = wb - 1.6;
     cyl(AL, 0.34, 1.4, 1.02, 0.86, tz, Math.PI / 2, 0, 0, 20);
     for (const kk of [-0.45, 0.45]) cyl(D, 0.355, 0.06, 1.02, 0.86, tz + kk, Math.PI / 2, 0, 0, 20);
     box(D, 0.5, 0.5, 0.7, -1.0, 0.85, tz + 0.1);
@@ -510,7 +599,7 @@ export function buildTruck(def) {
     const boxMat = new THREE.MeshLambertMaterial({ map: tex.cargoBox('#' + new THREE.Color(def.color === 0xf2f2f2 ? 0x2f6fde : def.color).getHexString(), 'DRIZZIE') });
     const side = new Builder();
     const yb = H + 0.08, yt = H + 0.08 + bh;
-    side.quad([bw / 2 + 0.01, yb, bz1], [bw / 2 + 0.01, yb, bz0], [bw / 2 + 0.01, yt, bz0], [bw / 2 + 0.01, yt, bz1], [1, 0, 0], [1, 0, 0, 0, 0, 1, 1, 1]);
+    side.quad([bw / 2 + 0.01, yb, bz1], [bw / 2 + 0.01, yb, bz0], [bw / 2 + 0.01, yt, bz0], [bw / 2 + 0.01, yt, bz1], [1, 0, 0], [0, 0, 1, 0, 1, 1, 0, 1]);
     side.quad([-bw / 2 - 0.01, yb, bz0], [-bw / 2 - 0.01, yb, bz1], [-bw / 2 - 0.01, yt, bz1], [-bw / 2 - 0.01, yt, bz0], [-1, 0, 0], [0, 0, 1, 0, 1, 1, 0, 1]);
     body.add(side.mesh(boxMat, { cast: true }));
     const Wb = new Builder(true);
@@ -644,7 +733,7 @@ export function buildTrailer(cargo, opts = {}) {
     const sb = new Builder();
     const yb = deck + 0.3, yt = deck + h - 0.25, w = 1.29;
     const z0 = front - 1.5, z1 = back + 1.5;
-    sb.quad([w, yb, z0], [w, yb, z1], [w, yt, z1], [w, yt, z0], [1, 0, 0], [1, 0, 0, 0, 0, 1, 1, 1]);
+    sb.quad([w, yb, z0], [w, yb, z1], [w, yt, z1], [w, yt, z0], [1, 0, 0], [0, 0, 1, 0, 1, 1, 0, 1]);
     sb.quad([-w, yb, z1], [-w, yb, z0], [-w, yt, z0], [-w, yt, z1], [-1, 0, 0], [0, 0, 1, 0, 1, 1, 0, 1]);
     extra.push(sb.mesh(logo, { cast: false }));
     for (const s of [-1, 1]) box(P, 1.22, h - 0.15, 0.04, s * 0.63, y, back - 0.02, 0xe6e8ea);
@@ -766,6 +855,29 @@ export function buildTrailer(cargo, opts = {}) {
     box(P, 2.3, 0.35, 0.03, 0, deck + 0.9, back - 0.06, 0xffc107);
   }
 
+  // faixa refletiva (vermelho/branco) nas laterais e na traseira, para-barros e trilhos do baú
+  if (!useModel) {
+    const ty = type === 'lowboy' ? deck - 0.2 : deck - 0.12;
+    for (const s2 of [-1, 1]) {
+      let red = true;
+      for (let z = front - 0.8; z > back + 0.3; z -= 0.3) { box(P, 0.02, 0.06, 0.28, s2 * 1.29, ty, z, red ? 0xc81e1e : 0xf2f2f2); red = !red; }
+      // para-barros atrás do último eixo
+      box(D, 0.62, 0.6, 0.025, s2 * 0.92, 0.52, ax0 - 0.75);
+      box(C, 0.56, 0.05, 0.03, s2 * 0.92, 0.25, ax0 - 0.77, 0xd0d4d8);
+    }
+    let red = true;
+    for (let x = -1.15; x <= 1.16; x += 0.23) { box(P, 0.21, 0.06, 0.02, x, deck - 0.72, back - 0.13, red ? 0xc81e1e : 0xf2f2f2); red = !red; }
+    if (type === 'box') {
+      const h = 2.75;
+      for (const s2 of [-1, 1]) {
+        box(C, 0.04, 0.1, Lt, s2 * 1.29, deck + 0.05, (front + back) / 2, 0xc3c8cd);
+        box(C, 0.04, 0.08, Lt, s2 * 1.29, deck + h - 0.04, (front + back) / 2, 0xc3c8cd);
+        // cantos traseiros com faixa refletiva vertical
+        let r2 = true;
+        for (let y = deck + 0.3; y < deck + h - 0.2; y += 0.3) { box(P, 0.06, 0.28, 0.02, s2 * 1.2, y, back - 0.05, r2 ? 0xc81e1e : 0xf2f2f2); r2 = !r2; }
+      }
+    }
+  }
   meshesFrom([[P, M.flat], [D, M.dark], [C, M.flatChrome], [RE, M.red], [AM, M.amber], [PN, M.panel], [ST, M.steel]], root);
   for (const e of extra) if (e) { e.castShadow = true; root.add(e); }
   const axles = [...modelAxles];

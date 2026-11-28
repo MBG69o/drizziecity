@@ -912,24 +912,24 @@ export const tex = {
     const [c, ctx] = canvas(s, s);
     const g = ctx.createLinearGradient(0, 0, 0, s);
     g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.5, '#eeeeee');
-    g.addColorStop(1, '#c4c4c4');
+    g.addColorStop(0.5, '#f2f2f2');
+    g.addColorStop(1, '#d6d6d6');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
     const r = rng(777);
     // poeira subindo da parte de baixo (UV v=0 é a base)
-    const d = ctx.createLinearGradient(0, s, 0, s * 0.35);
-    d.addColorStop(0, 'rgba(110,92,70,0.55)');
+    const d = ctx.createLinearGradient(0, s, 0, s * 0.7);
+    d.addColorStop(0, 'rgba(110,92,70,0.32)');
     d.addColorStop(1, 'rgba(110,92,70,0)');
     ctx.fillStyle = d;
     ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 2600; i++) {
-      const y = s - Math.pow(r(), 1.8) * s;
-      ctx.fillStyle = `rgba(${90 + r() * 40},${75 + r() * 30},${55 + r() * 25},${0.06 + r() * 0.16})`;
+    for (let i = 0; i < 1400; i++) {
+      const y = s - Math.pow(r(), 2.6) * s;
+      ctx.fillStyle = `rgba(${90 + r() * 40},${75 + r() * 30},${55 + r() * 25},${0.04 + r() * 0.1})`;
       ctx.beginPath(); ctx.arc(r() * s, y, 0.5 + r() * 3.5, 0, 7); ctx.fill();
     }
     // escorridos da chuva
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 30; i++) {
       const x = r() * s, y = r() * s * 0.4, h = s * (0.15 + r() * 0.5);
       const gg = ctx.createLinearGradient(0, y, 0, y + h);
       gg.addColorStop(0, 'rgba(80,70,55,0)');
