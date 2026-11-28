@@ -5,3 +5,15 @@ logs/
 uploads/
 .DS_Store
 drizzie-city-portal.zip
+
+# Servidor open.mp (binários e dados de runtime)
+server/omp-server
+server/omp-server.exe
+server/components/
+server/plugins/
+server/qawno/pawncc
+server/qawno/libpawnc.so
+server/qawno/pawndisasm
+server/log.txt
+server/*.db
+server/scriptfiles/*.db

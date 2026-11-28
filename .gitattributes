@@ -1,0 +1,2 @@
+server/gamemodes/*.pwn -text
+server/filterscripts/*.pwn -text
