@@ -28,8 +28,18 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log
           cp app/build/outputs/apk/debug/app-debug.apk ../NexusArcade.apk
+
+      - name: Salvar log de erro na branch ci-log
+        if: failure()
+        working-directory: .
+        run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          tail -c 200000 build.log > /tmp/build.log
+          git checkout --orphan ci-log && git rm -rqf . && cp /tmp/build.log build.log
+          git add build.log && git commit -qm "log ${{ github.run_number }}" && git push -f origin ci-log
 
       - name: Anexar APK ao job (aba Actions)
         uses: actions/upload-artifact@v4
