@@ -2,11 +2,17 @@
 
 Site estático (HTML + CSS + JS puro, sem build). Abra `index.html` no navegador ou hospede em qualquer servidor estático (Netlify, Vercel, GitHub Pages, cPanel…).
 
+## Páginas
+- `index.html` — landing (hero com cartões 3D, métodos, taxas, simulador, checkout, FAQ)
+- `login.html` — entrar / criar conta (botão "Entrar com a conta demonstração")
+- `painel.html` — painel do lojista: visão geral, transações, saques, links de pagamento, API & webhooks, configurações
+
 ## Estrutura
-- `index.html` — página completa (hero, métodos, taxas, simulador, checkout, FAQ)
 - `css/style.css` — visual
 - `js/config.js` — **taxas e prazos: edite aqui**
 - `js/app.js` — simulador, checkout e animações
+- `js/interactive.js` / `css/interactive.css` — cartões 3D e efeitos
+- `js/login.js`, `js/painel.js`, `css/painel.css` — login e painel
 - `assets/logo.svg` — logo
 
 ## Taxas padrão
@@ -20,7 +26,9 @@ Site estático (HTML + CSS + JS puro, sem build). Abra `index.html` no navegador
 | Cripto | 1,5% | D+0 |
 
 ## Importante
-O checkout é **demonstrativo**: nada é enviado ou cobrado. Para processar pagamentos reais é preciso um backend
+O login e o painel são **demonstrativos**: a sessão fica só no navegador (a senha nunca é salva) e os dados do painel são fictícios. Para uso real é preciso um backend com autenticação e banco de dados.
+
+O checkout também é **demonstrativo**: nada é enviado ou cobrado. Para processar pagamentos reais é preciso um backend
 integrado a um adquirente/PSP (ex.: API Pix de um banco, gateway de cartão certificado PCI DSS, emissor de boletos
 e um processador de cripto). Nunca colete dados de cartão diretamente no seu servidor sem certificação PCI —
 use a tokenização do provedor.

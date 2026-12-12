@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel — Nexo Solutions</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/painel.css">
+  <script>
+    // protege a página: sem sessão, volta para o login
+    if (!localStorage.getItem("nexo_session") && !sessionStorage.getItem("nexo_session")) location.replace("login.html");
+  </script>
+</head>
+<body class="app-body">
+  <aside class="side" id="side">
+    <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="30" height="30"><span>Nexo<b>Solutions</b></span></a>
+    <nav class="side-nav" id="sideNav">
+      <a href="#visao" data-view="visao"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Visão geral</a>
+      <a href="#transacoes" data-view="transacoes"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Transações</a>
+      <a href="#saques" data-view="saques"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Saques</a>
+      <a href="#links" data-view="links"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Links de pagamento</a>
+      <a href="#api" data-view="api"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>API & Webhooks</a>
+      <a href="#config" data-view="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</a>
+    </nav>
+    <div class="side-card">
+      <small class="muted">Taxa média do período</small>
+      <strong id="sideRate">—</strong>
+      <div class="mini-bar"><span id="sideRateBar"></span></div>
+    </div>
+    <div class="side-user">
+      <div class="avatar" id="avatar">N</div>
+      <div class="who"><b id="userName">—</b><small id="userStore">—</small></div>
+      <button class="icon-btn" id="logout" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+    </div>
+  </aside>
+  <div class="side-scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn burger-app" id="burger" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="tb-title">
+        <h1 id="viewTitle">Visão geral</h1>
+        <small class="muted" id="hello">Olá!</small>
+      </div>
+      <div class="tb-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearch" placeholder="Buscar transação, cliente ou ID…" autocomplete="off">
+        <kbd>/</kbd>
+      </div>
+      <div class="seg-mini" id="period" title="Período">
+        <button data-d="7">7d</button><button data-d="30" class="active">30d</button><button data-d="90">90d</button>
+      </div>
+      <div class="bell-wrap">
+        <button class="icon-btn" id="bell" aria-label="Notificações"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-dot" id="bellCount" hidden>0</span></button>
+        <div class="bell-menu" id="bellMenu" hidden><div class="bell-head">Notificações <button id="bellClear">Limpar</button></div><div id="bellList"><p class="muted empty">Nenhuma notificação nova.</p></div></div>
+      </div>
+      <a href="#links" class="btn btn-primary btn-sm hide-sm">+ Link de pagamento</a>
+    </header>
+
+    <div class="demo-banner" id="demoBanner">
+      <span>🧪 Ambiente de demonstração com dados fictícios. Novas vendas chegam em tempo real a cada poucos segundos.</span>
+      <button class="icon-btn" id="bannerClose" aria-label="Fechar">✕</button>
+    </div>
+
+    <!-- VISÃO GERAL -->
+    <section class="view" data-view="visao">
+      <div class="kpis">
+        <div class="kpi kpi-main">
+          <div class="kpi-top"><small>Saldo disponível</small><button class="icon-btn sm" id="hideBal" aria-label="Ocultar valores"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <strong class="money-v" id="kBal">—</strong>
+          <div class="kpi-actions"><a href="#saques" class="btn btn-primary btn-sm">Sacar via Pix</a><a href="#transacoes" class="btn btn-outline btn-sm">Extrato</a></div>
+        </div>
+        <div class="kpi"><small>A receber</small><strong class="money-v" id="kFut">—</strong><span class="sub" id="kFutSub">—</span></div>
+        <div class="kpi"><small>Vendas no período</small><strong class="money-v" id="kGross">—</strong><span class="sub" id="kGrossD">—</span></div>
+        <div class="kpi"><small>Ticket médio</small><strong class="money-v" id="kTicket">—</strong><span class="sub" id="kCount">—</span></div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Volume de vendas</h3><small class="muted" id="chartSub">Aprovadas por dia</small></div>
+            <div class="seg-mini" id="chartMetric"><button data-m="gross" class="active">Bruto</button><button data-m="net">Líquido</button><button data-m="count">Qtd.</button></div>
+          </div>
+          <div class="chart" id="chart"><div class="tip" id="chartTip" hidden></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Por método</h3><small class="muted">Volume aprovado no período</small></div></div>
+          <div class="by-method" id="byMethod"></div>
+          <div class="approval">
+            <div><small class="muted">Taxa de aprovação</small><strong id="kApproval">—</strong></div>
+            <div class="ring" id="approvalRing"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="r-bg"/><circle cx="18" cy="18" r="15.9" class="r-fg" id="ringFg"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Últimas transações</h3><small class="muted">Clique para ver detalhes</small></div><a href="#transacoes" class="link">Ver todas →</a></div>
+        <div class="tx-list" id="recent"></div>
+      </div>
+    </section>
+
+    <!-- TRANSAÇÕES -->
+    <section class="view" data-view="transacoes" hidden>
+      <div class="panel">
+        <div class="filters">
+          <div class="tb-search in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fSearch" placeholder="Buscar por cliente ou ID"></div>
+          <select id="fMethod"><option value="">Todos os métodos</option></select>
+          <select id="fStatus"><option value="">Todos os status</option><option value="aprovado">Aprovado</option><option value="pendente">Pendente</option><option value="recusado">Recusado</option><option value="estornado">Estornado</option></select>
+          <button class="btn btn-outline btn-sm" id="exportCsv">⤓ Exportar CSV</button>
+        </div>
+        <div class="tx-summary" id="txSummary"></div>
+        <div class="table-scroll">
+          <table class="tx-table">
+            <thead><tr><th data-sort="id">ID</th><th data-sort="date">Data</th><th data-sort="customer">Cliente</th><th data-sort="method">Método</th><th data-sort="amount" class="num">Valor</th><th class="num">Taxa</th><th data-sort="net" class="num">Líquido</th><th>Status</th></tr></thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </section>
+
+    <!-- SAQUES -->
+    <section class="view" data-view="saques" hidden>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Solicitar saque</h3><small class="muted">Via Pix, cai em segundos — grátis para conta de mesma titularidade</small></div></div>
+          <div class="bal-big"><small class="muted">Disponível para saque</small><strong class="money-v" id="wBal">—</strong></div>
+          <form id="wForm" class="stack-form" novalidate>
+            <label class="field"><span>Valor</span>
+              <div class="money"><em>R$</em><input name="valor" inputmode="decimal" placeholder="0,00"></div>
+            </label>
+            <div class="chips" id="wChips"><button type="button" data-p=".25">25%</button><button type="button" data-p=".5">50%</button><button type="button" data-p="1">Tudo</button></div>
+            <div class="row2">
+              <label class="field"><span>Tipo de chave</span><select name="tipo"><option value="cnpj">CPF/CNPJ</option><option value="email">E-mail</option><option value="tel">Telefone</option><option value="aleatoria">Aleatória</option></select></label>
+              <label class="field"><span>Chave Pix</span><input name="chave" placeholder="Sua chave Pix"></label>
+            </div>
+            <p class="err" data-err></p>
+            <button class="btn btn-primary btn-block" type="submit">Confirmar saque</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Histórico de saques</h3><small class="muted" id="wSub">—</small></div></div>
+          <div class="tx-list" id="wList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LINKS -->
+    <section class="view" data-view="links" hidden>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Novo link de pagamento</h3><small class="muted">Venda pelo WhatsApp, Instagram ou e-mail</small></div></div>
+          <form id="lForm" class="stack-form" novalidate>
+            <label class="field"><span>Descrição</span><input name="desc" placeholder="Ex.: Camiseta Oversized Preta" maxlength="60"></label>
+            <div class="row2">
+              <label class="field"><span>Valor</span><div class="money"><em>R$</em><input name="valor" inputmode="decimal" placeholder="0,00"></div></label>
+              <label class="field"><span>Parcelas máx.</span><select name="parc"></select></label>
+            </div>
+            <div class="field"><span>Métodos aceitos</span><div class="checks" id="lMethods"></div></div>
+            <p class="err" data-err></p>
+            <button class="btn btn-primary btn-block" type="submit">Gerar link</button>
+          </form>
+          <div class="link-out" id="lOut" hidden>
+            <small class="muted">Link gerado (demonstração)</small>
+            <div class="copy"><input id="lUrl" readonly><button class="btn btn-small" data-copy="lUrl">Copiar</button></div>
+            <div class="share"><button class="btn btn-outline btn-sm" data-share="wa">WhatsApp</button><button class="btn btn-outline btn-sm" data-share="mail">E-mail</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Seus links</h3><small class="muted" id="lSub">—</small></div></div>
+          <div class="tx-list" id="lList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section class="view" data-view="api" hidden>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Chaves de API</h3><small class="muted">Nunca compartilhe sua chave secreta. Use-a apenas no seu servidor.</small></div><button class="btn btn-outline btn-sm" id="regen">↻ Gerar novas chaves</button></div>
+        <div class="keys">
+          <div class="key-row"><div><b>Chave pública</b><small class="muted">Use no front-end (checkout transparente)</small></div><code id="pk">—</code><button class="btn btn-small" data-copy-text="pk">Copiar</button></div>
+          <div class="key-row"><div><b>Chave secreta</b><small class="muted">Use somente no servidor</small></div><code id="sk" class="masked">—</code><div class="key-actions"><button class="btn btn-small" id="revealSk">Mostrar</button><button class="btn btn-small" data-copy-text="sk">Copiar</button></div></div>
+        </div>
+      </div>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Webhook</h3><small class="muted">Receba eventos de pagamento no seu sistema</small></div></div>
+          <form id="hForm" class="stack-form" novalidate>
+            <label class="field"><span>URL de destino</span><input name="url" placeholder="https://sualoja.com.br/webhooks/nexo"></label>
+            <div class="field"><span>Eventos</span><div class="checks" id="hEvents"></div></div>
+            <p class="err" data-err></p>
+            <div class="row2"><button class="btn btn-primary" type="submit">Salvar webhook</button><button class="btn btn-outline" type="button" id="hTest">Enviar teste</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Exemplo de requisição</h3><small class="muted">Criar uma cobrança Pix</small></div><button class="btn btn-small" id="copyCode">Copiar</button></div>
+          <pre class="code" id="codeSample"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="view" data-view="config" hidden>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Dados da loja</h3></div></div>
+          <form id="cForm" class="stack-form" novalidate>
+            <label class="field"><span>Nome da loja</span><input name="store"></label>
+            <label class="field"><span>Seu nome</span><input name="name"></label>
+            <label class="field"><span>E-mail de acesso</span><input name="email" readonly></label>
+            <h4 class="sep">Preferências do checkout</h4>
+            <label class="switch"><input type="checkbox" name="repass"><span class="slider"></span><span>Repassar juros do parcelamento ao comprador</span></label>
+            <div class="row2">
+              <label class="field"><span>Parcelas sem juros</span><select name="free"></select></label>
+              <label class="field"><span>Desconto no Pix</span><select name="pixOff"><option value="0">Sem desconto</option><option value="3">3%</option><option value="5">5%</option><option value="10">10%</option></select></label>
+            </div>
+            <label class="switch"><input type="checkbox" name="notify"><span class="slider"></span><span>Avisar a cada nova venda</span></label>
+            <button class="btn btn-primary" type="submit">Salvar alterações</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Suas taxas</h3><small class="muted">Plano Nexo Padrão</small></div></div>
+          <div class="rates" id="rates"></div>
+          <h4 class="sep">Zona de perigo</h4>
+          <p class="muted small">Apaga saques, links, estornos e preferências salvos neste navegador.</p>
+          <div class="row2"><button class="btn btn-outline" id="resetData">Restaurar dados de demonstração</button><button class="btn btn-outline danger" id="logout2">Sair da conta</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Drawer de detalhes -->
+  <div class="drawer-scrim" id="dScrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head"><h3>Detalhes da transação</h3><button class="icon-btn" id="dClose" aria-label="Fechar">✕</button></div>
+    <div id="dBody"></div>
+  </aside>
+
+  <!-- Confirmação -->
+  <div class="modal" id="confirm" hidden>
+    <div class="modal-box">
+      <h3 id="cTitle">Confirmar</h3>
+      <p class="muted" id="cText"></p>
+      <div class="row2" style="margin-top:1.5rem"><button class="btn btn-outline" id="cNo">Cancelar</button><button class="btn btn-primary" id="cYes">Confirmar</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/painel.js"></script>
+</body>
+</html>

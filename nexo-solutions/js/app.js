@@ -352,8 +352,9 @@
     e.preventDefault();
     const f = e.target;
     if (f.nome.value.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(f.email.value)) return toast("Preencha nome e e-mail válidos");
-    toast(`Obrigado, ${f.nome.value.trim().split(" ")[0]}! Entraremos em contato.`);
-    f.reset();
+    toast(`Obrigado, ${f.nome.value.trim().split(" ")[0]}! Vamos criar sua conta…`);
+    const q = new URLSearchParams({ nome: f.nome.value.trim(), email: f.email.value.trim() });
+    setTimeout(() => location.href = "login.html?" + q + "#cadastro", 900);
   });
 
   /* ===== UI geral ===== */

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — Nexo Solutions</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/interactive.css">
+  <link rel="stylesheet" href="css/painel.css">
+</head>
+<body class="auth-body">
+  <div class="bg-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <main class="auth">
+    <section class="auth-panel">
+      <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="34" height="34"><span>Nexo<b>Solutions</b></span></a>
+
+      <div class="auth-box">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" role="tab" data-tab="entrar" class="active">Entrar</button>
+          <button type="button" role="tab" data-tab="cadastro">Criar conta</button>
+          <span class="auth-tabs-ind"></span>
+        </div>
+
+        <!-- ENTRAR -->
+        <form class="auth-form" id="loginForm" data-view="entrar" novalidate>
+          <h1>Bem-vindo de volta</h1>
+          <p class="muted">Acesse o painel da sua loja.</p>
+          <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="username" placeholder="voce@sualoja.com.br"></label>
+          <label class="field"><span>Senha</span>
+            <div class="pass"><input name="senha" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="eye" aria-label="Mostrar senha">👁</button></div>
+          </label>
+          <div class="auth-row">
+            <label class="ck"><input type="checkbox" name="lembrar" checked><span></span> Manter conectado</label>
+            <a href="#" id="forgot">Esqueci a senha</a>
+          </div>
+          <p class="err" data-err></p>
+          <button class="btn btn-primary btn-block" type="submit"><span>Entrar no painel</span></button>
+          <div class="or"><span>ou</span></div>
+          <button class="btn btn-outline btn-block" type="button" id="demoBtn">Entrar com a conta demonstração</button>
+        </form>
+
+        <!-- CADASTRO -->
+        <form class="auth-form" id="signupForm" data-view="cadastro" novalidate hidden>
+          <h1>Crie sua conta</h1>
+          <p class="muted">Grátis, sem mensalidade. Comece a vender em minutos.</p>
+          <div class="row2">
+            <label class="field"><span>Seu nome</span><input name="nome" autocomplete="name" placeholder="Nome completo"></label>
+            <label class="field"><span>Nome da loja</span><input name="loja" autocomplete="organization" placeholder="Minha Loja"></label>
+          </div>
+          <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="email" placeholder="voce@sualoja.com.br"></label>
+          <label class="field"><span>CPF ou CNPJ</span><input name="doc" inputmode="numeric" placeholder="000.000.000-00" maxlength="18"></label>
+          <label class="field"><span>Senha</span>
+            <div class="pass"><input name="senha" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"><button type="button" class="eye" aria-label="Mostrar senha">👁</button></div>
+            <div class="strength"><i></i><i></i><i></i><i></i></div>
+            <small class="muted" id="strengthTxt">Use letras, números e símbolos.</small>
+          </label>
+          <label class="ck"><input type="checkbox" name="termos"><span></span> Li e aceito os <a href="#">Termos de uso</a> e a <a href="#">Política de privacidade</a></label>
+          <p class="err" data-err></p>
+          <button class="btn btn-primary btn-block" type="submit"><span>Criar conta grátis</span></button>
+        </form>
+
+        <p class="demo-note">🔒 Ambiente de demonstração — nenhum dado sai do seu navegador e a senha nunca é armazenada.</p>
+      </div>
+      <p class="auth-foot muted">© <span id="year"></span> Nexo Solutions</p>
+    </section>
+
+    <section class="auth-visual" id="authVisual" aria-hidden="true">
+      <div class="auth-copy">
+        <span class="eyebrow">Painel do lojista</span>
+        <h2>Suas vendas, <span class="grad">em tempo real</span>.</h2>
+        <p class="muted">Saldo, transações, saques via Pix e links de pagamento em um só lugar.</p>
+      </div>
+      <div class="auth-stage">
+        <div class="stack solo" id="authStack">
+          <div class="pcard pc-black">
+            <div class="pc-inner">
+              <div class="face front">
+                <div class="pc-row"><span class="pc-logo"><b>N</b>NEXO</span><svg class="pc-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8.5 7.5a6 6 0 0 1 0 9"/><path d="M12 5a9.5 9.5 0 0 1 0 14"/><path d="M15.5 2.5a13 13 0 0 1 0 19"/></svg></div>
+                <div class="pc-chip"><i></i><i></i><i></i></div>
+                <div class="pc-num">•••• •••• •••• 2026</div>
+                <div class="pc-row"><span class="pc-tier">Business</span><span class="pc-circles"><i></i><i></i></span></div>
+              </div>
+              <div class="face back"><div class="pc-stripe"></div><div class="pc-sig"><span>•••</span></div><p>Nexo Solutions · Conta empresarial</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="float-tile a-t1" data-par="1.2"><div class="tile-ico">↗</div><div><small>Vendas hoje</small><b>R$ 8.420,50</b></div></div>
+        <div class="float-tile a-t2" data-par="-1"><div class="tile-ico">◆</div><div><small>Saque Pix</small><b>Concluído em 4s</b></div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="js/login.js"></script>
+</body>
+</html>

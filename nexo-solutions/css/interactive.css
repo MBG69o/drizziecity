@@ -135,3 +135,4 @@ body.cursor-text .cursor-ring{width:4px;height:28px;margin:-14px 0 0 -2px;border
   .float-tile small{font-size:.62rem}.float-tile b{font-size:.8rem}
   .tile-pix{top:2%;left:0}.tile-ok{top:auto;bottom:16%;right:0}.tile-btc{bottom:8%;left:0}
 }
+.only-mobile{display:none}@media (max-width:900px){.nav-links.open .only-mobile{display:block}}
