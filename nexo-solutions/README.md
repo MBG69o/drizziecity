@@ -5,7 +5,8 @@ Site estático (HTML + CSS + JS puro, sem build). Abra `index.html` no navegador
 ## Páginas
 - `index.html` — landing (hero com cartões 3D, métodos, taxas, simulador, checkout, FAQ)
 - `login.html` — entrar / criar conta (botão "Entrar com a conta demonstração")
-- `painel.html` — painel do lojista: visão geral (meta do mês, horários de pico), transações, clientes, antecipação, saques, links de pagamento, API & webhooks, configurações
+- `discord.html` — **painel real do Bot do Discord** (produtos, mensagem de vendas, faturamento, carteira, saques, administração). Precisa do servidor em `server/` — veja `server/README.md`
+- `painel.html` — painel do lojista (demonstração): visão geral (meta do mês, horários de pico), transações, clientes, antecipação, saques, links de pagamento, API & webhooks, configurações
 
 Atalho em todas as páginas: **Ctrl/⌘ + K** abre a paleta de comandos.
 
@@ -19,6 +20,15 @@ Atalho em todas as páginas: **Ctrl/⌘ + K** abre a paleta de comandos.
 - `js/builder.js` — construtor de botão de pagamento
 - `js/palette.js` — paleta de comandos
 - `assets/logo.svg` — logo
+
+## Bot do Discord + carteira (servidor real)
+A pasta `server/` tem um servidor Node.js que:
+- roda o **bot do Discord** (lojistas cadastram produtos e vendem; compradores pagam com Pix e recebem na DM);
+- gera e confirma os pagamentos pela **API do Mercado Pago**;
+- guarda o saldo de cada lojista num **livro-caixa** com proteção contra saque acima do vendido;
+- serve o site e a API do painel `discord.html`.
+
+Passo a passo completo em **`server/README.md`**.
 
 ## Taxas padrão
 | Método | Taxa | Recebimento |

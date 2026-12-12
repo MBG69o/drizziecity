@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bot do Discord — Nexo Solutions</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/painel.css">
+  <link rel="stylesheet" href="css/discord.css">
+</head>
+<body class="app-body dc-body">
+
+  <!-- ===== LOGIN (conta real, no servidor) ===== -->
+  <div class="dc-auth" id="authScreen" hidden>
+    <div class="dc-auth-box">
+      <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="30" height="30"><span>Nexo<b>Solutions</b></span></a>
+      <h1>Venda pelo Discord</h1>
+      <p class="muted">Cadastre produtos, personalize a vitrine e receba via Pix direto na sua carteira Nexo.</p>
+      <div class="auth-tabs" id="authTabs"><span class="auth-tabs-ind"></span><button type="button" class="active" data-t="login">Entrar</button><button type="button" data-t="register">Criar conta</button></div>
+      <form id="authForm" class="stack-form" novalidate>
+        <label class="field reg-only" hidden><span>Seu nome</span><input name="name" autocomplete="name"></label>
+        <label class="field reg-only" hidden><span>Nome da loja</span><input name="store" maxlength="60"></label>
+        <label class="field"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+        <label class="field"><span>Senha</span><input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <p class="err" data-err></p>
+        <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+      </form>
+      <p class="muted small dc-offline" id="offline" hidden>⚠ Não consegui falar com o servidor. Esta página precisa do servidor da Nexo rodando (<code>cd server && npm start</code>) e deve ser aberta por ele, em <code>http://localhost:3000/discord.html</code>.</p>
+    </div>
+  </div>
+
+  <!-- ===== APP ===== -->
+  <div id="app" hidden>
+  <aside class="side" id="side">
+    <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="30" height="30"><span>Nexo<b>Solutions</b></span></a>
+    <nav class="side-nav" id="sideNav">
+      <a href="#visao" data-view="visao"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Faturamento</a>
+      <a href="#produtos" data-view="produtos"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>Produtos</a>
+      <a href="#mensagem" data-view="mensagem"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mensagem de vendas</a>
+      <a href="#carteira" data-view="carteira"><svg viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M16 14h.01"/></svg>Carteira e saques</a>
+      <a href="#servidores" data-view="servidores"><svg viewBox="0 0 24 24"><path d="M8 12h.01M16 12h.01M7 5c-2 .5-3.5 1.2-4 2-1 4-1 8 0 11 1.5 1 3 1.6 4.5 2l1-2.5M17 5c2 .5 3.5 1.2 4 2 1 4 1 8 0 11-1.5 1-3 1.6-4.5 2l-1-2.5M7.5 17c3 1.3 6 1.3 9 0M7.5 7c3-1.3 6-1.3 9 0"/></svg>Bot e servidores</a>
+      <a href="#admin" data-view="admin" id="adminLink" hidden><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Administração</a>
+    </nav>
+    <div class="side-card">
+      <small class="muted">Disponível para saque</small>
+      <strong id="sideBal">—</strong>
+      <small class="muted" id="sidePend">—</small>
+    </div>
+    <div class="side-user">
+      <div class="avatar" id="avatar">N</div>
+      <div class="who"><b id="userName">—</b><small id="userStore">—</small></div>
+      <button class="icon-btn" id="logout" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+    </div>
+  </aside>
+  <div class="side-scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn burger-app" id="burger" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="tb-title"><h1 id="viewTitle">Faturamento</h1><small class="muted" id="botStatus">—</small></div>
+      <div class="seg-mini" id="period" title="Período" style="margin-left:auto">
+        <button data-d="7" class="active">7d</button><button data-d="15">15d</button><button data-d="30">30d</button><button data-d="90">90d</button>
+      </div>
+      <a href="painel.html" class="btn btn-outline btn-sm hide-sm">Painel demo</a>
+    </header>
+
+    <!-- FATURAMENTO -->
+    <section class="view" data-view="visao">
+      <div class="kpis">
+        <div class="kpi kpi-main"><small>Faturamento bruto</small><strong id="kGross">—</strong><span class="sub" id="kGrossSub">—</span></div>
+        <div class="kpi"><small>Líquido (após taxa)</small><strong id="kNet">—</strong><span class="sub" id="kFee">—</span></div>
+        <div class="kpi"><small>Vendas</small><strong id="kCount">—</strong><span class="sub" id="kTicket">—</span></div>
+        <div class="kpi"><small>A liberar</small><strong id="kPend">—</strong><span class="sub" id="kPendSub">—</span></div>
+      </div>
+      <div class="grid-2-1 top">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Faturamento por dia</h3><small class="muted" id="chartSub">—</small></div></div>
+          <div class="dc-bars" id="bars"></div>
+          <div class="dc-axis" id="barsAxis"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Mais vendidos</h3><small class="muted">No período</small></div></div>
+          <div id="top"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Últimos pedidos</h3><small class="muted">Feitos pelo Discord</small></div><button class="btn btn-outline btn-sm" id="reload">Atualizar</button></div>
+        <div class="tx-list" id="orders"></div>
+      </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section class="view" data-view="produtos" hidden>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3 id="pfTitle">Novo produto</h3><small class="muted">Aparece na vitrine do Discord em tempo real</small></div><button class="btn btn-outline btn-sm" id="pfCancel" hidden>Cancelar edição</button></div>
+          <form id="pForm" class="stack-form" novalidate>
+            <input type="hidden" name="id">
+            <label class="field"><span>Nome</span><input name="name" maxlength="80" required data-filter></label>
+            <div class="row2">
+              <label class="field"><span>Preço</span><div class="money"><em>R$</em><input name="price" inputmode="decimal" placeholder="0,00" required></div></label>
+              <label class="field"><span>Entrega</span><select name="delivery_mode"><option value="texto">Texto fixo (link, instruções)</option><option value="estoque">Estoque (1 item por venda)</option></select></label>
+            </div>
+            <label class="field"><span>Descrição</span><textarea name="description" rows="3" maxlength="1000" data-filter></textarea></label>
+            <label class="field"><span>Texto de entrega <small class="muted">(enviado na DM do comprador após o pagamento)</small></span><textarea name="delivery_text" rows="3" maxlength="1500" data-filter placeholder="Ex.: Seu acesso: https://…"></textarea></label>
+            <label class="field"><span>Imagem (link https, opcional)</span><input name="image_url" maxlength="500" placeholder="https://…"></label>
+            <label class="ck"><input type="checkbox" name="active" checked><span></span>Disponível para venda</label>
+            <div class="dc-filter" data-filter-out></div>
+            <p class="err" data-err></p>
+            <button class="btn btn-primary btn-block" type="submit">Salvar produto</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Seus produtos</h3><small class="muted" id="pCount">—</small></div></div>
+          <div id="pList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENSAGEM -->
+    <section class="view" data-view="mensagem" hidden>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Mensagem de vendas</h3><small class="muted">Variáveis: <code>{loja}</code> <code>{servidor}</code> <code>{produtos}</code></small></div></div>
+          <form id="mForm" class="stack-form" novalidate>
+            <label class="field"><span>Título</span><input name="title" maxlength="200" data-filter></label>
+            <label class="field"><span>Texto <small class="muted">(aceita **negrito**, *itálico* e emojis)</small></span><textarea name="description" rows="6" maxlength="3000" data-filter></textarea></label>
+            <label class="field"><span>Rodapé</span><input name="footer" maxlength="200" data-filter></label>
+            <div class="row2">
+              <label class="field"><span>Texto do menu</span><input name="button_label" maxlength="80" data-filter></label>
+              <label class="field"><span>Cor da barra</span><div class="dc-color"><input type="color" name="color" value="#EDEDED"><div class="dc-swatches" id="swatches"></div></div></label>
+            </div>
+            <label class="field"><span>Imagem/banner (link https, opcional)</span><input name="image_url" maxlength="500" placeholder="https://…"></label>
+            <div class="dc-filter" data-filter-out></div>
+            <p class="err" data-err></p>
+            <button class="btn btn-primary btn-block" type="submit">Salvar e atualizar vitrines</button>
+          </form>
+        </div>
+        <div class="panel dc-sticky">
+          <div class="panel-head"><div><h3>Prévia no Discord</h3><small class="muted">Como os compradores vão ver</small></div></div>
+          <div class="dc-preview" id="preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARTEIRA -->
+    <section class="view" data-view="carteira" hidden>
+      <div class="kpis kpis-3">
+        <div class="kpi kpi-main"><small>Disponível para saque</small><strong id="wAvail">—</strong><span class="sub">Somente o que você vendeu e já foi liberado</span></div>
+        <div class="kpi"><small>A liberar</small><strong id="wPend">—</strong><span class="sub" id="wPendSub">—</span></div>
+        <div class="kpi"><small>Em análise (saques)</small><strong id="wInW">—</strong><span class="sub">Aguardando pagamento</span></div>
+      </div>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Solicitar saque</h3><small class="muted" id="wRules">—</small></div></div>
+          <form id="wForm" class="stack-form" novalidate>
+            <div class="dc-keybox" id="keyBox">—</div>
+            <label class="field"><span>Valor</span><div class="money"><em>R$</em><input name="valor" inputmode="decimal" placeholder="0,00"></div></label>
+            <div class="chips" id="wChips"><button type="button" data-p=".25">25%</button><button type="button" data-p=".5">50%</button><button type="button" data-p="1">Tudo</button></div>
+            <p class="err" data-err></p>
+            <button class="btn btn-primary btn-block" type="submit">Solicitar saque</button>
+          </form>
+          <h4 class="sep">Chave Pix de recebimento</h4>
+          <form id="kForm" class="stack-form" novalidate>
+            <div class="row2">
+              <label class="field"><span>Tipo</span><select name="type"><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="telefone">Telefone</option><option value="aleatoria">Aleatória</option></select></label>
+              <label class="field"><span>Chave</span><input name="key" autocomplete="off"></label>
+            </div>
+            <label class="field"><span>Confirme sua senha</span><input name="password" type="password" autocomplete="current-password"></label>
+            <p class="muted small" id="kNote">—</p>
+            <p class="err" data-err></p>
+            <button class="btn btn-outline btn-block" type="submit">Salvar chave Pix</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Saques</h3><small class="muted">Últimos 20</small></div></div>
+          <div class="tx-list" id="wList"></div>
+          <h4 class="sep">Extrato</h4>
+          <div class="tx-list" id="ledger"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVIDORES -->
+    <section class="view" data-view="servidores" hidden>
+      <div class="grid-1-1">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Conectar o bot</h3><small class="muted">3 passos e sua loja está no ar</small></div></div>
+          <ol class="dc-steps">
+            <li><b>Adicione o bot ao seu servidor</b><span class="muted">Você precisa da permissão “Gerenciar servidor”.</span><a class="btn btn-primary btn-sm" id="invite" target="_blank" rel="noopener">Adicionar ao Discord</a></li>
+            <li><b>Gere um código e use <code>/vincular</code> no servidor</b><span class="muted">O código vale 15 minutos e só funciona uma vez.</span>
+              <div class="dc-code"><code id="code">—</code><button class="btn btn-outline btn-sm" id="genCode">Gerar código</button><button class="btn btn-outline btn-sm" id="copyCode" hidden>Copiar comando</button></div></li>
+            <li><b>Publique a vitrine</b><span class="muted">No canal desejado use <code>/vitrine</code>. Ela se atualiza sozinha quando você editar produtos ou a mensagem.</span></li>
+          </ol>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Servidores vinculados</h3><small class="muted">Só quem vinculou pode usar /carteira, /faturamento e /sacar</small></div></div>
+          <div class="tx-list" id="guilds"></div>
+          <h4 class="sep">Comandos do bot</h4>
+          <div class="dc-cmds">
+            <code>/produto adicionar</code><code>/produto listar</code><code>/produto editar</code><code>/produto estoque</code><code>/produto remover</code>
+            <code>/mensagem editar</code><code>/mensagem ver</code><code>/vitrine</code><code>/faturamento</code><code>/carteira</code><code>/sacar</code><code>/minhas-compras</code><code>/ajuda</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="view" data-view="admin" hidden>
+      <div class="kpis">
+        <div class="kpi kpi-main"><small>Saldo dos lojistas (custódia)</small><strong id="aCust">—</strong><span class="sub">Deve existir na sua conta Mercado Pago</span></div>
+        <div class="kpi"><small>Suas taxas</small><strong id="aFees">—</strong><span class="sub">Receita da plataforma</span></div>
+        <div class="kpi"><small>Saques pendentes</small><strong id="aPendN">—</strong><span class="sub" id="aPendV">—</span></div>
+        <div class="kpi"><small>Total esperado na conta MP</small><strong id="aTotal">—</strong><span class="sub">Custódia + taxas + saques pendentes</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Fila de saques</h3><small class="muted">Faça o Pix pelo app do Mercado Pago para a chave indicada e depois marque como pago</small></div><button class="btn btn-outline btn-sm" id="aReload">Atualizar</button></div>
+        <div class="table-scroll"><table class="tx-table dc-admin"><thead><tr><th>#</th><th>Loja</th><th>Valor</th><th>Chave Pix</th><th>Pedido em</th><th>Status</th><th></th></tr></thead><tbody id="aBody"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="js/discord-app.js"></script>
+</body>
+</html>
