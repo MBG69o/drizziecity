@@ -10,8 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/interactive.css">
 </head>
 <body>
+  <div class="progress" id="progress"></div>
+  <div class="cursor-ring" id="cursorRing"></div><div class="cursor-dot" id="cursorDot"></div>
   <div class="bg-orbs" aria-hidden="true">
     <span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span>
   </div>
@@ -57,32 +60,67 @@
         </div>
       </div>
 
-      <div class="hero-visual reveal">
-        <div class="card3d" id="card3d">
-          <div class="cc">
-            <div class="cc-top">
-              <span class="chip"></span>
-              <span class="cc-brand">NEXO</span>
+      <div class="hero-visual reveal" id="heroVisual">
+        <div class="stack" id="cardStack">
+          <div class="pcard pc-silver" tabindex="0" role="button" aria-label="Cartão Nexo Silver — clique para virar">
+            <div class="pc-inner">
+              <div class="face front">
+                <div class="pc-row"><span class="pc-logo"><b>N</b>NEXO</span><svg class="pc-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8.5 7.5a6 6 0 0 1 0 9"/><path d="M12 5a9.5 9.5 0 0 1 0 14"/><path d="M15.5 2.5a13 13 0 0 1 0 19"/></svg></div>
+                <div class="pc-chip"><i></i><i></i><i></i></div>
+                <div class="pc-num">•••• •••• •••• 4821</div>
+                <div class="pc-row"><span class="pc-tier">Silver</span><span class="pc-circles"><i></i><i></i></span></div>
+              </div>
+              <div class="face back">
+                <div class="pc-stripe"></div>
+                <div class="pc-sig"><span>318</span></div>
+                <p>Nexo Solutions · Intermediação de pagamentos<br>Uso pessoal e intransferível</p>
+              </div>
             </div>
-            <div class="cc-number">5412 •••• •••• 2026</div>
-            <div class="cc-bottom">
-              <div><small>Titular</small><span>SEU NEGÓCIO</span></div>
-              <div><small>Validade</small><span>12/31</span></div>
+          </div>
+          <div class="pcard pc-graphite" tabindex="0" role="button" aria-label="Cartão Nexo Graphite — clique para virar">
+            <div class="pc-inner">
+              <div class="face front">
+                <div class="pc-row"><span class="pc-logo"><b>N</b>NEXO</span><svg class="pc-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8.5 7.5a6 6 0 0 1 0 9"/><path d="M12 5a9.5 9.5 0 0 1 0 14"/><path d="M15.5 2.5a13 13 0 0 1 0 19"/></svg></div>
+                <div class="pc-chip"><i></i><i></i><i></i></div>
+                <div class="pc-num">•••• •••• •••• 7730</div>
+                <div class="pc-row"><span class="pc-tier">Graphite</span><span class="pc-circles"><i></i><i></i></span></div>
+              </div>
+              <div class="face back">
+                <div class="pc-stripe"></div>
+                <div class="pc-sig"><span>562</span></div>
+                <p>Nexo Solutions · Intermediação de pagamentos<br>Uso pessoal e intransferível</p>
+              </div>
+            </div>
+          </div>
+          <div class="pcard pc-black" tabindex="0" role="button" aria-label="Cartão Nexo Black — clique para virar">
+            <div class="pc-inner">
+              <div class="face front">
+                <div class="pc-row"><span class="pc-logo"><b>N</b>NEXO</span><svg class="pc-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8.5 7.5a6 6 0 0 1 0 9"/><path d="M12 5a9.5 9.5 0 0 1 0 14"/><path d="M15.5 2.5a13 13 0 0 1 0 19"/></svg></div>
+                <div class="pc-chip"><i></i><i></i><i></i></div>
+                <div class="pc-num">•••• •••• •••• 2026</div>
+                <div class="pc-row"><span class="pc-tier">Black</span><span class="pc-circles"><i></i><i></i></span></div>
+              </div>
+              <div class="face back">
+                <div class="pc-stripe"></div>
+                <div class="pc-sig"><span>904</span></div>
+                <p>Nexo Solutions · Intermediação de pagamentos<br>Uso pessoal e intransferível</p>
+              </div>
             </div>
           </div>
         </div>
-        <div class="float-tile tile-pix">
+        <div class="float-tile tile-pix" data-par="1.4">
           <div class="tile-ico ico-pix">◆</div>
           <div><small>Pix recebido</small><b>+ R$ 1.249,90</b></div>
         </div>
-        <div class="float-tile tile-btc">
+        <div class="float-tile tile-btc" data-par="-1.1">
           <div class="tile-ico ico-btc">₿</div>
           <div><small>Cripto confirmado</small><b>0.0042 BTC</b></div>
         </div>
-        <div class="float-tile tile-ok">
+        <div class="float-tile tile-ok" data-par="0.8">
           <div class="tile-ico ico-ok">✓</div>
           <div><small>Crédito 3x aprovado</small><b>R$ 389,00</b></div>
         </div>
+        <div class="stack-hint"><span class="mouse"></span> Mova o mouse · clique em um cartão para virar</div>
       </div>
     </div>
 
@@ -139,6 +177,7 @@
             <span>Valor da venda</span>
             <div class="money"><em>R$</em><input id="simAmount" type="text" inputmode="decimal" value="1.000,00"></div>
           </label>
+          <div class="chips" id="simChips"><button type="button" data-v="100">R$ 100</button><button type="button" data-v="500">R$ 500</button><button type="button" data-v="1000">R$ 1.000</button><button type="button" data-v="5000">R$ 5.000</button><button type="button" data-v="25000">R$ 25.000</button></div>
           <div class="field">
             <span>Método</span>
             <div class="seg" id="simMethods"></div>
@@ -229,9 +268,13 @@
           <div class="pane" data-pane="credito" hidden>
             <form class="card-form" data-form="credito" novalidate>
               <div class="mini-card" data-preview>
+                <div class="mc-inner">
+                  <div class="face front">
                 <div class="cc-top"><span class="chip"></span><span class="cc-brand" data-brand>CARTÃO</span></div>
                 <div class="cc-number" data-pnum>•••• •••• •••• ••••</div>
-                <div class="cc-bottom"><div><small>Titular</small><span data-pname>NOME NO CARTÃO</span></div><div><small>Validade</small><span data-pexp>MM/AA</span></div></div>
+                <div class="cc-bottom"><div><small>Titular</small><span data-pname>NOME NO CARTÃO</span></div><div><small>Validade</small><span data-pexp>MM/AA</span></div></div></div>
+                  <div class="face back"><div class="pc-stripe"></div><div class="pc-sig"><span data-pcvv>•••</span></div><p>Código de segurança</p></div>
+                </div>
               </div>
               <label class="field"><span>Número do cartão</span><input name="num" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="23"></label>
               <label class="field"><span>Nome impresso</span><input name="name" autocomplete="off" placeholder="Como está no cartão"></label>
@@ -249,9 +292,13 @@
           <div class="pane" data-pane="debito" hidden>
             <form class="card-form" data-form="debito" novalidate>
               <div class="mini-card debit" data-preview>
+                <div class="mc-inner">
+                  <div class="face front">
                 <div class="cc-top"><span class="chip"></span><span class="cc-brand" data-brand>DÉBITO</span></div>
                 <div class="cc-number" data-pnum>•••• •••• •••• ••••</div>
-                <div class="cc-bottom"><div><small>Titular</small><span data-pname>NOME NO CARTÃO</span></div><div><small>Validade</small><span data-pexp>MM/AA</span></div></div>
+                <div class="cc-bottom"><div><small>Titular</small><span data-pname>NOME NO CARTÃO</span></div><div><small>Validade</small><span data-pexp>MM/AA</span></div></div></div>
+                  <div class="face back"><div class="pc-stripe"></div><div class="pc-sig"><span data-pcvv>•••</span></div><p>Código de segurança</p></div>
+                </div>
               </div>
               <label class="field"><span>Número do cartão</span><input name="num" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="23"></label>
               <label class="field"><span>Nome impresso</span><input name="name" autocomplete="off" placeholder="Como está no cartão"></label>
@@ -375,5 +422,6 @@
 
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/interactive.js"></script>
 </body>
 </html>

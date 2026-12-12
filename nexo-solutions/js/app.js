@@ -38,7 +38,7 @@
   /* ===== Métodos (cards) ===== */
   $("#methodsGrid").innerHTML = KEYS.map(k => {
     const m = M[k];
-    return `<article class="method reveal" style="--mc:${m.color}">
+    return `<article class="method reveal" data-k="${k}" style="--mc:${m.color}">
       <div class="m-ico">${m.icon}</div>
       <h3>${m.name}</h3>
       <p>${m.desc}</p>
@@ -49,7 +49,7 @@
   /* ===== Tabela ===== */
   $("#feesBody").innerHTML = KEYS.map(k => {
     const m = M[k];
-    return `<tr style="--mc:${m.color}">
+    return `<tr data-k="${k}" style="--mc:${m.color}">
       <td><span class="t-m"><i></i>${m.name}</span></td>
       <td>${m.percent ? pct(m.percent) : "—"}</td>
       <td>${m.fixed ? brl(m.fixed) : "—"}</td>
@@ -380,11 +380,4 @@
     requestAnimationFrame(step);
   });
 
-  const card = $("#card3d"), hero = $(".hero-visual");
-  hero.addEventListener("mousemove", e => {
-    const r = hero.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    card.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 22}deg)`;
-  });
-  hero.addEventListener("mouseleave", () => card.style.transform = "");
 })();
