@@ -5,7 +5,9 @@ Site estático (HTML + CSS + JS puro, sem build). Abra `index.html` no navegador
 ## Páginas
 - `index.html` — landing (hero com cartões 3D, métodos, taxas, simulador, checkout, FAQ)
 - `login.html` — entrar / criar conta (botão "Entrar com a conta demonstração")
-- `painel.html` — painel do lojista: visão geral, transações, saques, links de pagamento, API & webhooks, configurações
+- `painel.html` — painel do lojista: visão geral (meta do mês, horários de pico), transações, clientes, antecipação, saques, links de pagamento, API & webhooks, configurações
+
+Atalho em todas as páginas: **Ctrl/⌘ + K** abre a paleta de comandos.
 
 ## Estrutura
 - `css/style.css` — visual
@@ -13,6 +15,9 @@ Site estático (HTML + CSS + JS puro, sem build). Abra `index.html` no navegador
 - `js/app.js` — simulador, checkout e animações
 - `js/interactive.js` / `css/interactive.css` — cartões 3D e efeitos
 - `js/login.js`, `js/painel.js`, `css/painel.css` — login e painel
+- `js/assistente.js` — assistente virtual (respostas automáticas, sem servidor)
+- `js/builder.js` — construtor de botão de pagamento
+- `js/palette.js` — paleta de comandos
 - `assets/logo.svg` — logo
 
 ## Taxas padrão

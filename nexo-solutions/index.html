@@ -36,6 +36,7 @@
         <a href="login.html" class="only-mobile">Entrar</a>
       </nav>
       <div class="nav-cta">
+        <button class="btn btn-ghost kbtn" data-palette title="Buscar e atalhos">⌘K</button>
         <a href="login.html" class="btn btn-ghost">Entrar</a>
         <a href="login.html#cadastro" class="btn btn-primary">Criar conta grátis</a>
       </div>
@@ -191,6 +192,10 @@
             <input type="checkbox" id="simPass"><span class="slider"></span>
             <span>Repassar juros do parcelamento ao comprador</span>
           </label>
+          <label class="switch" id="simAntWrap" hidden>
+            <input type="checkbox" id="simAnt"><span class="slider"></span>
+            <span>Antecipar recebimento (receber em D+1)</span>
+          </label>
         </div>
       </div>
 
@@ -202,6 +207,7 @@
           </div>
           <div class="result-row"><span>Cliente paga</span><b id="resGross">R$ 0,00</b></div>
           <div class="result-row"><span>Taxa Nexo</span><b class="neg" id="resFee">- R$ 0,00</b></div>
+          <div class="result-row small" id="resAntRow" hidden><span>Antecipação</span><b class="neg" id="resAnt">—</b></div>
           <div class="result-row small" id="resInstRow" hidden><span>Valor da parcela</span><b id="resInst">—</b></div>
           <div class="divider"></div>
           <div class="result-net"><span>Você recebe</span><strong id="resNet">R$ 0,00</strong></div>
@@ -347,6 +353,47 @@
     </div>
   </section>
 
+  <!-- BOTÃO DE PAGAMENTO -->
+  <section id="botao" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Para o seu site</span>
+        <h2>Crie seu <span class="grad">botão de pagamento</span>.</h2>
+        <p>Personalize, veja o resultado na hora e copie o código. Funciona em qualquer site, loja ou link na bio.</p>
+      </div>
+      <div class="builder reveal">
+        <div class="b-controls">
+          <label class="field"><span>Texto do botão</span><input id="bText" value="Pagar com Nexo" maxlength="28"></label>
+          <label class="field"><span>Valor</span><div class="money"><em>R$</em><input id="bValue" inputmode="decimal" value="99,90"></div></label>
+          <div class="field"><span>Estilo</span><div class="seg" id="bTheme"><button type="button" data-v="dark" class="active">Escuro</button><button type="button" data-v="light">Claro</button><button type="button" data-v="outline">Contorno</button></div></div>
+          <div class="field"><span>Formato</span><div class="seg" id="bShape"><button type="button" data-v="999px" class="active">Pílula</button><button type="button" data-v="12px">Arredondado</button><button type="button" data-v="2px">Reto</button></div></div>
+          <label class="field"><span>Tamanho: <b id="bSizeL">M</b></span><input type="range" id="bSize" min="0" max="2" value="1"></label>
+          <div class="b-toggles">
+            <label class="switch"><input type="checkbox" id="bIcon" checked><span class="slider"></span><span>Ícone</span></label>
+            <label class="switch"><input type="checkbox" id="bPrice" checked><span class="slider"></span><span>Mostrar valor</span></label>
+          </div>
+        </div>
+        <div class="b-out">
+          <div class="b-stage" id="bStage">
+            <div class="b-mock">
+              <div class="b-mock-bar"><i></i><i></i><i></i><span>sualoja.com.br/produto</span></div>
+              <div class="b-mock-body">
+                <div class="b-prod"></div>
+                <div class="b-lines"><i></i><i></i><i class="short"></i></div>
+                <div id="bPreview"></div>
+              </div>
+            </div>
+            <div class="b-bg-toggle" id="bBg" title="Alternar fundo"><button type="button" data-v="light" class="active">Fundo claro</button><button type="button" data-v="dark">Fundo escuro</button></div>
+          </div>
+          <div class="b-code">
+            <div class="b-code-head"><span>HTML</span><button class="btn btn-small" id="bCopy">Copiar código</button></div>
+            <pre id="bCode"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- RECURSOS -->
   <section class="section">
     <div class="container">
@@ -424,5 +471,8 @@
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
   <script src="js/interactive.js"></script>
+  <script src="js/builder.js"></script>
+  <script src="js/assistente.js"></script>
+  <script src="js/palette.js"></script>
 </body>
 </html>

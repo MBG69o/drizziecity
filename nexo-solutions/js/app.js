@@ -78,21 +78,31 @@
   });
   simInst.addEventListener("input", renderSim);
   simPass.addEventListener("change", renderSim);
+  $("#simAnt").addEventListener("change", renderSim);
+  window.NexoCalc = calc;
+  window.NexoSim = { set(k, v) { const b = $(`#simMethods button[data-k="${k}"]`); if (b) b.click(); if (v) { simAmount.value = (+v).toLocaleString("pt-BR", { minimumFractionDigits: 2 }); renderSim(); } } };
 
   function renderSim() {
     const amount = parseBRL(simAmount.value);
     const isCredit = simKey === "credito";
     $("#simInstWrap").hidden = !isCredit;
     $("#simPassWrap").hidden = !isCredit;
+    $("#simAntWrap").hidden = !isCredit;
     const inst = isCredit ? +simInst.value : 1;
     simInst.style.setProperty("--p", ((inst - 1) / 11 * 100) + "%");
     $("#simInstLabel").textContent = inst + "x";
-    const r = calc(simKey, amount, inst, simPass.checked);
+    const r = { ...calc(simKey, amount, inst, simPass.checked) };
     const m = M[simKey];
+    const ant = isCredit && $("#simAnt").checked;
+    // antecipação: % ao mês sobre o líquido, pelo prazo médio das parcelas
+    const antFee = ant ? r.net * CFG.anticipationPerMonth / 100 * (inst + 1) / 2 : 0;
+    r.fee += antFee; r.net -= antFee; r.eff = r.gross ? r.fee / r.gross * 100 : 0;
+    $("#resAntRow").hidden = !ant;
+    $("#resAnt").textContent = "- " + brl(antFee);
     $("#resMethod").textContent = m.name + (isCredit && inst > 1 ? ` em ${inst}x` : "");
-    $("#resSettle").textContent = m.settle;
+    $("#resSettle").textContent = ant ? "D+1" : m.settle;
     $("#resGross").textContent = brl(r.gross);
-    $("#resFee").textContent = "- " + brl(r.fee);
+    $("#resFee").textContent = "- " + brl(r.fee - antFee);
     $("#resInstRow").hidden = !(isCredit && inst > 1);
     $("#resInst").textContent = `${inst}x de ${brl(r.perInst)}`;
     animateNumber($("#resNet"), r.net);

@@ -89,10 +89,14 @@
     out.forEach(t => { if (refunds[t.id]) t.status = "estornado"; });
     return out.concat(load("live", [])).sort((a, b) => b.date - a.date);
   }
+  let ants = {};
   const fill = t => {
     t.fee = t.status === "aprovado" ? fee(t.method, t.amount, t.inst) : 0;
     t.net = t.status === "aprovado" ? t.amount - t.fee : 0;
     t.settle = t.date + settleDays[t.method] * DAY;
+    const a = ants[t.id];
+    t.antFee = 0;
+    if (a && t.status === "aprovado") { t.antFee = a.fee; t.net -= a.fee; t.settle = a.date; }
     return t;
   };
 
@@ -110,6 +114,7 @@
   const userW = () => load("withdrawals", []);
 
   function rebuild() {
+    ants = load("ants", {});
     txs = generate().map(fill);
     withdrawals = genWithdrawals().concat(userW()).sort((a, b) => b.date - a.date);
   }
@@ -131,7 +136,7 @@
   const inPeriod = (t, p = period, offset = 0) => t.date > NOW - (p + offset) * DAY && t.date <= NOW - offset * DAY;
 
   /* ===== Navegação ===== */
-  const TITLES = { visao: "Visão geral", transacoes: "Transações", saques: "Saques", links: "Links de pagamento", api: "API & Webhooks", config: "Configurações" };
+  const TITLES = { visao: "Visão geral", transacoes: "Transações", clientes: "Clientes", antecipar: "Antecipação", saques: "Saques", links: "Links de pagamento", api: "API & Webhooks", config: "Configurações" };
   function go(v) {
     if (!TITLES[v]) v = "visao";
     view = v;
@@ -205,7 +210,7 @@
     $("#ringFg").style.strokeDasharray = `${appr} 100`;
 
     $("#recent").innerHTML = txs.slice(0, 7).map(txRow).join("");
-    renderChart();
+    renderChart(); renderGoal(); renderHeat(cur);
   }
 
   function countUp(el, to) {
@@ -349,16 +354,19 @@
         <div><span>Data</span><b>${dFull(t.date)}</b></div>
         <div><span>Valor bruto</span><b>${brl(t.amount)}</b></div>
         <div><span>Taxa Nexo</span><b>${t.fee ? "- " + brl(t.fee) : "—"}</b></div>
+        ${t.antFee ? `<div><span>Antecipação</span><b>- ${brl(t.antFee)}</b></div>` : ""}
         <div class="tot"><span>Líquido</span><b>${t.net ? brl(t.net) : "—"}</b></div>
       </div>
       <h4 class="sep">Linha do tempo</h4>
       <ol class="timeline">${steps.map(s => `<li class="${s[2] ? "done" : ""}"><b>${s[0]}</b><small class="muted">${s[1] ? dFull(s[1]) : "—"}</small></li>`).join("")}</ol>
       <div class="d-actions">
+        <button class="btn btn-outline btn-sm" id="dPrint">🖨 Imprimir comprovante</button>
         <button class="btn btn-outline btn-sm" id="dReceipt">Reenviar comprovante</button>
         ${t.status === "aprovado" ? `<button class="btn btn-outline btn-sm danger" id="dRefund">Estornar</button>` : ""}
       </div>`;
     $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); $("#dScrim").hidden = false;
     $("#dReceipt").onclick = () => toast("Comprovante reenviado ao cliente");
+    $("#dPrint").onclick = () => printReceipt(t);
     const rf = $("#dRefund");
     if (rf) rf.onclick = () => ask("Estornar transação?", `O valor de ${brl(t.amount)} será devolvido a ${t.customer}. Esta ação não pode ser desfeita.`, () => {
       const r = load("refunds", {}); r[t.id] = 1; save("refunds", r);
@@ -553,6 +561,199 @@
   }
   setTimeout(liveSale, 6000);
 
+
+  /* ===== Comprovante para impressão ===== */
+  function printReceipt(t) {
+    const w = window.open("", "_blank", "width=420,height=640");
+    if (!w) return toast("Permita pop-ups para imprimir o comprovante");
+    const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Comprovante ${t.id}</title>
+      <style>body{font:14px/1.5 system-ui,sans-serif;color:#111;margin:0;padding:32px}h1{font-size:18px;margin:0}small{color:#777}
+      .head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px}
+      .big{font-size:28px;font-weight:700;margin:12px 0 4px}table{width:100%;border-collapse:collapse;margin-top:12px}
+      td{padding:8px 0;border-bottom:1px dashed #ccc}td:last-child{text-align:right;font-weight:600}
+      .foot{margin-top:24px;font-size:11px;color:#777;text-align:center}.st{display:inline-block;padding:2px 10px;border:1px solid #111;border-radius:99px;font-size:12px}
+      @media print{button{display:none}}</style></head><body>
+      <div class="head"><div><h1>NEXO SOLUTIONS</h1><small>Comprovante de pagamento</small></div><span class="st">${STATUS[t.status][1]}</span></div>
+      <small>${esc(session.store || "Loja")}</small>
+      <div class="big">${brl(t.amount)}</div><small>${M[t.method].name}${t.inst > 1 ? " · " + t.inst + "x de " + brl(t.amount / t.inst) : ""}</small>
+      <table>${row("Transação", t.id)}${row("Data", dFull(t.date))}${row("Cliente", esc(t.customer))}${row("Método", M[t.method].name)}${row("Valor", brl(t.amount))}</table>
+      <p class="foot">Documento gerado em ${dFull(Date.now())} · ambiente de demonstração</p>
+      <p style="text-align:center"><button onclick="print()">Imprimir</button></p>
+      <script>setTimeout(()=>print(),300)<\/script></body></html>`);
+    w.document.close();
+  }
+
+  /* ===== Meta do mês ===== */
+  function renderGoal() {
+    const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const elapsed = Math.max(1, (Date.now() - m0) / DAY), left = Math.max(1, dim - Math.floor(elapsed));
+    const done = txs.filter(t => t.status === "aprovado" && t.date >= m0).reduce((s, t) => s + t.amount, 0);
+    if (!settings.goal) {
+      const pm0 = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+      const prev = txs.filter(t => t.status === "aprovado" && t.date >= pm0 && t.date < m0).reduce((s, t) => s + t.amount, 0);
+      settings.goal = Math.max(1000, Math.ceil(prev * 1.15 / 1000) * 1000);
+    }
+    const p = done / settings.goal * 100, proj = done / elapsed * dim;
+    $("#goalMonth").textContent = now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    $("#goalPct").textContent = pct(p);
+    $("#goalArc").style.strokeDasharray = `${Math.min(100, p)} 100`;
+    $("#goalDone").textContent = money(done);
+    $("#goalVal").textContent = money(settings.goal);
+    $("#goalProj").innerHTML = money(proj) + ` <small class="delta ${proj >= settings.goal ? "up" : "down"}">${proj >= settings.goal ? "▲ no ritmo" : "▼ abaixo"}</small>`;
+    $("#goalDay").textContent = done >= settings.goal ? "Meta batida 🎉" : money((settings.goal - done) / left);
+    $(".goal").classList.toggle("hit", p >= 100);
+  }
+  const gf = $("#goalForm");
+  maskMoney(gf.v);
+  $("#goalEdit").addEventListener("click", () => {
+    gf.hidden = !gf.hidden;
+    if (!gf.hidden) { gf.v.value = settings.goal.toLocaleString("pt-BR", { minimumFractionDigits: 2 }); gf.v.focus(); gf.v.select(); }
+  });
+  gf.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = parseBRL(gf.v.value); if (v < 100) return toast("Meta mínima: R$ 100,00");
+    settings.goal = v; save("settings", settings); gf.hidden = true; renderGoal(); toast("Meta atualizada");
+  });
+
+  /* ===== Mapa de calor (dia × hora) ===== */
+  const WD = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], H0 = 8, H1 = 22;
+  function renderHeat(list) {
+    const grid = WD.map(() => Array.from({ length: H1 - H0 + 1 }, () => ({ n: 0, v: 0 })));
+    list.filter(t => t.status === "aprovado").forEach(t => {
+      const d = new Date(t.date), h = d.getHours(); if (h < H0 || h > H1) return;
+      const c = grid[(d.getDay() + 6) % 7][h - H0]; c.n++; c.v += t.amount;
+    });
+    const max = Math.max(1, ...grid.flat().map(c => c.n));
+    let best = null;
+    grid.forEach((row, r) => row.forEach((c, i) => { if (!best || c.n > best.n) best = { ...c, r, h: i + H0 }; }));
+    $("#heat").innerHTML = `<div class="heat-h"></div>` + Array.from({ length: H1 - H0 + 1 }, (_, i) => `<div class="heat-h">${(i + H0) % 3 === 0 ? i + H0 + "h" : ""}</div>`).join("") +
+      grid.map((row, r) => `<div class="heat-d">${WD[r]}</div>` + row.map((c, i) =>
+        `<div class="heat-c" style="--o:${(.06 + .94 * c.n / max).toFixed(3)}" data-tip="${WD[r]} ${i + H0}h: ${c.n} vendas · ${brl(c.v)}"></div>`).join("")).join("");
+    $("#heatBest").innerHTML = best && best.n ? `Pico: <b>${WD[best.r]} às ${best.h}h</b>` : "";
+  }
+
+  /* ===== Clientes ===== */
+  let cPage = 1;
+  ["cSearch", "cSort"].forEach(id => $("#" + id).addEventListener("input", () => { cPage = 1; renderClients(); }));
+  function customers() {
+    const map = new Map();
+    txs.forEach(t => {
+      if (t.status !== "aprovado") return;
+      const c = map.get(t.customer) || { name: t.customer, total: 0, count: 0, last: 0, first: Infinity, m: {} };
+      c.total += t.amount; c.count++; c.last = Math.max(c.last, t.date); c.first = Math.min(c.first, t.date); c.m[t.method] = (c.m[t.method] || 0) + 1;
+      map.set(t.customer, c);
+    });
+    const list = [...map.values()];
+    const vip = list.map(c => c.total).sort((a, b) => b - a)[Math.floor(list.length * .1)] || Infinity;
+    list.forEach(c => {
+      c.fav = Object.entries(c.m).sort((a, b) => b[1] - a[1])[0][0];
+      c.tag = c.total >= vip ? "VIP" : c.count >= 3 ? "Recorrente" : Date.now() - c.first < 30 * DAY ? "Novo" : "Ocasional";
+    });
+    return list;
+  }
+  function renderClients() {
+    const all = customers(), q = $("#cSearch").value.trim().toLowerCase(), sort = $("#cSort").value;
+    const list = all.filter(c => !q || c.name.toLowerCase().includes(q))
+      .sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : b[sort] - a[sort]);
+    const top = [...all].sort((a, b) => b.total - a.total).slice(0, 3);
+    $("#podium").innerHTML = top.map((c, i) => `<button class="pod pod-${i + 1}" data-cust="${esc(c.name)}">
+        <span class="pod-rank">${i + 1}º</span><span class="avatar">${c.name.split(" ").map(p => p[0]).join("")}</span>
+        <span class="pod-main"><b>${esc(c.name)}</b><small class="muted">${c.count} compras · ${M[c.fav].short}</small></span>
+        <strong>${money(c.total)}</strong></button>`).join("");
+    const tags = all.reduce((o, c) => (o[c.tag] = (o[c.tag] || 0) + 1, o), {});
+    $("#cSummary").innerHTML = `<span><b>${all.length}</b> clientes</span>` + ["VIP", "Recorrente", "Novo", "Ocasional"].map(t => `<span>${t} <b>${tags[t] || 0}</b></span>`).join("") +
+      `<span>Gasto médio <b>${money(all.reduce((s, c) => s + c.total, 0) / Math.max(1, all.length))}</b></span>`;
+    const PERC = 15, pages = Math.max(1, Math.ceil(list.length / PERC)); cPage = Math.min(cPage, pages);
+    $("#cBody").innerHTML = list.slice((cPage - 1) * PERC, cPage * PERC).map(c => `<tr data-cust="${esc(c.name)}">
+        <td><span class="cl-name"><span class="avatar sm">${c.name.split(" ").map(p => p[0]).join("")}</span>${esc(c.name)}</span></td>
+        <td class="num">${c.count}</td><td class="num"><b>${money(c.total)}</b></td><td class="num">${money(c.total / c.count)}</td>
+        <td>${mIcon(c.fav)} ${M[c.fav].short}</td><td>${dShort(c.last)}</td><td><span class="tag tag-${norm(c.tag)}">${c.tag}</span></td></tr>`).join("")
+      || `<tr><td colspan="7" class="empty">Nenhum cliente encontrado.</td></tr>`;
+    let html = `<button data-p="${cPage - 1}" ${cPage === 1 ? "disabled" : ""}>‹</button>`;
+    const from = Math.max(1, Math.min(cPage - 2, pages - 4));
+    for (let p = from; p <= Math.min(pages, from + 4); p++) html += `<button data-p="${p}" class="${p === cPage ? "active" : ""}">${p}</button>`;
+    $("#cPager").innerHTML = html + `<button data-p="${cPage + 1}" ${cPage === pages ? "disabled" : ""}>›</button><small class="muted">${list.length} clientes</small>`;
+  }
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  $("#cPager").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) { cPage = +b.dataset.p; renderClients(); } });
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-cust]"); if (!el) return;
+    $("#fSearch").value = el.dataset.cust; $("#fStatus").value = ""; $("#fMethod").value = "";
+    period = 90; $$("#period button").forEach(x => x.classList.toggle("active", x.dataset.d === "90"));
+    location.hash = "transacoes"; if (view === "transacoes") renderTx();
+  });
+
+  /* ===== Antecipação ===== */
+  const aRange = $("#aPct");
+  aRange.addEventListener("input", renderAnt);
+  function antPlan() {
+    const now = Date.now();
+    const elig = txs.filter(t => t.status === "aprovado" && t.settle > now && !ants[t.id]).sort((a, b) => a.settle - b.settle)
+      .map(t => { const days = Math.max(1, (t.settle - now) / DAY); return { t, days, fee: t.net * CFG.anticipationPerMonth / 100 * days / 30 }; });
+    const total = elig.reduce((s, x) => s + x.t.net, 0), target = total * aRange.value / 100;
+    const pick = []; let acc = 0;
+    for (const x of elig) { if (acc >= target - 1e-6 || +aRange.value === 0) break; pick.push(x); acc += x.t.net; }
+    const fee = pick.reduce((s, x) => s + x.fee, 0), days = acc ? pick.reduce((s, x) => s + x.days * x.t.net, 0) / acc : 0;
+    return { elig, total, pick, gross: acc, fee, days };
+  }
+  function renderAnt() {
+    const plan = antPlan(), b = balances();
+    countUp($("#aTotal"), b.future);
+    $("#aCount").textContent = plan.elig.length + " recebíveis futuros";
+    countUp($("#aAvail"), plan.total);
+    $("#aRate").textContent = CFG.anticipationPerMonth.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+    $("#aPctL").textContent = aRange.value + "%";
+    aRange.style.setProperty("--p", aRange.value + "%");
+    $("#aGross").textContent = money(plan.gross);
+    $("#aFee").textContent = plan.fee ? "- " + money(plan.fee) : "—";
+    $("#aDays").textContent = plan.days ? Math.round(plan.days) + " dias" : "—";
+    $("#aNet").textContent = money(plan.gross - plan.fee);
+    $("#aGo").disabled = !plan.pick.length;
+
+    // agenda dos próximos 31 dias
+    const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+    const picked = new Set(plan.pick.map(x => x.t.id));
+    const days = Array.from({ length: 31 }, (_, i) => ({ d: today0.getTime() + i * DAY, all: 0, sel: 0 }));
+    plan.elig.forEach(x => {
+      const i = Math.floor((x.t.settle - today0.getTime()) / DAY); if (i < 0 || i > 30) return;
+      days[i].all += x.t.net; if (picked.has(x.t.id)) days[i].sel += x.t.net;
+    });
+    const max = Math.max(1, ...days.map(d => d.all));
+    $("#agenda").innerHTML = days.map(d => `<div class="ag-col" data-tip="${dShort(d.d)}: ${brl(d.all)} a liberar${d.sel ? " · " + brl(d.sel) + " antecipado" : ""}">
+        <span class="ag-all" style="height:${d.all / max * 100}%"><span class="ag-sel" style="height:${d.all ? d.sel / d.all * 100 : 0}%"></span></span></div>`).join("");
+    $("#agendaAxis").innerHTML = days.map((d, i) => `<span>${i % 5 === 0 ? dShort(d.d) : ""}</span>`).join("");
+
+    const hist = load("antHist", []);
+    $("#aHist").innerHTML = hist.slice().reverse().map(h => `<div class="tx static"><span class="m-dot">⏩</span>
+        <span class="tx-main"><b>${h.n} recebíveis antecipados</b><small>${dFull(h.date)} · custo ${brl(h.fee)}</small></span><span></span>
+        <span class="tx-amt">+ ${money(h.gross - h.fee)}</span></div>`).join("") || `<p class="muted empty">Nenhuma antecipação ainda.</p>`;
+  }
+  $("#aGo").addEventListener("click", () => {
+    const plan = antPlan(); if (!plan.pick.length) return;
+    ask("Antecipar recebíveis?", `${plan.pick.length} recebíveis (${brl(plan.gross)}) serão liberados agora. Custo: ${brl(plan.fee)}. Você recebe ${brl(plan.gross - plan.fee)} no saldo disponível.`, () => {
+      const now = Date.now(), map = load("ants", {});
+      plan.pick.forEach(x => map[x.t.id] = { date: now, fee: Math.round(x.fee * 100) / 100 });
+      save("ants", map);
+      const hist = load("antHist", []); hist.push({ date: now, n: plan.pick.length, gross: plan.gross, fee: plan.fee }); save("antHist", hist);
+      rebuild(); render(); notify(`Antecipação de ${brl(plan.gross - plan.fee)} liberada`); toast("Pronto! Valor liberado no saldo disponível.");
+    });
+  });
+
+  /* ===== API para a paleta de comandos ===== */
+  window.NexoPanel = {
+    logout,
+    search(q) {
+      const n = norm(q), out = [];
+      txs.filter(t => t.id.toLowerCase().includes(n) || norm(t.customer).includes(n)).slice(0, 6).forEach(t =>
+        out.push({ group: "Transações", title: `${t.customer} · ${brl(t.amount)}`, hint: t.id, icon: M[t.method].icon, s: 60, run: () => openDrawer(t) }));
+      [...new Set(txs.filter(t => norm(t.customer).includes(n)).map(t => t.customer))].slice(0, 4).forEach(c =>
+        out.push({ group: "Clientes", title: c, hint: "ver compras", icon: "☺", s: 55, run: () => { $("#cSearch").value = c; location.hash = "clientes"; if (view === "clientes") renderClients(); } }));
+      return out;
+    }
+  };
+
   /* ===== Utilitários ===== */
   let toastT;
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
@@ -573,6 +774,8 @@
     if (view === "visao") renderOverview();
     else if (view === "transacoes") renderTx();
     else if (view === "saques") renderWithdraw();
+    else if (view === "clientes") renderClients();
+    else if (view === "antecipar") renderAnt();
     else if (view === "links" && !live) renderLinks();
     else if (view === "api" && !live) renderApi();
     else if (view === "config" && !live) fillConfig();

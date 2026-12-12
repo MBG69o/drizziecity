@@ -21,6 +21,8 @@
     <nav class="side-nav" id="sideNav">
       <a href="#visao" data-view="visao"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Visão geral</a>
       <a href="#transacoes" data-view="transacoes"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Transações</a>
+      <a href="#clientes" data-view="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>Clientes</a>
+      <a href="#antecipar" data-view="antecipar"><svg viewBox="0 0 24 24"><path d="M13 5l7 7-7 7M4 5l7 7-7 7"/></svg>Antecipação</a>
       <a href="#saques" data-view="saques"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Saques</a>
       <a href="#links" data-view="links"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Links de pagamento</a>
       <a href="#api" data-view="api"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>API & Webhooks</a>
@@ -51,6 +53,7 @@
         <input id="globalSearch" placeholder="Buscar transação, cliente ou ID…" autocomplete="off">
         <kbd>/</kbd>
       </div>
+      <button class="icon-btn" data-palette title="Comandos (Ctrl/⌘ + K)" aria-label="Comandos"><svg viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></svg></button>
       <div class="seg-mini" id="period" title="Período">
         <button data-d="7">7d</button><button data-d="30" class="active">30d</button><button data-d="90">90d</button>
       </div>
@@ -97,6 +100,25 @@
         </div>
       </div>
 
+      <div class="grid-1-2">
+        <div class="panel goal">
+          <div class="panel-head"><div><h3>Meta do mês</h3><small class="muted" id="goalMonth">—</small></div><button class="btn btn-small" id="goalEdit">Editar</button></div>
+          <div class="goal-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="gr-bg"/><circle cx="60" cy="60" r="52" class="gr-fg" id="goalArc" pathLength="100"/></svg><div><strong id="goalPct">0%</strong><small class="muted">da meta</small></div></div>
+          <div class="goal-rows">
+            <div><span>Vendido</span><b class="money-v" id="goalDone">—</b></div>
+            <div><span>Meta</span><b class="money-v" id="goalVal">—</b></div>
+            <div><span>Projeção do mês</span><b class="money-v" id="goalProj">—</b></div>
+            <div><span>Precisa vender/dia</span><b class="money-v" id="goalDay">—</b></div>
+          </div>
+          <form class="goal-form" id="goalForm" hidden><div class="money"><em>R$</em><input name="v" inputmode="decimal"></div><button class="btn btn-primary btn-sm">Salvar</button></form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Horários de pico</h3><small class="muted">Vendas aprovadas por dia da semana e hora, no período</small></div></div>
+          <div class="heat" id="heat"></div>
+          <div class="heat-legend"><span class="muted">Menos</span><i style="--o:.06"></i><i style="--o:.25"></i><i style="--o:.5"></i><i style="--o:.75"></i><i style="--o:1"></i><span class="muted">Mais</span><span class="heat-best" id="heatBest"></span></div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-head"><div><h3>Últimas transações</h3><small class="muted">Clique para ver detalhes</small></div><a href="#transacoes" class="link">Ver todas →</a></div>
         <div class="tx-list" id="recent"></div>
@@ -120,6 +142,55 @@
           </table>
         </div>
         <div class="pager" id="pager"></div>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="view" data-view="clientes" hidden>
+      <div class="podium" id="podium"></div>
+      <div class="panel">
+        <div class="filters cl-filters">
+          <div class="tb-search in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cSearch" placeholder="Buscar cliente"></div>
+          <select id="cSort"><option value="total">Maior valor gasto</option><option value="count">Mais compras</option><option value="last">Compra mais recente</option><option value="name">Nome (A–Z)</option></select>
+        </div>
+        <div class="tx-summary" id="cSummary"></div>
+        <div class="table-scroll">
+          <table class="tx-table cl-table">
+            <thead><tr><th>Cliente</th><th class="num">Compras</th><th class="num">Total gasto</th><th class="num">Ticket médio</th><th>Método favorito</th><th>Última compra</th><th>Perfil</th></tr></thead>
+            <tbody id="cBody"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="cPager"></div>
+      </div>
+    </section>
+
+    <!-- ANTECIPAÇÃO -->
+    <section class="view" data-view="antecipar" hidden>
+      <div class="kpis kpis-3">
+        <div class="kpi"><small>Total a receber</small><strong class="money-v" id="aTotal">—</strong><span class="sub" id="aCount">—</span></div>
+        <div class="kpi"><small>Disponível para antecipar</small><strong class="money-v" id="aAvail">—</strong><span class="sub">Recebíveis que ainda não foram liberados</span></div>
+        <div class="kpi"><small>Taxa de antecipação</small><strong id="aRate">—</strong><span class="sub">ao mês, proporcional ao prazo</span></div>
+      </div>
+      <div class="grid-2-1 top">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Agenda de recebíveis</h3><small class="muted">Valor líquido a liberar por dia — em destaque, o que será antecipado</small></div></div>
+          <div class="agenda" id="agenda"></div>
+          <div class="agenda-axis" id="agendaAxis"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Simular antecipação</h3><small class="muted">Antecipa primeiro o que vence antes (menor custo)</small></div></div>
+          <label class="field"><span>Quanto antecipar: <b id="aPctL">100%</b></span><input type="range" id="aPct" min="0" max="100" step="5" value="100"></label>
+          <div class="d-rows a-rows">
+            <div><span>Valor a antecipar</span><b id="aGross">—</b></div>
+            <div><span>Custo da antecipação</span><b id="aFee">—</b></div>
+            <div><span>Prazo médio</span><b id="aDays">—</b></div>
+            <div class="tot"><span>Você recebe agora</span><b id="aNet">—</b></div>
+          </div>
+          <p class="err" id="aErr"></p>
+          <button class="btn btn-primary btn-block" id="aGo">Antecipar agora</button>
+          <h4 class="sep">Antecipações feitas</h4>
+          <div class="tx-list" id="aHist"></div>
+        </div>
       </div>
     </section>
 
@@ -252,5 +323,6 @@
 
   <script src="js/config.js"></script>
   <script src="js/painel.js"></script>
+  <script src="js/palette.js"></script>
 </body>
 </html>
