@@ -1,0 +1,872 @@
+Downloading https://services.gradle.org/distributions/gradle-8.9-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
+
+Welcome to Gradle 8.9!
+
+Here are the highlights of this release:
+ - Enhanced Error and Warning Messages
+ - IDE Integration Improvements
+ - Daemon JVM Information
+
+For more details see https://docs.gradle.org/8.9/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:javaPreCompileDebug
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:processDebugManifestForPackage
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeDebugStartupProfile
+> Task :app:processDebugResources
+> Task :app:mergeExtDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugNativeLibs
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :app:compileDebugKotlin
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/NexusApp.kt:7:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/NexusApp.kt:8:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/NexusApp.kt:13:9 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/NexusApp.kt:14:9 Unresolved reference 'Api'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/NexusApp.kt:14:18 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:16:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:19 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:19 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:19 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:19 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:28 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:30 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:30 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:22:45 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:45:46 Unresolved reference 'it'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:45:62 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:52:17 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:53:17 Unresolved reference 'Api'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:53:26 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:55:29 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:55:37 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:56:39 Unresolved reference 'register'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:56:48 Unresolved reference 'RegisterBody'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:57:30 Unresolved reference 'login'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:57:36 Unresolved reference 'LoginBody'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:60:23 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:60:33 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:60:35 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:60:55 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/AuthScreen.kt:60:55 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:22:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:42:21 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:42:21 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:42:30 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:42:47 Unresolved reference 'Stream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:42:56 Null cannot be a value of a non-null type 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:50:9 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:50:17 Unresolved reference 'myStream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:50:19 Unresolved reference 'myStream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:50:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:50:42 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:50:74 Unresolved reference 'title'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:50:95 Unresolved reference 'game'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:58:29 Unresolved reference 'rtmpUrl'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:59:129 Argument type mismatch: actual type is 'kotlin.Any', but 'kotlin.String' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:119:33 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:119:41 Unresolved reference 'updateMyStream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:119:43 Unresolved reference 'updateMyStream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:119:58 Unresolved reference 'StreamUpdate'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:129:48 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:129:48 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T, R> T.let(block: (T) -> R): R
+    [R|Contract description]
+     <
+        CallsInPlace(block, EXACTLY_ONCE)
+    >
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:129:52 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:129:54 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:129:70 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:152:25 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:152:33 Unresolved reference 'uploadVideo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:152:35 Unresolved reference 'uploadVideo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:153:30 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:153:40 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:153:73 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:153:73 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:166:20 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:166:20 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:166:29 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:166:50 Unresolved reference 'ChatMessage'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:169:17 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:169:49 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:169:60 Unresolved reference 'optInt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:169:106 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:169:145 Function invocation 'size(...)' expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:169:150 'operator' modifier is required on 'FirNamedFunctionSymbol kotlin/compareTo' in 'compareTo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:169:165 Unresolved reference 'removeAt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:170:17 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:170:49 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:170:60 Unresolved reference 'optInt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:170:104 Unresolved reference 'optInt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:171:9 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:172:21 Unresolved reference 'a'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:172:26 Unresolved reference 'b'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:172:31 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:177:26 Overload resolution ambiguity between candidates:
+fun <T> Array<out T>.isEmpty(): Boolean
+fun BooleanArray.isEmpty(): Boolean
+fun ByteArray.isEmpty(): Boolean
+fun CharArray.isEmpty(): Boolean
+fun DoubleArray.isEmpty(): Boolean
+fun FloatArray.isEmpty(): Boolean
+fun IntArray.isEmpty(): Boolean
+fun LongArray.isEmpty(): Boolean
+fun ShortArray.isEmpty(): Boolean
+fun CharSequence.isEmpty(): Boolean
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:178:22 Overload resolution ambiguity between candidates:
+fun <T> Iterable<T>.forEach(action: (T) -> Unit): Unit
+fun <K, V> Map<out K, V>.forEach(action: (Map.Entry<K, V>) -> Unit): Unit
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:178:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:178:37 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:178:47 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:178:69 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/CaptureScreen.kt:178:89 Unresolved reference 'content'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:19:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:28:50 Unresolved reference 'Guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:28:58 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:28:58 Argument type mismatch: actual type is 'kotlin.collections.List<T>', but 'kotlin.collections.List<ERROR CLASS: Symbol not found for Guild>' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:35:13 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:35:21 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:35:37 Unresolved reference 'guilds'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:35:59 Unresolved reference 'guilds'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:36:18 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:36:28 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:36:58 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:36:58 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:61:23 Argument type mismatch: actual type is 'kotlin.collections.List<ERROR CLASS: Symbol not found for Guild>', but 'kotlin.Int' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:62:21 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:63:53 Unresolved reference 'tag'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:64:56 Unresolved reference 'tag'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:64:66 Unresolved reference 'name'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:65:57 Unresolved reference 'members'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:65:77 Unresolved reference 'game'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:65:83 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:65:90 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:65:111 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:65:111 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:65:115 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:66:47 Unresolved reference 'myRole'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:66:55 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:66:59 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:66:61 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:67:66 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:74:83 Unresolved reference 'Guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:74:113 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:78:66 Unresolved reference 'Guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:102:21 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:102:29 Unresolved reference 'createGuild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:102:31 Unresolved reference 'createGuild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:102:43 Unresolved reference 'CreateGuildBody'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:103:26 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:103:47 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:103:47 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:116:18 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:116:18 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:116:27 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:116:44 Unresolved reference 'Guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:116:52 Null cannot be a value of a non-null type 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:120:47 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:120:55 Unresolved reference 'guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:120:57 Unresolved reference 'guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:120:69 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:120:79 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:120:94 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:120:94 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:125:28 Argument type mismatch: actual type is 'R?', but 'K?' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:125:35 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:125:35 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T, R> T.let(block: (T) -> R): R
+    [R|Contract description]
+     <
+        CallsInPlace(block, EXACTLY_ONCE)
+    >
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:125:39 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:125:48 Unresolved reference 'tag'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:125:59 Unresolved reference 'name'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:125:71 Argument type mismatch: actual type is 'kotlin.String', but 'K' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:131:20 Unresolved reference 'description'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:131:56 Unresolved reference 'description'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:132:23 Unresolved reference 'members'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:132:43 Unresolved reference 'game'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:132:49 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:132:56 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:132:77 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:132:77 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:132:81 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:134:25 Unresolved reference 'myRole'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:135:63 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:135:71 Unresolved reference 'joinGuild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:135:73 Unresolved reference 'joinGuild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:135:89 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:135:99 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:135:112 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:135:112 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:137:71 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:137:79 Unresolved reference 'leaveGuild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:137:81 Unresolved reference 'leaveGuild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:137:98 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:137:108 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:137:121 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:137:121 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:141:15 Unresolved reference 'myRole'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:149:17 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:149:17 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:149:23 Not enough information to infer type argument for 'K'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:149:25 Unresolved reference 'memberList'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:149:39 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:149:39 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:149:54 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:151:53 Unresolved reference 'displayName'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:152:52 Unresolved reference 'displayName'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:153:58 Unresolved reference 'username'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:156:50 Unresolved reference 'role'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:157:52 Unresolved reference 'myRole'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:157:75 Unresolved reference 'role'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:157:98 Unresolved reference 'myRole'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:157:121 Unresolved reference 'role'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:52 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:60 Unresolved reference 'memberAction'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:62 Unresolved reference 'memberAction'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:81 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:85 Unresolved reference 'MemberAction'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:109 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:119 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:132 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:159:132 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:161:39 Unresolved reference 'myRole'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:161:62 Unresolved reference 'role'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:52 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:60 Unresolved reference 'memberAction'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:62 Unresolved reference 'memberAction'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:81 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:85 Unresolved reference 'MemberAction'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:104 Unresolved reference 'role'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:149 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:162:159 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:163:49 Unresolved reference 'role'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:175:20 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:175:20 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:175:29 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:175:50 Unresolved reference 'ChatMessage'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:178:14 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:180:31 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:180:39 Unresolved reference 'guildMessages'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:180:41 Unresolved reference 'guildMessages'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:180:66 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:180:76 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:182:9 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:183:19 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:183:50 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:183:61 Unresolved reference 'optInt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:183:103 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:184:21 Unresolved reference 'off'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:184:28 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:186:29 Function invocation 'size(...)' expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:186:50 Overload resolution ambiguity between candidates:
+fun <T> Array<out T>.isNotEmpty(): Boolean
+fun BooleanArray.isNotEmpty(): Boolean
+fun ByteArray.isNotEmpty(): Boolean
+fun CharArray.isNotEmpty(): Boolean
+fun DoubleArray.isNotEmpty(): Boolean
+fun FloatArray.isNotEmpty(): Boolean
+fun IntArray.isNotEmpty(): Boolean
+fun LongArray.isNotEmpty(): Boolean
+fun ShortArray.isNotEmpty(): Boolean
+fun <T> Collection<T>.isNotEmpty(): Boolean
+fun <K, V> Map<out K, V>.isNotEmpty(): Boolean
+fun CharSequence.isNotEmpty(): Boolean
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:186:103 Function invocation 'size(...)' expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:186:108 Overload resolution ambiguity between candidates:
+fun <T> Iterable<T>.minus(element: T): List<T>
+fun <K, V> Map<out K, V>.minus(key: K): Map<K, V>
+fun <T> Set<T>.minus(element: T): Set<T>
+fun <T> Sequence<T>.minus(element: T): Sequence<T>
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:190:26 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:192:35 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:192:57 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:194:28 Unresolved reference 'content'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/GuildsScreen.kt:202:38 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:21:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:26:32 Unresolved reference 'Stream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:26:64 Unresolved reference 'Video'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:27:49 Unresolved reference 'Stream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:27:58 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:27:58 Argument type mismatch: actual type is 'kotlin.collections.List<T>', but 'kotlin.collections.List<ERROR CLASS: Symbol not found for Stream>' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:28:50 Unresolved reference 'Video'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:28:58 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:28:58 Argument type mismatch: actual type is 'kotlin.collections.List<T>', but 'kotlin.collections.List<ERROR CLASS: Symbol not found for Video>' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:34:13 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:34:21 Unresolved reference 'liveStreams'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:34:23 Unresolved reference 'liveStreams'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:34:39 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:34:49 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:34:64 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:34:64 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:35:13 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:35:21 Unresolved reference 'videos'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:35:23 Unresolved reference 'videos'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:35:34 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:35:44 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:40:17 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:41:17 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:42:21 Unresolved reference 'a'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:42:26 Unresolved reference 'b'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:57:27 Argument type mismatch: actual type is 'kotlin.collections.List<ERROR CLASS: Symbol not found for Stream>', but 'kotlin.Int' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:57:41 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:64:19 Argument type mismatch: actual type is 'kotlin.collections.List<ERROR CLASS: Symbol not found for Video>', but 'kotlin.Int' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:64:34 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:71:25 Unresolved reference 'Stream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:80:28 Unresolved reference 'viewers'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:85:20 Unresolved reference 'title'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:23 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:45 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:63 Unresolved reference 'game'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:69 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:76 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:97 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:97 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:86:101 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:93:25 Unresolved reference 'Video'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:100:20 Unresolved reference 'title'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:101:20 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:101:42 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:102:23 Unresolved reference 'views'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/HomeScreen.kt:102:50 Unresolved reference 'likes'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:23:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:24:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:37:21 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:38:47 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:75:39 Unresolved reference 'Stream'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:75:83 Unresolved reference 'hlsUrl'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:75:113 Unresolved reference 'title'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:75:132 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:76:38 Unresolved reference 'Video'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:76:82 Unresolved reference 'url'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:76:109 Unresolved reference 'title'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MainActivity.kt:76:137 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:16:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:31:49 Unresolved reference 'McRoom'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:31:58 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:31:58 Argument type mismatch: actual type is 'kotlin.collections.List<T>', but 'kotlin.collections.List<ERROR CLASS: Symbol not found for McRoom>' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:32:18 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:32:18 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:32:27 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:32:44 Unresolved reference 'RelayInfo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:32:56 Null cannot be a value of a non-null type 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:36:52 Unresolved reference 'Guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:36:60 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:36:60 Argument type mismatch: actual type is 'kotlin.collections.List<T>', but 'kotlin.collections.List<ERROR CLASS: Symbol not found for Guild>' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:37:23 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:37:23 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:37:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:37:49 Unresolved reference 'Guild'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:37:57 Null cannot be a value of a non-null type 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:38:23 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:38:23 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:38:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:38:49 Unresolved reference 'McRoom'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:38:58 Null cannot be a value of a non-null type 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:13 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:21 Unresolved reference 'mcRooms'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:23 Unresolved reference 'mcRooms'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:35 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:45 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:58 Unresolved reference 'rooms'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:76 Unresolved reference 'relay'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:98 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:43:98 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:46:36 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:46:44 Unresolved reference 'guilds'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:46:46 Unresolved reference 'guilds'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:46:65 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:46:75 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:47:40 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:47:96 Unresolved reference 'off'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:68:102 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:68:110 Unresolved reference 'closeMcRoom'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:68:112 Unresolved reference 'closeMcRoom'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:99:42 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:99:42 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T> Collection<T>.isNotEmpty(): Boolean
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:103:46 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:103:46 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T> Iterable<T>.take(n: Int): List<T>
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:103:54 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:103:54 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:103:64 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:105:64 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:105:72 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:105:113 Unresolved reference 'tag'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:112:41 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:112:49 Unresolved reference 'createMcRoom'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:113:45 Unresolved reference 'createMcRoom'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:113:58 Unresolved reference 'CreateRoomBody'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:113:145 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:114:43 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:114:55 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:115:78 Unresolved reference 'relay'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:115:92 Unresolved reference 'relay'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:115:106 Unresolved reference 'room'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:115:117 Unresolved reference 'room'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:115:130 Unresolved reference 'hostKey'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:116:43 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:116:43 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:129:19 Argument type mismatch: actual type is 'kotlin.collections.List<ERROR CLASS: Symbol not found for McRoom>', but 'kotlin.Int' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:130:32 Unresolved reference 'owner'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:130:44 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:131:17 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:133:34 Unresolved reference 'owner'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:135:34 Argument type mismatch: actual type is 'T?', but 'K?' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:135:36 Unresolved reference 'world'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:135:43 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:135:50 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:135:75 Unresolved reference 'name'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:136:39 Unresolved reference 'owner'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:136:61 Unresolved reference 'gamemode'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:136:84 Unresolved reference 'version'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:137:39 Unresolved reference 'players'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:137:52 Unresolved reference 'maxPlayers'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:137:81 Unresolved reference 'guildId'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:146:17 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:146:17 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T, R> T.let(block: (T) -> R): R
+    [R|Contract description]
+     <
+        CallsInPlace(block, EXACTLY_ONCE)
+    >
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:146:23 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:147:9 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:149:43 Unresolved reference 'world'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:149:54 Unresolved reference 'name'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:153:127 Unresolved reference 'version'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:28 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:28 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T, R> T.let(block: (T) -> R): R
+    [R|Contract description]
+     <
+        CallsInPlace(block, EXACTLY_ONCE)
+    >
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:70 Unresolved reference 'host'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:79 Unresolved reference 'port'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:87 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:93 Unresolved reference 'world'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:157:104 Unresolved reference 'name'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:28 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:28 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T, R> T.let(block: (T) -> R): R
+    [R|Contract description]
+     <
+        CallsInPlace(block, EXACTLY_ONCE)
+    >
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:32 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:70 Unresolved reference 'host'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:79 Unresolved reference 'port'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:87 Unresolved reference 'id'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:93 Unresolved reference 'world'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/MinecraftScreen.kt:163:104 Unresolved reference 'name'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:26:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:38:44 Unresolved reference 'Api'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:43:46 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:43:54 Unresolved reference 'viewVideo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:43:56 Unresolved reference 'viewVideo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:50:76 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:50:84 Unresolved reference 'likeVideo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:50:86 Unresolved reference 'likeVideo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:65:20 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:65:20 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:65:29 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:65:50 Unresolved reference 'ChatMessage'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:71:17 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:71:49 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:72:19 Unresolved reference 'optInt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:72:65 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:72:104 Function invocation 'size(...)' expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:72:109 'operator' modifier is required on 'FirNamedFunctionSymbol kotlin/compareTo' in 'compareTo'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:72:125 Unresolved reference 'removeAt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:74:17 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:74:49 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:74:60 Unresolved reference 'optInt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:74:104 Unresolved reference 'optInt'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:75:9 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:76:21 Unresolved reference 'a'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:76:26 Unresolved reference 'b'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:76:31 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:78:29 Function invocation 'size(...)' expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:78:50 Overload resolution ambiguity between candidates:
+fun <T> Array<out T>.isNotEmpty(): Boolean
+fun BooleanArray.isNotEmpty(): Boolean
+fun ByteArray.isNotEmpty(): Boolean
+fun CharArray.isNotEmpty(): Boolean
+fun DoubleArray.isNotEmpty(): Boolean
+fun FloatArray.isNotEmpty(): Boolean
+fun IntArray.isNotEmpty(): Boolean
+fun LongArray.isNotEmpty(): Boolean
+fun ShortArray.isNotEmpty(): Boolean
+fun <T> Collection<T>.isNotEmpty(): Boolean
+fun <K, V> Map<out K, V>.isNotEmpty(): Boolean
+fun CharSequence.isNotEmpty(): Boolean
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:78:103 Function invocation 'size(...)' expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:78:108 Overload resolution ambiguity between candidates:
+fun <T> Iterable<T>.minus(element: T): List<T>
+fun <K, V> Map<out K, V>.minus(key: K): Map<K, V>
+fun <T> Set<T>.minus(element: T): Set<T>
+fun <T> Sequence<T>.minus(element: T): Sequence<T>
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:86:27 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:86:49 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:87:24 Unresolved reference 'content'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/PlayerScreen.kt:94:38 Unresolved reference 'Realtime'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:15:28 Unresolved reference 'data'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:21:14 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:23:17 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:23:17 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:23:26 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:23:43 Unresolved reference 'User'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:23:50 Null cannot be a value of a non-null type 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:24:50 Unresolved reference 'Video'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:24:58 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:24:58 Argument type mismatch: actual type is 'kotlin.collections.List<T>', but 'kotlin.collections.List<ERROR CLASS: Symbol not found for Video>' was expected.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:26:17 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:26:17 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:26:17 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:26:17 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:26:26 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:26:28 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:26:28 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:31:9 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:31:17 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:31:19 Unresolved reference 'user'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:31:33 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:31:43 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:32:9 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:32:17 Unresolved reference 'videos'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:32:19 Unresolved reference 'videos'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:32:42 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:32:52 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:38:48 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:43:51 Unresolved reference 'level'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:46:42 Unresolved reference 'followers'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:47:40 Unresolved reference 'following'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:51:38 Unresolved reference 'xp'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:51:51 None of the following candidates is applicable:
+fun BigDecimal.rem(other: BigDecimal): BigDecimal
+fun BigInteger.rem(other: BigInteger): BigInteger
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:51:58 None of the following candidates is applicable:
+fun BigDecimal.div(other: BigDecimal): BigDecimal
+fun BigInteger.div(other: BigInteger): BigInteger
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:54:32 Unresolved reference 'xp'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:54:45 None of the following candidates is applicable:
+fun BigDecimal.rem(other: BigDecimal): BigDecimal
+fun BigInteger.rem(other: BigInteger): BigInteger
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:57:50 Unresolved reference 'it'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:57:66 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:61:25 Unresolved reference 'apiCall'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:61:33 Unresolved reference 'updateProfile'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:61:35 Unresolved reference 'updateProfile'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:61:49 Unresolved reference 'ProfileBody'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:62:30 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:62:40 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:62:42 Unresolved reference 'Session'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:62:84 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:62:84 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/drizziecity/drizziecity/android/app/src/main/java/com/nexusarcade/app/ui/ProfileScreen.kt:68:31 Unresolved reference 'Session'.
+
+> Task :app:compileDebugKotlin FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797076228537.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileDebugKotlin'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:44)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:267)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:131)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:287)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:130)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:339)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:322)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLock(DefaultWorkerLeaseService.java:327)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:126)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:92)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:78)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:66)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:105)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:54)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:44)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:267)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:131)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.run(GradleKotlinCompilerWork.kt:119)
+	at org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction.execute(GradleCompilerRunnerWithWorkers.kt:76)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:195)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:128)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:170)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:267)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:131)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:136)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:165)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:134)
+	... 2 more
+
+
+BUILD FAILED in 3m 11s
+30 actionable tasks: 30 executed
