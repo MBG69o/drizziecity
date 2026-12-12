@@ -126,22 +126,22 @@
   function drawQR(canvas, data) {
     const ctx = canvas.getContext("2d"), N = 29, s = canvas.width / N, rnd = seeded(data);
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#0B0820";
+    ctx.fillStyle = "#0A0A0A";
     const inFinder = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
       if (!inFinder(x, y) && rnd() > .52) ctx.fillRect(x * s, y * s, s + .5, s + .5);
     [[0, 0], [N - 7, 0], [0, N - 7]].forEach(([x, y]) => {
       ctx.fillRect(x * s, y * s, 7 * s, 7 * s);
       ctx.fillStyle = "#fff"; ctx.fillRect((x + 1) * s, (y + 1) * s, 5 * s, 5 * s);
-      ctx.fillStyle = "#0B0820"; ctx.fillRect((x + 2) * s, (y + 2) * s, 3 * s, 3 * s);
+      ctx.fillStyle = "#0A0A0A"; ctx.fillRect((x + 2) * s, (y + 2) * s, 3 * s, 3 * s);
     });
     // logo central
     const c = canvas.width / 2, r = s * 3.2;
     ctx.fillStyle = "#fff"; ctx.fillRect(c - r - 2, c - r - 2, r * 2 + 4, r * 2 + 4);
     const g = ctx.createLinearGradient(c - r, c - r, c + r, c + r);
-    g.addColorStop(0, "#00F5D4"); g.addColorStop(.5, "#7B61FF"); g.addColorStop(1, "#FF3CAC");
+    g.addColorStop(0, "#3A3A3A"); g.addColorStop(1, "#0A0A0A");
     ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(c - r, c - r, r * 2, r * 2, r * .4); ctx.fill();
-    ctx.fillStyle = "#0B0820"; ctx.font = `bold ${r * 1.3}px Space Grotesk, sans-serif`;
+    ctx.fillStyle = "#FFFFFF"; ctx.font = `bold ${r * 1.3}px Space Grotesk, sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("N", c, c + 1);
   }
   const rid = (n, chars = "0123456789") => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
