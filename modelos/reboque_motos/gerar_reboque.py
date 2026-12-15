@@ -162,12 +162,23 @@ C.box(-0.05, FR_Y1, FR_Z - t, 0.05, HITCH_Y - 0.2, FR_Z, "pintura1")
 C.box(-0.06, HITCH_Y - 0.25, FR_Z - 0.09, 0.06, HITCH_Y - 0.02, FR_Z + 0.03, "metal")
 C.cyl((0, HITCH_Y - 0.06, FR_Z - 0.03), "z", 0.055, 0.07, 10, "metal")
 C.box(-0.03, HITCH_Y - 0.22, FR_Z + 0.03, 0.03, HITCH_Y - 0.10, FR_Z + 0.06, "preto")
-# macaco com roda de apoio (recolhido, para não raspar no chão)
+# macaco com roda de apoio ABAIXADO: é ele que segura a frente quando o
+# reboque está solto (tem esfera de colisão própria, ver JOCKEY_SPHERE)
 JX, JY = 0.12, HITCH_Y - 0.55
-C.cyl((JX, JY, FR_Z + 0.02), "z", 0.035, 0.36, 8, "metal")
-C.cyl((JX, JY, FR_Z + 0.22), "z", 0.025, 0.06, 6, "preto")
-C.box(JX - 0.05, JY - 0.03, FR_Z - 0.18, JX + 0.05, JY + 0.03, FR_Z - 0.13, "metal")
-C.cyl((JX, JY, FR_Z - 0.22), "x", 0.06, 0.05, 10, "preto", cap_mat="metal")
+JR = 0.07                              # raio da rodinha
+JFOLGA = 0.02                          # folga até o chão com o reboque nivelado
+JWZ = GROUND + JFOLGA + JR             # centro da rodinha
+tube_top, tube_bot = FR_Z + 0.25, FR_Z - 0.12
+C.cyl((JX, JY, (tube_top + tube_bot) / 2), "z", 0.035, tube_top - tube_bot, 8, "metal")   # tubo externo
+C.cyl((JX, JY, (tube_bot + JWZ + 0.12) / 2), "z", 0.025, tube_bot - (JWZ + 0.12), 8, "metal")  # tubo interno
+C.cyl((JX, JY, tube_top + 0.02), "z", 0.025, 0.04, 6, "preto")                           # tampa
+C.box(JX - 0.012, JY - 0.012, tube_top + 0.03, JX + 0.012, JY + 0.16, tube_top + 0.05, "metal")  # manivela
+C.box(JX - 0.015, JY + 0.14, tube_top + 0.05, JX + 0.015, JY + 0.17, tube_top + 0.11, "preto")
+C.box(JX - 0.045, JY - 0.035, JWZ + 0.10, JX + 0.045, JY + 0.035, JWZ + 0.12, "metal")   # garfo
+for sx in (-1, 1):
+    C.box(JX + sx * 0.04 - 0.006, JY - 0.03, JWZ - 0.01, JX + sx * 0.04 + 0.006, JY + 0.03, JWZ + 0.10, "metal")
+C.cyl((JX, JY, JWZ), "x", JR, 0.05, 12, "preto", cap_mat="metal")
+C.box(JX - 0.035, FR_Y1 + 0.55, FR_Z - 0.10, JX + 0.035, HITCH_Y - 0.45, FR_Z - 0.06, "metal")  # abraçadeira no cambão
 
 # 3 trilhos em "U" + calços dianteiros
 RAILS = (-0.50, 0.0, 0.50)
@@ -272,6 +283,9 @@ for x in RAILS:                                                  # calços
     spheres.append(((x, RY1 - 0.06, FR_Z + 0.33), 0.11))
 lowest = min(c[2] - r for c, r in spheres)
 assert lowest > GROUND + 0.10, "esferas encostando no chão"
+# esfera da roda do macaco: apoia a frente do reboque solto
+JOCKEY_SPHERE = ((JX, JY, JWZ), JR)
+spheres.append(JOCKEY_SPHERE)
 
 col_boxes = [
     ((-FR_X, FR_Y0 - 0.13, FR_Z - 0.20), (FR_X, FR_Y1, FR_Z + 0.08)),
@@ -448,6 +462,7 @@ if __name__ == "__main__":
     print(f"{NAME}.dff {len(d)} bytes")
     print(f"chassi {len(chassis.t)} tris, roda {len(wheel.t)} tris | colisão: "
           f"{len(spheres)} esferas, {len(col_boxes)} caixas, malha {len(col_boxes)*12} tris")
-    print(f"chão em z={GROUND:.2f}, esfera mais baixa em z={lowest:.2f}")
+    print(f"chão em z={GROUND:.2f}, esfera mais baixa do chassi em z={lowest:.2f}, "
+          f"roda do macaco {JFOLGA*100:.0f} cm acima do chão")
     print(f"eixos em y={AXLE_F + Y_SHIFT:+.3f} / {AXLE_R + Y_SHIFT:+.3f} (centro de massa em y=0), "
           f"engate em y={HITCH_Y - 0.06 + Y_SHIFT:+.2f}, {FR_Z - 0.03 - GROUND:.2f} m acima do chão")

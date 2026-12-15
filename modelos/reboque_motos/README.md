@@ -46,7 +46,10 @@ linhas da suspensão das rodas). As caixas só colidem com outros veículos. A c
   todas a 16 cm ou mais do chão (z = -0,46), para não raspar quando o reboque roda normalmente;
 - 7 caixas e uma malha de 84 triângulos, para as batidas com outros veículos.
 
-O macaco com a roda de apoio fica recolhido, a 20 cm do chão.
+A roda do macaco fica abaixada, 2 cm acima do chão, e tem uma esfera de colisão própria.
+É ela que segura a frente quando o reboque está solto, e assim ele não tomba sobre o cambão,
+seja qual for o centro de massa do handling. Engatado, o veículo que puxa segura a frente
+e a rodinha não encosta no chão.
 
 ### Frames (hierarquia)
 `bagboxb` > `chassis_dummy` > `chassis` · `wheel_rf_dummy` > `wheel` · `wheel_lf_dummy` ·
