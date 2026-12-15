@@ -5,13 +5,13 @@ newmtl pintura2
 Kd 1.000 0.000 0.686
 
 newmtl aluminio
-Kd 0.698 0.714 0.737
+Kd 0.471 0.486 0.510
 
 newmtl chapa
-Kd 0.627 0.643 0.667
+Kd 0.384 0.396 0.416
 
 newmtl metal
-Kd 0.353 0.361 0.376
+Kd 0.275 0.282 0.298
 
 newmtl preto
 Kd 0.086 0.086 0.094
@@ -23,7 +23,7 @@ newmtl refletor
 Kd 1.000 0.471 0.000
 
 newmtl placa
-Kd 0.922 0.922 0.922
+Kd 0.745 0.745 0.745
 
 newmtl pneu
 Kd 0.110 0.110 0.110
@@ -32,5 +32,5 @@ newmtl borracha
 Kd 0.133 0.133 0.133
 
 newmtl aro
-Kd 0.804 0.804 0.824
+Kd 0.439 0.447 0.471
 

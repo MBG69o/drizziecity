@@ -22,16 +22,16 @@ RW = 0x1803FFFF
 MATS = {
     "pintura1": (60, 255, 0),    # cor primária do veículo (chassi, cambão)
     "pintura2": (255, 0, 175),   # cor secundária (para-lamas)
-    "aluminio": (178, 182, 188),
-    "chapa":    (160, 164, 170),
-    "metal":    (90, 92, 96),
+    "aluminio": (120, 124, 130),
+    "chapa":    (98, 101, 106),
+    "metal":    (70, 72, 76),
     "preto":    (22, 22, 24),
     "lanterna": (200, 10, 10),
     "refletor": (255, 120, 0),
-    "placa":    (235, 235, 235),
+    "placa":    (190, 190, 190),
     "pneu":     (28, 28, 28),
     "borracha": (34, 34, 34),
-    "aro":      (205, 205, 210),
+    "aro":      (112, 114, 120),
 }
 
 def add(a, b): return (a[0]+b[0], a[1]+b[1], a[2]+b[2])
@@ -328,6 +328,18 @@ def col3():
 def chunk(typ, data, ver=RW):
     return struct.pack("<III", typ, len(data), ver) + data
 
+# ======================================================================
+# Centro de massa: o jogo usa a origem do modelo. O modelo foi desenhado
+# com os eixos atrás da origem, o que fazia o reboque tombar para a frente
+# e o engate ficar no chão. Desloca tudo para a origem ficar no meio dos
+# dois eixos; assim ele fica nivelado sobre as 4 rodas quando solto.
+# ======================================================================
+Y_SHIFT = -(AXLE_F + AXLE_R) / 2
+chassis.v = [(x, y + Y_SHIFT, z) for x, y, z in chassis.v]
+spheres = [((c[0], c[1] + Y_SHIFT, c[2]), r) for c, r in spheres]
+col_boxes = [((a[0], a[1] + Y_SHIFT, a[2]), (b[0], b[1] + Y_SHIFT, b[2])) for a, b in col_boxes]
+FIXED = (NAME, "chassis_dummy", "chassis", "wheel")   # frames que não mudam de lugar
+
 IDENT = (1, 0, 0, 0, 1, 0, 0, 0, 1)
 FRAMES = [  # nome, posição, pai
     (NAME,             (0, 0, 0), -1),
@@ -342,6 +354,7 @@ FRAMES = [  # nome, posição, pai
     ("trailer_attach", (0, HITCH_Y - 0.06, FR_Z - 0.03), 0),
     ("hookup",         (0, HITCH_Y - 0.06, FR_Z - 0.03), 0),
 ]
+FRAMES = [(n, p if n in FIXED else (p[0], p[1] + Y_SHIFT, p[2]), par) for n, p, par in FRAMES]
 
 def frame_list():
     s = struct.pack("<I", len(FRAMES))
@@ -426,3 +439,5 @@ if __name__ == "__main__":
     print(f"chassi {len(chassis.t)} tris, roda {len(wheel.t)} tris | colisão: "
           f"{len(spheres)} esferas, {len(col_boxes)} caixas, malha {len(col_boxes)*12} tris")
     print(f"chão em z={GROUND:.2f}, esfera mais baixa em z={lowest:.2f}")
+    print(f"eixos em y={AXLE_F + Y_SHIFT:+.3f} / {AXLE_R + Y_SHIFT:+.3f} (centro de massa em y=0), "
+          f"engate em y={HITCH_Y - 0.06 + Y_SHIFT:+.2f}, {FR_Z - 0.03 - GROUND:.2f} m acima do chão")

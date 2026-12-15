@@ -33,6 +33,12 @@ Exemplo: `0, 3` deixa o chassi preto e os para-lamas vermelhos.
 - Roda: diâmetro de 0,52 m (aro 13). Se a roda ficar grande ou pequena no jogo, ajuste o
   `wheel scale` do `bagboxb` no `vehicles.ide` para `0.52`.
 
+### Equilíbrio
+O jogo põe o centro de massa na origem do modelo (mais o ajuste `CentreOfMass` do
+`BAGBOXB` no `handling.cfg`). A origem fica bem no meio dos dois eixos (y = ±0,285 m),
+então o reboque solto fica nivelado sobre as 4 rodas, com o engate a 0,45 m do chão.
+Se você mexeu no `CentreOfMass` do `BAGBOXB`, deixe o valor de Y em `0.0`.
+
 ### Colisão
 No SA, o que segura um veículo no chão do mundo são as **esferas** de colisão (mais as
 linhas da suspensão das rodas). As caixas só colidem com outros veículos. A colisão embutida tem:
