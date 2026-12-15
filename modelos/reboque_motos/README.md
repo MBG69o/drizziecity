@@ -33,6 +33,15 @@ Exemplo: `0, 3` deixa o chassi preto e os para-lamas vermelhos.
 - Roda: diâmetro de 0,52 m (aro 13). Se a roda ficar grande ou pequena no jogo, ajuste o
   `wheel scale` do `bagboxb` no `vehicles.ide` para `0.52`.
 
+### Colisão
+No SA, o que segura um veículo no chão do mundo são as **esferas** de colisão (mais as
+linhas da suspensão das rodas). As caixas só colidem com outros veículos. A colisão embutida tem:
+- 28 esferas cobrindo o fundo do chassi, o para-choque, o cambão, os para-lamas e os calços,
+  todas a 16 cm ou mais do chão (z = -0,46), para não raspar quando o reboque roda normalmente;
+- 7 caixas e uma malha de 84 triângulos, para as batidas com outros veículos.
+
+O macaco com a roda de apoio fica recolhido, a 20 cm do chão.
+
 ### Frames (hierarquia)
 `bagboxb` > `chassis_dummy` > `chassis` · `wheel_rf_dummy` > `wheel` · `wheel_lf_dummy` ·
 `wheel_rb_dummy` · `wheel_lb_dummy` · `taillights` · `trailer_attach` / `hookup` (ponto do engate)
