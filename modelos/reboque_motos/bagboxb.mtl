@@ -1,0 +1,30 @@
+newmtl pintura1
+Kd 0.235 1.000 0.000
+
+newmtl pintura2
+Kd 1.000 0.000 0.686
+
+newmtl aluminio
+Kd 0.698 0.714 0.737
+
+newmtl metal
+Kd 0.353 0.361 0.376
+
+newmtl preto
+Kd 0.086 0.086 0.094
+
+newmtl pneu
+Kd 0.110 0.110 0.110
+
+newmtl aro
+Kd 0.804 0.804 0.824
+
+newmtl lanterna
+Kd 0.784 0.039 0.039
+
+newmtl refletor
+Kd 1.000 0.471 0.000
+
+newmtl placa
+Kd 0.922 0.922 0.922
+
