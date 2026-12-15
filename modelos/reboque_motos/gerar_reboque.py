@@ -18,20 +18,21 @@ RW = 0x1803FFFF
 
 # ======================================================================
 # Materiais (só cor, sem textura; o bagboxb.txd original pode ficar como está)
+# Cores como devem aparecer no jogo (ver GANHO_LUZ em material())
 # ======================================================================
 MATS = {
     "pintura1": (60, 255, 0),    # cor primária do veículo (chassi, cambão)
     "pintura2": (255, 0, 175),   # cor secundária (para-lamas)
-    "aluminio": (120, 124, 130),
-    "chapa":    (98, 101, 106),
-    "metal":    (70, 72, 76),
+    "aluminio": (178, 182, 188),
+    "chapa":    (150, 154, 160),
+    "metal":    (95, 97, 102),
     "preto":    (22, 22, 24),
     "lanterna": (200, 10, 10),
     "refletor": (255, 120, 0),
-    "placa":    (190, 190, 190),
+    "placa":    (220, 220, 220),
     "pneu":     (28, 28, 28),
     "borracha": (34, 34, 34),
-    "aro":      (112, 114, 120),
+    "aro":      (170, 172, 178),
 }
 
 def add(a, b): return (a[0]+b[0], a[1]+b[1], a[2]+b[2])
@@ -365,8 +366,17 @@ def frame_list():
         out += chunk(0x03, chunk(0x0253F2FE, name.encode()))
     return chunk(0x0E, out)
 
+# A iluminação de veículo do SA (PC e mobile) quase dobra a cor do material
+# quando há sol, e um cinza claro estoura em branco. As cores da tabela acima
+# são as que se quer VER no jogo; aqui elas são divididas por esse ganho.
+# As cores de pintura (60,255,0)/(255,0,175) não mudam: o jogo as troca
+# pela cor do veículo.
+GANHO_LUZ = 2.0
+PINTURA = {"pintura1", "pintura2"}
+
 def material(name):
-    s = struct.pack("<I4BIIfff", 0, *MATS[name], 255, 0, 0, 1.0, 0.2, 1.0)
+    rgb = MATS[name] if name in PINTURA else tuple(int(round(c / GANHO_LUZ)) for c in MATS[name])
+    s = struct.pack("<I4BIIfff", 0, *rgb, 255, 0, 0, 1.0, 0.0, 1.0)
     return chunk(0x07, chunk(0x01, s) + chunk(0x03, b""))
 
 def geometry(mesh):
