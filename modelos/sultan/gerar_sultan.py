@@ -35,21 +35,25 @@ MATS = {
     "teto_vidro": (14, 16, 20, 255),     # teto solar panorâmico (preto brilhante)
     "farol":      (225, 228, 232, 255),
     "led":        (255, 255, 250, 255),
-    "lanterna":   (185, 10, 16, 255),
+    "lanterna":   (110, 8, 14, 255),     # lanterna fumê
     "preto":      (16, 16, 18, 255),     # preto brilhante: colunas, grade
     "baixo":      (30, 30, 32, 255),     # assoalho, caixa de roda
     "cromo":      (238, 238, 242, 255),
-    "couro":      (206, 188, 156, 255),  # couro claro
+    "couro":      (44, 44, 48, 255),     # acabamento interno escuro
     "madeira":    (112, 66, 36, 255),
     "carpete":    (34, 31, 29, 255),
     "tela":       (12, 16, 24, 255),
     "teto":       (196, 188, 172, 255),  # forro do teto
     "placa":      (228, 228, 228, 255),
     "pneu":       (26, 26, 26, 255),
-    "aro":        (212, 214, 220, 255),
+    "aro":        (34, 35, 38, 255),     # roda preta
     "aro_escuro": (60, 62, 66, 255),
     "disco":      (110, 110, 112, 255),
     "vidro_vlo":  (24, 28, 34, 255),     # vidro opaco da versão de longe
+    "grade":      (40, 42, 46, 255),     # colmeia da grade / aletas
+    "prata":      (200, 202, 206, 255),  # molduras prateadas da frente
+    "led_vermelho": (255, 40, 40, 255),
+    "banco":      (36, 36, 40, 255),     # bancos esportivos escuros
 }
 # A luz de veículo do SA quase dobra a cor do material; cinza claro vira branco.
 # Divide as cores fixas por esse ganho (as de pintura o jogo troca pela cor do carro).
@@ -173,28 +177,28 @@ class Mesh:
 # ======================================================================
 # Dimensões (m). X = direita, Y = frente, Z = cima. Origem no centro.
 # ======================================================================
-L = 2.45                     # meio comprimento (4,90 m)
-WMAX = 0.91                  # meia largura (1,82 m)
-AX_F, AX_R = 1.60, -1.35     # eixos (entre-eixos 2,95 m)
-WH_R, WH_W = 0.36, 0.25      # roda aro 20 (0,72 m de diâmetro)
-WH_X = 0.785
-WH_Z = -0.27
-GROUND = WH_Z - WH_R         # chão em z = -0.63
-ARCH_R = 0.405               # raio da caixa de roda (justa na roda)
+L = 2.32                     # meio comprimento (4,64 m)
+WMAX = 0.905                 # meia largura da carroceria (1,81 m; 1,86 m nos para-lamas)
+FLARE = 0.025                # alargamento dos para-lamas sobre as rodas
+AX_F, AX_R = 1.38, -1.34     # eixos (entre-eixos 2,72 m)
+WH_R, WH_W = 0.345, 0.255    # roda aro 19 (0,69 m de diâmetro)
+WH_X = 0.79
+WH_Z = -0.28
+GROUND = WH_Z - WH_R         # chão em z = -0.625
+ARCH_R = 0.385               # caixa de roda justa
 
 # cortes (Y) das peças
-BONNET_Y = (0.92, 2.30)
-COWL_Y = (0.78, 0.92)
-WSCREEN_Y = (0.05, 0.78)
-ROOF_Y = (-0.90, 0.05)
-SUNROOF_Y = (-0.74, -0.04)
-RWIN_Y = (-1.46, -0.90)
-BOOT_Y = (-2.34, -1.50)
-FDOOR_Y = (-0.45, 0.90)
-RDOOR_Y = (-1.30, -0.52)
-QWIN_Y = (-1.44, -1.30)      # vigia atrás da porta traseira
-BUMP_F_Y, BUMP_F_Z = 2.00, 0.07
-BUMP_R_Y, BUMP_R_Z = -2.05, 0.13
+BONNET_Y = (0.80, 2.17)
+COWL_Y = (0.68, 0.80)
+WSCREEN_Y = (-0.02, 0.68)
+ROOF_Y = (-0.80, -0.02)
+RWIN_Y = (-1.52, -0.80)
+BOOT_Y = (-2.24, -1.56)
+FDOOR_Y = (-0.40, 0.84)
+RDOOR_Y = (-1.22, -0.47)
+QWIN_Y = (-1.42, -1.22)      # vigia atrás da porta traseira
+BUMP_F_Y, BUMP_F_Z = 1.85, 0.07
+BUMP_R_Y, BUMP_R_Z = -1.95, 0.12
 
 _PCHIP = {}
 
@@ -227,12 +231,13 @@ def curve(y, pts):
             h01, h11 = -2*t**3 + 3*t**2, t**3 - t**2
             return h00 * zs[i] + h10 * h[i] * m[i] + h01 * zs[i + 1] + h11 * h[i] * m[i + 1]
 
-# perfil lateral de sedã de três volumes: capô, cabine com teto plano, porta-malas
-Z_TOP = [(2.45, 0.21), (2.41, 0.26), (2.30, 0.285), (1.60, 0.315), (0.92, 0.34), (0.78, 0.345),
-         (0.05, 0.875), (-0.40, 0.895), (-0.90, 0.875), (-1.22, 0.70), (-1.46, 0.47),
-         (-1.56, 0.425), (-2.20, 0.415), (-2.34, 0.43), (-2.40, 0.39), (-2.45, 0.25)]
-Z_BELT = [(2.45, 0.20), (0.78, 0.285), (-1.9, 0.345), (-2.45, 0.32)]
-Z_BOT = [(2.45, -0.22), (2.25, -0.38), (1.95, -0.44), (-2.0, -0.44), (-2.30, -0.38), (-2.45, -0.22)]
+# perfil de sedã esportivo: bico baixo, capô subindo, para-brisa inclinado,
+# teto curto, vidro traseiro rápido e tampa curta com borda
+Z_TOP = [(2.32, 0.10), (2.27, 0.17), (2.17, 0.21), (1.40, 0.27), (0.80, 0.315), (0.68, 0.325),
+         (-0.02, 0.795), (-0.35, 0.815), (-0.80, 0.79), (-1.20, 0.62), (-1.52, 0.44),
+         (-1.62, 0.415), (-2.12, 0.40), (-2.24, 0.41), (-2.29, 0.37), (-2.32, 0.22)]
+Z_BELT = [(2.32, 0.10), (0.68, 0.255), (-1.8, 0.355), (-2.32, 0.32)]   # cintura subindo para trás
+Z_BOT = [(2.32, -0.30), (2.22, -0.41), (1.90, -0.44), (-1.90, -0.44), (-2.20, -0.38), (-2.32, -0.24)]
 
 def z_top(y): return curve(y, Z_TOP)
 def z_belt(y): return min(curve(y, Z_BELT), z_top(y) - 0.05)
@@ -240,13 +245,14 @@ def z_bot(y): return curve(y, Z_BOT)
 
 def width(y):
     t = min(abs(y) / L, 1.0)
-    taper = 1 - 0.035 * max(0.0, y / L) ** 2          # frente um pouco mais estreita
-    return WMAX * taper * (1 - t ** 7) ** (1 / 7)
+    base = WMAX * (1 - t ** 7) ** (1 / 7)
+    flare = sum(FLARE * math.exp(-((y - ax) / 0.50) ** 2) for ax in (AX_F, AX_R))
+    return base + flare * (1 - t ** 7) ** (1 / 7)
 
 N_LOW = 8           # segmentos inferiores (0..7)
 N_UP = 16           # segmentos da curva superior (8..23)
-# grupos de suavização: vinco no canto de baixo, na linha de cintura e no ombro
 def smooth_group(p):
+    """vinco no canto de baixo, na linha de cintura e no ombro"""
     if p < 2: return 0
     if p < 6: return 1
     if p < 8: return 2
@@ -257,13 +263,13 @@ def section(y):
     W = max(width(y), 1e-4)
     zb, zbelt, zt = z_bot(y), z_belt(y), z_top(y)
     hs = zbelt - zb
-    lower = [(0.0, zb), (0.62 * W, zb), (0.90 * W, zb + 0.012), (0.952 * W, zb + 0.06),
-             (0.962 * W, zb + 0.14), (0.988 * W, zb + 0.45 * hs), (1.0 * W, zb + 0.72 * hs),
-             (0.984 * W, zbelt - 0.025), (0.955 * W, zbelt)]
-    xs, h = 0.955 * W, zt - zbelt
+    lower = [(0.0, zb), (0.62 * W, zb), (0.90 * W, zb + 0.012), (0.950 * W, zb + 0.05),
+             (0.962 * W, zb + 0.13), (0.992 * W, zb + 0.42 * hs), (1.0 * W, zb + 0.66 * hs),
+             (0.982 * W, zbelt - 0.03), (0.950 * W, zbelt)]
+    xs, h = 0.950 * W, zt - zbelt
     g = clamp((h - 0.12) / 0.25)                     # 0 = capô/tampa, 1 = cabine
-    n_se = 3.8 - 0.4 * g                            # cabine com laterais retas e teto largo
-    tumble = 0.09 * g
+    n_se = 3.4 - 0.5 * g
+    tumble = 0.17 * g                               # cabine afinando para cima (esportivo)
     upper = []
     for k in range(1, N_UP + 1):
         th = (math.pi / 2) * k / N_UP
@@ -271,8 +277,7 @@ def section(y):
         if k == N_UP: c = 0.0
         upper.append((xs * c * (1 - tumble * s), zbelt + h * s))
     pts = lower + upper
-    # caixa de roda: empurra a parte de baixo da lateral para cima do arco
-    for axle in (AX_F, AX_R):
+    for axle in (AX_F, AX_R):                        # caixa de roda
         dy = y - axle
         if abs(dy) < ARCH_R:
             za = WH_Z + math.sqrt(ARCH_R ** 2 - dy ** 2)
@@ -290,7 +295,7 @@ def stations():
         ys.add(round(L * math.sin(u * math.pi / 2), 4))
     for e in (0.985, 0.993, 0.998, 0.9995):
         ys.add(round(L * e, 4)); ys.add(round(-L * e, 4))
-    for r in (BONNET_Y, COWL_Y, WSCREEN_Y, ROOF_Y, SUNROOF_Y, RWIN_Y, BOOT_Y, FDOOR_Y, RDOOR_Y, QWIN_Y):
+    for r in (BONNET_Y, COWL_Y, WSCREEN_Y, ROOF_Y, RWIN_Y, BOOT_Y, FDOOR_Y, RDOOR_Y, QWIN_Y):
         ys.update(r)
     ys.update((BUMP_F_Y, BUMP_R_Y))
     for axle in (AX_F, AX_R):
@@ -318,7 +323,7 @@ def grid_normals():
                 acc[key] = add(acc.get(key, (0.0, 0.0, 0.0)), n)
     out = {}
     for (g, i, p), n in acc.items():
-        if p in (0, NP - 1): n = (0.0, n[1], n[2])       # linha central: sem componente x
+        if p in (0, NP - 1): n = (0.0, n[1], n[2])
         out[(g, i, p)] = norm(n) if length(n) > 1e-12 else (0.0, 0.0, 1.0)
     return out
 
@@ -328,6 +333,10 @@ GN = grid_normals()
 # Classificação de cada face da carroceria: (peça, material)
 # ======================================================================
 def in_rng(y, r): return r[0] < y < r[1]
+
+def grille_half_width(z):
+    """grade trapezoidal: mais larga embaixo"""
+    return 0.40 + 0.32 * clamp((0.10 - z) / 0.40)
 
 def classify(i, p):
     yc = (YS[i] + YS[i + 1]) / 2
@@ -340,58 +349,49 @@ def classify(i, p):
 
     # ---- para-choques ----
     if yc > BUMP_F_Y and zc < BUMP_F_Z:
-        if p <= 1: return "bump_front", "baixo"
-        if yc > 2.36 and xc < 0.56 and -0.37 < zc < -0.22: return "bump_front", "preto"   # entrada de ar
+        if p <= 2: return "bump_front", "preto"                        # splitter
         return "bump_front", "pintura1"
     if yc < BUMP_R_Y and zc < BUMP_R_Z:
         if p <= 1: return "bump_rear", "baixo"
-        if yc < -2.30 and zc < -0.27: return "bump_rear", "preto"                      # difusor
+        if yc < -2.20 and zc < -0.25: return "bump_rear", "preto"     # difusor
         return "bump_rear", "pintura1"
-
-    # ---- frente e traseira (faróis, grade, lanterna em barra) ----
-    if yc > 2.30:
-        if xc < 0.45 and zc < 0.24: return "chassis", "preto"                         # fundo da grade
+    if yc > 2.17:
         return "chassis", "pintura1"
-    if yc < -2.33:
+    if yc < -2.24:
         return "chassis", "pintura1"
 
     if lower:
         if p <= 1: return "chassis", "baixo"
-        if p == 2: return "chassis", "baixo"
-        if p == 3: return "chassis", ("baixo" if arch else "preto")                  # soleira
+        if p in (2, 3): return "chassis", ("baixo" if arch else "preto")    # saia lateral preta
         if arch and p <= 4 and zc < WH_Z + 0.05: return "chassis", "baixo"
         for door, r in (("door_rf", FDOOR_Y), ("door_rr", RDOOR_Y)):
             if in_rng(yc, r): return door, "pintura1"
         return "chassis", "pintura1"
 
-    # ---- parte de cima ----
+    # ---- parte de cima: molduras e colunas pretas, teto na cor do carro ----
     for door, r in (("door_rf", FDOOR_Y), ("door_rr", RDOOR_Y)):
         if in_rng(yc, r) and k <= 9:
             if k == 0: return door, "pintura1"
-            if k in (1, 9): return door, "cromo"                     # friso e contorno do vidro
+            if k in (1, 9): return door, "preto"
             edge = min(yc - r[0], r[1] - yc) < 0.035
             return door, ("preto" if edge or zc < belt + 0.02 else "vidro")
     if in_rng(yc, BONNET_Y) and k >= 1: return "bonnet", "pintura1"
     if in_rng(yc, COWL_Y) and k >= 1: return "chassis", ("preto" if k >= 10 else "pintura1")
     if in_rng(yc, BOOT_Y) and k >= 1: return "boot", "pintura1"
     if k <= 9 and in_rng(yc, (FDOOR_Y[0] - 0.07, FDOOR_Y[0])):           # coluna B
-        return "chassis", ("pintura1" if k == 0 else "cromo" if k in (1, 9) else "preto")
+        return "chassis", ("pintura1" if k == 0 else "preto")
     if k <= 9 and in_rng(yc, QWIN_Y):                                       # vigia
         if k == 0: return "chassis", "pintura1"
-        if k in (1, 9): return "chassis", "cromo"
+        if k in (1, 9): return "chassis", "preto"
         return "chassis", ("vidro" if yc > QWIN_Y[0] + 0.03 and zc > belt + 0.02 else "preto")
     if k <= 9 and in_rng(yc, (BOOT_Y[1], QWIN_Y[0])):                      # coluna C
-        if k == 1: return "chassis", "cromo"
-        return "chassis", ("pintura1" if k == 0 else "pintura2")
+        return "chassis", "pintura1"
     if in_rng(yc, WSCREEN_Y):
         if k >= 11: return "windscreen", "vidro"
-        return "chassis", "pintura2"                                         # coluna A
+        return "chassis", "preto"                                            # coluna A
     if in_rng(yc, RWIN_Y):
         if k >= 11: return "chassis", "vidro"
-        return "chassis", "pintura2"
-    if in_rng(yc, ROOF_Y):
-        if k >= 12 and in_rng(yc, SUNROOF_Y): return "chassis", "teto_vidro"
-        return "chassis", "pintura2"
+        return "chassis", "pintura1"
     return "chassis", "pintura1"
 
 # ======================================================================
@@ -424,184 +424,213 @@ for i in range(NI - 1):
             m.add_tri(P[0], P[2], P[3], Nn[0], Nn[2], Nn[3], mname)
 
 # ======================================================================
-# Luzes "decalcadas" na lataria: um raio parte de fora do carro na direção
-# do eixo Y, acha o ponto da superfície e a luz é montada ali, 4 mm para
-# fora. Assim faróis e lanternas têm bordas retas mesmo nos cantos curvos.
+# Peças "decalcadas" na lataria: um raio parte de fora do carro, acha o
+# ponto da superfície e a peça é montada ali, alguns mm para fora.
+# Bordas retas mesmo nos cantos curvos.
 # ======================================================================
-def _surface_tris(front):
+def _tris_where(keep):
     tris = []
     for i in range(NI - 1):
         yc = (YS[i] + YS[i + 1]) / 2
-        if (front and yc < 1.9) or (not front and yc > -1.9): continue
+        if not keep(yc): continue
         for p in range(NP - 1):
             a, b, c, d = GRID[i][p], GRID[i + 1][p], GRID[i + 1][p + 1], GRID[i][p + 1]
             tris += [(a, b, c), (a, c, d)]
     return tris
 
-_TRIS = {True: _surface_tris(True), False: _surface_tris(False)}
+_TRIS = {"frente": _tris_where(lambda y: y > 1.75), "tras": _tris_where(lambda y: y < -1.75),
+         "cima": _tris_where(lambda y: 1.2 < y < 2.1), "lado": _tris_where(lambda y: 0.6 < y < 1.2)}
+_RAY = {"frente": ((0, 3.0, 0), (0, -1.0, 0)), "tras": ((0, -3.0, 0), (0, 1.0, 0)),
+        "cima": ((0, 0, 3.0), (0, 0, -1.0)), "lado": ((3.0, 0, 0), (-1.0, 0, 0))}
 
-def surface_hit(x, z, front):
-    """ponto e normal da lataria em (x, z), olhando de frente (ou de trás)"""
-    ax = abs(x)
-    o = (ax, 3.0 if front else -3.0, z)
-    dvec = (0.0, -1.0 if front else 1.0, 0.0)
+def surface_hit(u, v, view):
+    """ponto e normal da lataria. frente/tras: (u, v) = (x, z); cima: (x, y); lado: (y, z)"""
+    o0, dvec = _RAY[view]
+    sgn = -1 if (view != "lado" and u < 0) else 1
+    au = abs(u) if view != "lado" else u
+    if view in ("frente", "tras"): o = (au, o0[1], v)
+    elif view == "cima": o = (au, v, o0[2])
+    else: o = (o0[0], au, v)
     best = None
-    for a, b, c in _TRIS[front]:
+    for a, b, c in _TRIS[view]:
         e1, e2 = sub(b, a), sub(c, a)
         pv = cross(dvec, e2); det = dot(e1, pv)
         if abs(det) < 1e-12: continue
-        tv = sub(o, a); u = dot(tv, pv) / det
-        if u < -1e-6 or u > 1 + 1e-6: continue
-        qv = cross(tv, e1); v = dot(dvec, qv) / det
-        if v < -1e-6 or u + v > 1 + 1e-6: continue
+        tv = sub(o, a); uu = dot(tv, pv) / det
+        if uu < -1e-6 or uu > 1 + 1e-6: continue
+        qv = cross(tv, e1); vv = dot(dvec, qv) / det
+        if vv < -1e-6 or uu + vv > 1 + 1e-6: continue
         t = dot(e2, qv) / det
         if t > 0 and (best is None or t < best[0]):
-            n = norm(cross(e1, e2))
-            best = (t, n)
+            best = (t, norm(cross(e1, e2)))
     if best is None:
         return None
     t, n = best
     p = add(o, mul(dvec, t))
     if dot(n, dvec) > 0: n = mul(n, -1)
-    if x < 0: p, n = (-p[0], p[1], p[2]), (-n[0], n[1], n[2])
+    if sgn < 0: p, n = (-p[0], p[1], p[2]), (-n[0], n[1], n[2])
     return p, n
 
-def decal(mesh, x0, x1, z0, z1, front, matname, nx=10, nz=2, lift=0.004):
-    """faixa retangular (em X e Z) colada na lataria da frente/traseira"""
-    rows = []
-    for j in range(nz + 1):
-        z = z0 + (z1 - z0) * j / nz
-        row = []
-        for k in range(nx + 1):
-            x = x0 + (x1 - x0) * k / nx
-            h = surface_hit(x, z, front)
-            if h is None: row.append(None); continue
-            p, n = h
-            row.append((add(p, mul(n, lift)), n))
-        rows.append(row)
-    for j in range(nz):
-        for k in range(nx):
-            q = [rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]]
-            if any(v is None for v in q): continue
-            P = [v[0] for v in q]; Nn = [v[1] for v in q]
-            fn = cross(sub(P[1], P[0]), sub(P[2], P[0]))
-            if dot(fn, add(Nn[0], Nn[2])) < 0:
-                P, Nn = P[::-1], Nn[::-1]
-            mesh.add_tri(P[0], P[1], P[2], Nn[0], Nn[1], Nn[2], matname)
-            mesh.add_tri(P[0], P[2], P[3], Nn[0], Nn[2], Nn[3], matname)
+def decal_uv(mesh, f, view, mat, nu=10, nv=2, lift=0.004, mirror=False):
+    """faixa definida por f(s, t) -> (u, v), s e t de 0 a 1, colada na lataria.
+    mat pode ser um nome ou uma função (ks, kt) -> nome. mirror=True faz também o lado esquerdo"""
+    for side in ((1, -1) if mirror else (1,)):
+        rows = []
+        for j in range(nv + 1):
+            row = []
+            for k in range(nu + 1):
+                u, v = f(k / nu, j / nv)
+                if view != "lado": u *= side
+                h = surface_hit(u, v, view)
+                if h is not None and view == "lado" and side < 0:
+                    p, n = h; h = ((-p[0], p[1], p[2]), (-n[0], n[1], n[2]))
+                row.append(None if h is None else (add(h[0], mul(h[1], lift)), h[1]))
+            rows.append(row)
+        for j in range(nv):
+            for k in range(nu):
+                q = [rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]]
+                if any(x is None for x in q): continue
+                P = [x[0] for x in q]; Nn = [x[1] for x in q]
+                fn = cross(sub(P[1], P[0]), sub(P[2], P[0]))
+                if dot(fn, add(Nn[0], Nn[2])) < 0:
+                    P, Nn = P[::-1], Nn[::-1]
+                mm = mat(k, j) if callable(mat) else mat
+                mesh.add_tri(P[0], P[1], P[2], Nn[0], Nn[1], Nn[2], mm)
+                mesh.add_tri(P[0], P[2], P[3], Nn[0], Nn[2], Nn[3], mm)
 
-for sx in (-1, 1):
-    lo, hi = sorted((sx * 0.50, sx * 0.86))
-    decal(part("chassis"), lo, hi, 0.135, 0.205, True, "farol", nx=12, nz=2)          # farol
-    decal(part("chassis"), lo, hi, 0.205, 0.218, True, "led", nx=12, nz=1)            # LED diurno
-    decal(part("chassis"), lo - 0.01 * sx, hi + 0.01 * sx, 0.218, 0.226, True, "cromo", nx=12, nz=1)
-    lo, hi = sorted((sx * 0.60, sx * 0.82))
-    decal(part("bump_front"), lo, hi, -0.205, -0.185, True, "led", nx=8, nz=1)        # LED do para-choque
-    lo, hi = sorted((sx * 0.64, sx * 0.88))
-    decal(part("chassis"), lo, hi, 0.20, 0.30, False, "lanterna", nx=10, nz=2)        # lanterna do canto
-    lo, hi = sorted((sx * 0.74, sx * 0.86))
-    decal(part("bump_rear"), lo, hi, -0.12, -0.09, False, "lanterna", nx=4, nz=1)     # refletor
-decal(part("chassis"), -0.86, 0.86, 0.30, 0.35, False, "lanterna", nx=40, nz=2)     # barra de luz
+def rect(u0, u1, v0, v1):
+    return lambda s, t: (u0 + (u1 - u0) * s, v0 + (v1 - v0) * t)
+
+# --- grade trapezoidal grande em colmeia (na carroceria e no para-choque) ---
+GZ0, GZ1 = -0.31, 0.12
+def grille_f(s, t):
+    z = GZ0 + (GZ1 - GZ0) * t
+    return ((-1 + 2 * s) * grille_half_width(z), z)
+colmeia = lambda k, j: "grade" if (k + j) % 2 else "preto"
+decal_uv(part("bump_front"), lambda s, t: grille_f(s, t * (0.07 - GZ0) / (GZ1 - GZ0)),
+         "frente", colmeia, nu=30, nv=10, lift=0.006)
+decal_uv(part("chassis"), lambda s, t: grille_f(s, (0.07 - GZ0 + t * (GZ1 - 0.07)) / (GZ1 - GZ0)),
+         "frente", colmeia, nu=30, nv=2, lift=0.006)
+# molduras prateadas em "bumerangue" dos lados da grade
+def boomerang(s, t, w=0.022):
+    z = GZ1 - (GZ1 - GZ0 - 0.02) * s
+    return (grille_half_width(z) + 0.01 + w * t, z)
+decal_uv(part("bump_front"), lambda s, t: boomerang(0.33 + 0.67 * s, t), "frente", "prata",
+         nu=12, nv=1, lift=0.008, mirror=True)
+decal_uv(part("chassis"), lambda s, t: boomerang(0.33 * s, t), "frente", "prata",
+         nu=6, nv=1, lift=0.008, mirror=True)
+# barra preta brilhante no topo da grade
+decal_uv(part("chassis"), lambda s, t: ((-1 + 2 * s) * 0.42, GZ1 + 0.005 + 0.025 * t), "frente",
+         "preto", nu=20, nv=1, lift=0.006)
+# faróis finos inclinados com LED por cima
+def farol(s, t, z0=0.10, z1=0.150, rise=0.045):
+    x = 0.47 + 0.40 * s
+    z = z0 + rise * s + (z1 - z0) * t
+    return (x, z)
+decal_uv(part("chassis"), farol, "frente", "farol", nu=12, nv=2, mirror=True)
+decal_uv(part("chassis"), lambda s, t: farol(s, t, 0.150, 0.163), "frente", "led", nu=12, nv=1,
+         lift=0.005, mirror=True)
+# entradas de ar laterais do para-choque e LED de milha
+decal_uv(part("bump_front"), rect(0.78, 0.90, -0.30, -0.08), "frente", "preto", nu=4, nv=4, mirror=True)
+decal_uv(part("bump_front"), rect(0.79, 0.89, -0.10, -0.085), "frente", "led", nu=4, nv=1,
+         lift=0.006, mirror=True)
+# lanternas traseiras finas que contornam o canto + friso preto entre elas
+decal_uv(part("chassis"), rect(0.42, 0.89, 0.10, 0.185), "tras", "lanterna", nu=12, nv=2, mirror=True)
+decal_uv(part("chassis"), rect(0.42, 0.89, 0.185, 0.20), "tras", "led_vermelho", nu=12, nv=1,
+         lift=0.005, mirror=True)
+decal_uv(part("chassis"), rect(-0.42, 0.42, 0.125, 0.165), "tras", "preto", nu=14, nv=1)
+decal_uv(part("bump_rear"), rect(0.70, 0.86, -0.11, -0.085), "tras", "lanterna", nu=4, nv=1, mirror=True)
+# saídas de ar do capô (aletas)
+for x0, x1 in ((0.10, 0.36),):
+    decal_uv(part("bonnet"), rect(x0, x1, 1.62, 1.90), "cima",
+             lambda k, j: "preto" if j % 2 == 0 else "grade", nu=6, nv=8, lift=0.004, mirror=True)
+# saída de ar do para-lama, atrás da roda dianteira (corte inclinado)
+decal_uv(part("chassis"), lambda s, t: (0.88 + 0.05 * s - 0.04 * t, 0.00 + 0.16 * t), "lado", "preto",
+         nu=4, nv=6, lift=0.004, mirror=True)
 
 # ======================================================================
 # Detalhes
 # ======================================================================
 C = part("chassis")
-# --- interior em couro claro e madeira ---
-C.box(-0.56, -1.70, -0.33, 0.56, 0.85, -0.30, "carpete")                  # assoalho (entre as caixas de roda)
-C.box(-0.84, 0.42, -0.06, 0.84, 0.74, 0.17, "couro")                      # painel
-C.box(-0.84, 0.40, 0.08, 0.84, 0.44, 0.12, "madeira")                     # friso de madeira
-C.box(-0.84, 0.38, 0.17, 0.84, 0.66, 0.21, "preto")                       # topo do painel
-C.box(-0.30, 0.43, 0.10, 0.30, 0.46, 0.25, "tela")                        # tela larga
-C.box(-0.12, -0.60, -0.30, 0.12, 0.44, -0.06, "couro")                    # console
-C.box(-0.12, -0.60, -0.06, 0.12, 0.30, -0.04, "madeira")
-C.box(-0.03, 0.05, -0.04, 0.03, 0.12, 0.03, "cromo")                      # seletor
-for sx in (-1, 1):                                                        # bancos dianteiros
-    x = sx * 0.40
-    C.box(x - 0.25, -0.50, -0.30, x + 0.25, 0.08, -0.12, "couro")
-    C.oriented_box((x, -0.57, 0.18), (0.25, 0, 0), (0, 0.075, -0.02), (0, 0.07, 0.32), "couro")
-    C.box(x - 0.13, -0.68, 0.50, x + 0.13, -0.55, 0.64, "couro")
-    C.box(x - 0.24, 0.42, -0.30, x + 0.24, 0.44, -0.06, "madeira")        # forro do painel
-C.box(-0.58, -1.38, -0.30, 0.58, -0.88, -0.10, "couro")                   # banco traseiro (cabe entre as caixas de roda)
-C.oriented_box((0, -1.43, 0.16), (0.60, 0, 0), (0, 0.07, -0.03), (0, 0.08, 0.28), "couro")
-for sx in (-1, 1):
-    C.box(sx * 0.40 - 0.12, -1.52, 0.42, sx * 0.40 + 0.12, -1.42, 0.52, "couro")
-C.box(-0.15, -1.30, -0.10, 0.15, -0.95, 0.05, "madeira")                  # apoio de braço traseiro
-# volante (motorista à esquerda)
-SW = (-0.40, 0.28, 0.17)
+# --- interior esportivo escuro ---
+C.box(-0.55, -1.55, -0.33, 0.55, 0.78, -0.30, "carpete")
+C.box(-0.82, 0.38, -0.06, 0.82, 0.68, 0.15, "couro")                      # painel
+C.box(-0.82, 0.34, 0.15, 0.82, 0.60, 0.19, "preto")
+C.box(-0.20, 0.36, 0.10, 0.20, 0.39, 0.22, "tela")
+C.box(-0.11, -0.55, -0.30, 0.11, 0.40, -0.08, "couro")                    # console
+C.box(-0.03, 0.02, -0.08, 0.03, 0.08, 0.04, "preto")                      # câmbio
+for sx in (-1, 1):                                                        # bancos tipo concha
+    x = sx * 0.38
+    C.box(x - 0.24, -0.45, -0.30, x + 0.24, 0.10, -0.13, "banco")
+    C.box(x - 0.24, -0.45, -0.16, x - 0.19, 0.08, -0.07, "banco")         # abas laterais
+    C.box(x + 0.19, -0.45, -0.16, x + 0.24, 0.08, -0.07, "banco")
+    C.oriented_box((x, -0.52, 0.20), (0.23, 0, 0), (0, 0.07, -0.02), (0, 0.07, 0.34), "banco")
+    C.oriented_box((x, -0.58, 0.62), (0.11, 0, 0), (0, 0.06, 0), (0, 0.02, 0.07), "banco")
+C.box(-0.56, -1.30, -0.30, 0.56, -0.85, -0.12, "banco")                   # banco traseiro
+C.oriented_box((0, -1.36, 0.14), (0.58, 0, 0), (0, 0.07, -0.03), (0, 0.08, 0.27), "banco")
+SW = (-0.38, 0.24, 0.15)                                                  # volante
 for k in range(16):
     a0, a1 = 2 * math.pi * k / 16, 2 * math.pi * (k + 1) / 16
-    r = 0.18
+    r = 0.175
     p0 = (SW[0] + r * math.cos(a0), SW[1] + 0.07 * math.sin(a0), SW[2] + r * math.sin(a0) * 0.93)
     p1 = (SW[0] + r * math.cos(a1), SW[1] + 0.07 * math.sin(a1), SW[2] + r * math.sin(a1) * 0.93)
     mid = mul(add(p0, p1), 0.5); d = sub(p1, p0)
-    C.oriented_box(mid, mul(norm(d), length(d) / 2 + 0.006), (0, 0.02, 0), (0, 0, 0.019),
-                   "madeira" if math.sin(a0) > 0.4 else "couro")
-C.oriented_box(SW, (0.16, 0, 0), (0, 0.015, 0), (0, 0, 0.022), "couro")
-C.oriented_box(add(SW, (0, 0.0, 0)), (0.05, 0, 0), (0, 0.02, 0), (0, 0, 0.05), "cromo")
+    C.oriented_box(mid, mul(norm(d), length(d) / 2 + 0.006), (0, 0.02, 0), (0, 0, 0.02), "preto")
+C.oriented_box(SW, (0.15, 0, 0), (0, 0.015, 0), (0, 0, 0.022), "preto")
 C.oriented_box(add(SW, (0, 0.12, -0.05)), (0.035, 0, 0), (0, 0.12, 0), (0, 0, 0.035), "preto")
 
-# --- grade frontal: frisos cromados horizontais e moldura ---
-YG = 2.449
-GX, GZ0, GZ1 = 0.42, -0.15, 0.23
-for z in [GZ0 + (GZ1 - GZ0) * t / 7 for t in range(1, 7)]:
-    C.box(-GX + 0.02, YG, z - 0.007, GX - 0.02, YG + 0.012, z + 0.007, "cromo")
-C.box(-GX, YG, GZ1 - 0.012, GX, YG + 0.016, GZ1 + 0.008, "cromo")
-C.box(-GX, YG, GZ0 - 0.008, GX, YG + 0.016, GZ0 + 0.012, "cromo")
-for sx in (-1, 1):
-    C.box(sx * GX - 0.012, YG, GZ0, sx * GX + 0.012, YG + 0.016, GZ1, "cromo")
-E = Mesh()                                # emblema redondo: feito em X e girado para frente
-E.lathe_x([(0, 0), (0, 0.05), (0.014, 0.045), (0.02, 0.0)], 18, "cromo")
-for (a_, b_, c_, _) in E.t:
-    pa, pb, pc = [(E.v[q][1], YG + 0.016 + E.v[q][0], E.v[q][2] + 0.01) for q in (a_, b_, c_)]
-    na, nb, nc = [(E.n[q][1], E.n[q][0], E.n[q][2]) for q in (a_, b_, c_)]
-    C.add_tri(pa, pc, pb, na, nc, nb, "cromo")
-# --- friso cromado da soleira (entre as caixas de roda) ---
-for sx in (-1, 1):
-    y0, y1 = AX_R + ARCH_R + 0.03, AX_F - ARCH_R - 0.03
-    zs = z_bot(0) + 0.135
-    C.box(sx * width(0) * 0.962, y0, zs - 0.008, sx * (width(0) * 0.962 + 0.008), y1, zs + 0.008, "cromo")
-# --- friso cromado sobre a lanterna traseira ---
-C.box(-0.62, -2.452, 0.262, 0.62, -2.444, 0.277, "cromo")
-
-BR = part("bump_rear")
-BR.box(-0.26, -2.462, -0.12, 0.26, -2.448, 0.01, "placa")
-BR.box(-0.27, -2.452, -0.13, 0.27, -2.442, 0.02, "preto")
-BR.box(-0.60, -2.455, -0.285, 0.60, -2.440, -0.270, "cromo")             # friso do difusor
-
+# --- splitter dianteiro preto saliente ---
 BF = part("bump_front")
-BF.box(-0.24, 2.448, -0.15 - 0.06, 0.24, 2.462, -0.15 + 0.05, "placa")
-BF.box(-0.56, 2.445, -0.30, 0.56, 2.458, -0.285, "cromo")                # friso da entrada de ar
+yf = 2.31
+BF.oriented_box((0, 2.17, z_bot(2.20) - 0.010), (0.84, 0, 0), (0, 0.09, 0), (0, 0, 0.010), "preto")
+BF.box(-0.20, 2.315, -0.20, 0.20, 2.330, -0.10, "placa")                 # suporte de placa
+# --- difusor e placa traseira ---
+BR = part("bump_rear")
+BR.box(-0.26, -2.335, -0.08, 0.26, -2.320, 0.05, "placa")
+BR.box(-0.27, -2.326, -0.09, 0.27, -2.314, 0.06, "preto")
+for xf in (-0.30, -0.15, 0.15, 0.30):                                     # aletas do difusor
+    BR.box(xf - 0.008, -2.30, -0.37, xf + 0.008, -2.14, -0.27, "preto")
 
-# --- porta-malas: borda levantada (ducktail) já está no perfil; friso cromado ---
+# --- aerofólio alto na tampa traseira (cor secundária) ---
 BT = part("boot")
-BT.box(-0.22, -2.342, z_top(-2.34) - 0.035, 0.22, -2.328, z_top(-2.34) - 0.02, "cromo")
+zw = z_top(-2.02)
+for sx in (-1, 1):
+    BT.oriented_box((sx * 0.56, -2.04, zw + 0.10), (0.012, 0, 0), (0, 0.055, 0.0), (0, -0.03, 0.10), "preto")
+BT.oriented_box((0, -2.10, zw + 0.215), (0.80, 0, 0), (0, 0.15, 0.025), (0, -0.004, 0.016), "pintura2")
+BT.oriented_box((0, -2.235, zw + 0.205), (0.80, 0, 0), (0, 0.02, 0), (0, 0, 0.028), "pintura2")    # gurney
+for sx in (-1, 1):
+    BT.box(sx * 0.80, -2.28, zw + 0.13, sx * 0.815, -1.96, zw + 0.28, "pintura2")                 # laterais
 
-# --- portas: retrovisores, maçanetas cromadas ---
+# --- portas: retrovisores pretos e maçanetas ---
 for door, sx in (("door_rf", 1), ("door_lf", -1)):
     D = part(door)
-    yb = 0.66
+    yb = 0.62
     zb2 = z_belt(yb)
     xw = sx * width(yb) * 0.93
-    D.oriented_box((xw + sx * 0.04, yb - 0.01, zb2 + 0.035), (0.04, 0, 0), (0, 0.025, 0), (0, 0, 0.015), "preto")
-    D.oriented_box((xw + sx * 0.12, yb - 0.02, zb2 + 0.08), (0.075, 0, 0.0), (0, 0.045, 0.0),
-                   (0, -0.008, 0.055), "pintura1")
-    D.box(xw + sx * 0.05, yb - 0.066, zb2 + 0.035, xw + sx * 0.19, yb - 0.062, zb2 + 0.125, "vidro")
-    D.box(xw + sx * 0.05, yb + 0.02, zb2 + 0.03, xw + sx * 0.18, yb + 0.03, zb2 + 0.04, "led")   # pisca
-for door, sx, yh in (("door_rf", 1, -0.32), ("door_lf", -1, -0.32),
-                     ("door_rr", 1, -1.25), ("door_lr", -1, -1.25)):
+    D.oriented_box((xw + sx * 0.05, yb - 0.01, zb2 + 0.03), (0.05, 0, 0), (0, 0.03, 0), (0, 0, 0.012), "preto")
+    D.oriented_box((xw + sx * 0.13, yb - 0.03, zb2 + 0.075), (0.075, 0, 0.0), (0, 0.05, -0.005),
+                   (0, 0.0, 0.05), "preto")
+    D.box(xw + sx * 0.06, yb - 0.078, zb2 + 0.035, xw + sx * 0.20, yb - 0.074, zb2 + 0.115, "vidro")
+for door, sx, yh in (("door_rf", 1, -0.28), ("door_lf", -1, -0.28),
+                     ("door_rr", 1, -1.08), ("door_lr", -1, -1.08)):
     D = part(door)
-    zh = z_belt(yh) - 0.065
+    zh = z_belt(yh) - 0.06
     xw = sx * (width(yh) * 0.985)
-    D.box(xw, yh - 0.09, zh - 0.012, xw + sx * 0.012, yh + 0.09, zh + 0.012, "cromo")
+    D.box(xw, yh - 0.07, zh - 0.012, xw + sx * 0.010, yh + 0.07, zh + 0.012, "pintura1")
+    D.box(xw + sx * 0.010, yh - 0.06, zh - 0.004, xw + sx * 0.014, yh + 0.06, zh + 0.004, "preto")
 
-# --- escapamento: duas ponteiras trapezoidais cromadas (peça exhaust_ok) ---
-EX_POS = (0.0, -2.42, -0.33)
+# --- escapamento: duas ponteiras redondas (peça exhaust_ok) ---
+EX_POS = (0.0, -2.30, -0.35)
 EX = Mesh()
 for sx in (-1, 1):
-    cx = sx * 0.55
-    EX.box(cx - 0.09, -0.05, -0.035, cx + 0.09, 0.05, 0.035, "cromo")
-    EX.box(cx - 0.075, -0.052, -0.022, cx + 0.075, 0.03, 0.022, "preto")
+    m = Mesh()
+    m.lathe_x([(-0.07, 0.0), (-0.07, 0.048), (0.07, 0.048), (0.07, 0.038), (0.04, 0.038), (0.04, 0.0)],
+              14, "cromo")
+    base = len(EX.v)
+    EX.v += [(v[1] + sx * 0.48, v[0], v[2]) for v in m.v]   # troca X <-> Y: tubo ao longo de Y
+    EX.n += [(n[1], n[0], n[2]) for n in m.n]
+    EX.mats = ["cromo"]
+    EX.t += [(base + a_, base + c_, base + b_, 0) for a_, b_, c_, _ in m.t]
 
 # --- versão de longe (chassis_vlo) ---
 VLO = Mesh()
@@ -614,11 +643,9 @@ def build_vlo():
         yc = (ys[i] + ys[i + 1]) / 2
         for j in range(len(idx) - 1):
             k = idx[j] - N_LOW
-            glass = (0 < k < 9 and RWIN_Y[0] + 0.1 < yc < FDOOR_Y[1]) or \
-                    (k >= 9 and (in_rng(yc, WSCREEN_Y) or in_rng(yc, RWIN_Y) or in_rng(yc, SUNROOF_Y)))
-            top = k >= 9 and in_rng(yc, (RWIN_Y[0], WSCREEN_Y[1]))
-            mname = "vidro_vlo" if glass else ("baixo" if idx[j] < 3 else
-                                              "pintura2" if top else "pintura1")
+            glass = (0 < k < 9 and QWIN_Y[0] + 0.05 < yc < FDOOR_Y[1]) or \
+                    (k >= 9 and (in_rng(yc, WSCREEN_Y) or in_rng(yc, RWIN_Y)))
+            mname = "vidro_vlo" if glass else ("baixo" if idx[j] < 4 else "pintura1")
             for sx in (1, -1):
                 a, b, c, d = rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]
                 if sx < 0:
@@ -627,35 +654,32 @@ def build_vlo():
 build_vlo()
 
 # ======================================================================
-# Roda aro 20, 10 raios (frame "wheel" em wheel_rf_dummy; o jogo espelha)
+# Roda aro 19 preta de raios finos em "Y" (frame "wheel"; o jogo espelha)
 # ======================================================================
 WHEEL = Mesh()
 hw = WH_W / 2
-R, RR = WH_R, 0.262          # raio do pneu, raio do aro
+R, RR = WH_R, 0.243          # raio do pneu, raio do aro
 tire = [(-hw + 0.02, RR - 0.004), (-hw, RR + 0.02), (-hw - 0.004, R - 0.035), (-hw + 0.012, R - 0.008),
         (-hw + 0.04, R), (hw - 0.04, R), (hw - 0.012, R - 0.008), (hw + 0.004, R - 0.035),
         (hw, RR + 0.02), (hw - 0.02, RR - 0.004)]
 WHEEL.lathe_x(tire, 28, "pneu")
-WHEEL.lathe_x([(-hw + 0.02, RR - 0.012), (hw - 0.012, RR - 0.012)], 28, "aro_escuro")   # barril
+WHEEL.lathe_x([(-hw + 0.02, RR - 0.012), (hw - 0.012, RR - 0.012)], 28, "aro_escuro")
 WHEEL.lathe_x([(hw - 0.02, RR - 0.004), (hw - 0.006, RR - 0.008), (hw - 0.012, RR - 0.022),
-               (hw - 0.03, RR - 0.03)], 28, "aro")                                         # borda
-for k in range(10):                                                                        # raios
-    a = 2 * math.pi * k / 10
-    r0, r1 = 0.085, RR - 0.026
-    p0 = (hw - 0.03, r0 * math.cos(a), r0 * math.sin(a))
-    p1 = (hw - 0.045, r1 * math.cos(a + 0.10), r1 * math.sin(a + 0.10))
-    mid = mul(add(p0, p1), 0.5); d = sub(p1, p0)
-    tang = norm(cross((1, 0, 0), norm(d)))
-    WHEEL.oriented_box(mid, (0.013, 0, 0), mul(norm(d), length(d) / 2 + 0.004),
-                       mul(tang, 0.012 + 0.006 * (length(sub(mid, (mid[0], 0, 0))) / RR)), "aro")
-WHEEL.lathe_x([(hw - 0.08, 0.0), (hw - 0.08, 0.09), (hw - 0.032, 0.09), (hw - 0.022, 0.06),
-               (hw - 0.018, 0.0)], 20, "aro")                                              # cubo
-WHEEL.lathe_x([(hw - 0.0175, 0.0), (hw - 0.0175, 0.035), (hw - 0.014, 0.0)], 16, "cromo")  # tampa
-for k in range(5):
-    a = 2 * math.pi * k / 5 + math.pi / 5
-    WHEEL.box(hw - 0.026, 0.055 * math.cos(a) - 0.008, 0.055 * math.sin(a) - 0.008,
-              hw - 0.016, 0.055 * math.cos(a) + 0.008, 0.055 * math.sin(a) + 0.008, "cromo")
-WHEEL.lathe_x([(-0.03, 0.0), (-0.03, 0.20), (-0.005, 0.20), (-0.005, 0.0)], 24, "disco", smooth=False)
+               (hw - 0.03, RR - 0.03)], 28, "aro")
+for k in range(5):                                       # 5 raios que se abrem em "Y" (10 pontas)
+    a = 2 * math.pi * k / 5
+    hub = (hw - 0.035, 0.075 * math.cos(a), 0.075 * math.sin(a))
+    fork = (hw - 0.04, 0.13 * math.cos(a), 0.13 * math.sin(a))
+    for off in (-0.17, 0.17):
+        tip = (hw - 0.05, (RR - 0.026) * math.cos(a + off), (RR - 0.026) * math.sin(a + off))
+        for p0, p1, w in ((hub, fork, 0.017), (fork, tip, 0.010)):
+            mid = mul(add(p0, p1), 0.5); d = sub(p1, p0)
+            tang = norm(cross((1, 0, 0), norm(d)))
+            WHEEL.oriented_box(mid, (0.014, 0, 0), mul(norm(d), length(d) / 2 + 0.004), mul(tang, w), "aro")
+WHEEL.lathe_x([(hw - 0.08, 0.0), (hw - 0.08, 0.085), (hw - 0.032, 0.085), (hw - 0.022, 0.055),
+               (hw - 0.018, 0.0)], 20, "aro")
+WHEEL.lathe_x([(hw - 0.0175, 0.0), (hw - 0.0175, 0.032), (hw - 0.014, 0.0)], 16, "aro_escuro")
+WHEEL.lathe_x([(-0.03, 0.0), (-0.03, 0.19), (-0.005, 0.19), (-0.005, 0.0)], 24, "disco", smooth=False)
 WHEEL.lathe_x([(-hw + 0.02, RR - 0.012), (-hw + 0.02, 0.0)], 16, "baixo")
 
 # ======================================================================
@@ -679,22 +703,22 @@ FRAMES_DEF = [
     ("door_lr_dummy",    "chassis_dummy", (-wy(RDOOR_Y[1]) * 0.99, RDOOR_Y[1], -0.05), None),
     ("bonnet_dummy",     "chassis_dummy", (0, BONNET_Y[0], z_top(BONNET_Y[0])), None),
     ("boot_dummy",       "chassis_dummy", (0, BOOT_Y[1], z_top(BOOT_Y[1])), None),
-    ("bump_front_dummy", "chassis_dummy", (0, 2.25, -0.20), None),
-    ("bump_rear_dummy",  "chassis_dummy", (0, -2.25, -0.15), None),
-    ("windscreen_dummy", "chassis_dummy", (0, 0.35, 0.55), None),
+    ("bump_front_dummy", "chassis_dummy", (0, 2.10, -0.20), None),
+    ("bump_rear_dummy",  "chassis_dummy", (0, -2.10, -0.15), None),
+    ("windscreen_dummy", "chassis_dummy", (0, 0.33, 0.55), None),
     ("exhaust_ok",       "chassis_dummy", EX_POS, "exhaust"),
-    ("headlights",       "chassis_dummy", (0.68, 2.42, 0.17), None),
-    ("taillights",       "chassis_dummy", (0.72, -2.43, 0.32), None),
-    ("ped_frontseat",    "chassis_dummy", (0.40, -0.28, -0.08), None),
-    ("ped_backseat",     "chassis_dummy", (0.40, -1.18, -0.08), None),
-    ("exhaust",          "chassis_dummy", (0.55, -2.50, EX_POS[2]), None),
-    ("engine",           "chassis_dummy", (0, 1.90, 0.05), None),
-    ("petrolcap",        "chassis_dummy", (-wy(-1.85), -1.85, 0.20), None),
-    ("ug_bonnet",        "chassis_dummy", (0, 1.60, z_top(1.60)), None),
-    ("ug_boot",          "chassis_dummy", (0, -2.05, z_top(-2.05)), None),
-    ("ug_spoiler",       "chassis_dummy", (0, -2.20, z_top(-2.20)), None),
+    ("headlights",       "chassis_dummy", (0.68, 2.25, 0.13), None),
+    ("taillights",       "chassis_dummy", (0.70, -2.29, 0.15), None),
+    ("ped_frontseat",    "chassis_dummy", (0.38, -0.30, -0.10), None),
+    ("ped_backseat",     "chassis_dummy", (0.38, -1.10, -0.10), None),
+    ("exhaust",          "chassis_dummy", (0.48, -2.38, EX_POS[2]), None),
+    ("engine",           "chassis_dummy", (0, 1.75, 0.05), None),
+    ("petrolcap",        "chassis_dummy", (-wy(-1.75), -1.75, 0.22), None),
+    ("ug_bonnet",        "chassis_dummy", (0, 1.50, z_top(1.50)), None),
+    ("ug_boot",          "chassis_dummy", (0, -1.95, z_top(-1.95)), None),
+    ("ug_spoiler",       "chassis_dummy", (0, -2.10, z_top(-2.10)), None),
     ("ug_roof",          "chassis_dummy", (0, -0.40, z_top(-0.40)), None),
-    ("ug_nitro",         "chassis_dummy", (0, -2.00, 0.05), None),
+    ("ug_nitro",         "chassis_dummy", (0, -1.90, 0.05), None),
     ("ug_wing_left",     "chassis_dummy", (-WMAX, 0.1, -0.33), None),
     ("ug_wing_right",    "chassis_dummy", (WMAX, 0.1, -0.33), None),
 ]
@@ -723,20 +747,20 @@ for n, parent, pos, g in FRAMES_DEF:
 # ======================================================================
 SURF = 63
 spheres = []
-for y in (-2.10, -1.40, -0.70, 0.0, 0.70, 1.40, 2.10):
+for y in (-1.95, -1.30, -0.65, 0.0, 0.65, 1.30, 1.95):
     for x in (-0.58, 0.58):
-        spheres.append(((x, y, -0.13), 0.31))
-for y in (-0.80, -0.30, 0.15):
-    for x in (-0.46, 0.46):
-        spheres.append(((x, y, 0.59), 0.29))
+        spheres.append(((x, y, -0.14), 0.30))
+for y in (-0.75, -0.25, 0.15):
+    for x in (-0.44, 0.44):
+        spheres.append(((x, y, 0.52), 0.29))
 for x in (-0.46, 0.46):
-    spheres.append(((x, 1.85, 0.0), 0.27))
-    spheres.append(((x, -2.05, 0.14), 0.27))
+    spheres.append(((x, 1.70, 0.0), 0.26))
+    spheres.append(((x, -1.90, 0.12), 0.26))
 lowest = min(c[2] - r for c, r in spheres)
 assert lowest > GROUND + 0.12, lowest
 
 def col_mesh():
-    ys = [-L + 0.01, -2.35, -2.0, -1.6, -1.1, -0.6, 0.0, 0.6, 1.1, 1.6, 2.0, 2.35, L - 0.01]
+    ys = [-L + 0.01, -2.22, -1.9, -1.5, -1.05, -0.55, 0.0, 0.55, 1.05, 1.5, 1.9, 2.22, L - 0.01]
     idx = [0, 2, 4, 6, 8, 8 + 4, 8 + 9, 8 + 16]
     secs = [[(section(y)[j][0], y, section(y)[j][1]) for j in idx] for y in ys]
     verts, faces = [], []
@@ -845,7 +869,7 @@ def clump():
 # ======================================================================
 # OBJ (Blender) - carro montado, só peças _ok
 # ======================================================================
-PREVIEW = {"pintura1": (22, 34, 66), "pintura2": (16, 16, 18)}   # azul-marinho com teto preto
+PREVIEW = {"pintura1": (176, 14, 20), "pintura2": (176, 14, 20)}   # vermelho (como na foto)
 def write_obj(path):
     with open(path, "w") as f:
         f.write(f"# {NAME} - sedã de luxo (Z para cima)\nmtllib {NAME}.mtl\n")

@@ -1,9 +1,9 @@
 newmtl pintura1
-Kd 0.086 0.133 0.259
+Kd 0.690 0.055 0.078
 d 1.000
 
 newmtl pintura2
-Kd 0.063 0.063 0.071
+Kd 0.690 0.055 0.078
 d 1.000
 
 newmtl vidro
@@ -23,7 +23,7 @@ Kd 1.000 1.000 0.980
 d 1.000
 
 newmtl lanterna
-Kd 0.725 0.039 0.063
+Kd 0.431 0.031 0.055
 d 1.000
 
 newmtl preto
@@ -39,7 +39,7 @@ Kd 0.933 0.933 0.949
 d 1.000
 
 newmtl couro
-Kd 0.808 0.737 0.612
+Kd 0.173 0.173 0.188
 d 1.000
 
 newmtl madeira
@@ -67,7 +67,7 @@ Kd 0.102 0.102 0.102
 d 1.000
 
 newmtl aro
-Kd 0.831 0.839 0.863
+Kd 0.133 0.137 0.149
 d 1.000
 
 newmtl aro_escuro
@@ -80,5 +80,21 @@ d 1.000
 
 newmtl vidro_vlo
 Kd 0.094 0.110 0.133
+d 1.000
+
+newmtl grade
+Kd 0.157 0.165 0.180
+d 1.000
+
+newmtl prata
+Kd 0.784 0.792 0.808
+d 1.000
+
+newmtl led_vermelho
+Kd 1.000 0.157 0.157
+d 1.000
+
+newmtl banco
+Kd 0.141 0.141 0.157
 d 1.000
 

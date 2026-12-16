@@ -1,12 +1,16 @@
-# Sedã de luxo: substituto do Sultan (ID 560)
+# Sedã esportivo: substituto do Sultan (ID 560)
 
 ![prévia](preview.png)
 
-Sedã de luxo de 4 portas e três volumes com **design próprio** (não copia nenhum carro real):
-frente alta e reta, capô longo e plano, cabine alta com teto plano, porta-malas definido,
-grade larga com frisos cromados, faróis finos com
-LED, lanterna em barra de ponta a ponta, cromados nas janelas, na cintura, nas maçanetas e na
-soleira, teto solar panorâmico, rodas aro 20 de 10 raios e interior em couro claro e madeira.
+Sedã esportivo de 4 portas **no estilo** de um sedã de rali japonês moderno. O desenho é
+próprio: não tem logotipo, nome nem o desenho exato de nenhuma marca.
+- **Frente:** grade trapezoidal grande em colmeia, molduras prateadas em "bumerangue",
+  faróis finos inclinados com LED, entradas de ar nos cantos e splitter preto.
+- **Capô e laterais:** capô com saídas de ar, para-lamas alargados com saída de ar atrás da
+  roda dianteira, saias laterais pretas, molduras de janela, colunas e retrovisores pretos.
+- **Traseira:** aerofólio alto sobre suportes, lanternas finas fumê com LED, difusor preto e
+  duas ponteiras de escape.
+- **Rodas e interior:** rodas pretas aro 19 de raios em "Y" e interior esportivo escuro.
 
 | Arquivo | Para que serve |
 |---|---|
@@ -21,11 +25,11 @@ soleira, teto solar panorâmico, rodas aro 20 de 10 raios e interior em couro cl
 4. Faça o Rebuild do IMG.
 
 ## Cores
-- **Primária:** carroceria, capô, portas e para-choques
-- **Secundária:** teto e colunas. Para um carro de uma cor só, use a mesma cor nas duas.
+- **Primária:** a carroceria inteira, teto incluído
+- **Secundária:** o aerofólio. Use a mesma cor para ele combinar, ou preto para contrastar.
 
-Exemplo no SA-MP/open.mp: `CreateVehicle(560, x, y, z, a, 0, 0, -1)` deixa tudo preto, e
-`CreateVehicle(560, x, y, z, a, 79, 0, -1)` deixa azul-marinho com teto preto.
+Exemplo no SA-MP/open.mp: `CreateVehicle(560, x, y, z, a, 3, 3, -1)` deixa tudo vermelho,
+como na prévia, e `CreateVehicle(560, x, y, z, a, 3, 0, -1)` deixa vermelho com aerofólio preto.
 As cores fixas (vidro, cromados, faróis, interior, rodas) já estão compensadas para a luz de
 veículo do jogo, que quase dobra o brilho (`GANHO_LUZ` no gerador).
 
@@ -40,9 +44,9 @@ veículo do jogo, que quase dobra o brilho (`GANHO_LUZ` no gerador).
 - **Colisão:** 24 esferas mais a malha simplificada da carroceria
 
 ## Medidas
-Comprimento 4,90 m, largura 1,82 m (sem retrovisores), altura 1,53 m, entre-eixos 2,95 m.
-Roda com 0,72 m de diâmetro. Se ela parecer grande ou pequena, ajuste o `wheel scale` do
-`sultan` no `vehicles.ide` para `0.72`. Cerca de 16 mil triângulos.
+Comprimento 4,64 m, largura 1,86 m nos para-lamas (sem retrovisores), altura 1,44 m,
+entre-eixos 2,72 m. Roda com 0,69 m de diâmetro. Se ela parecer grande ou pequena, ajuste o
+`wheel scale` do `sultan` no `vehicles.ide` para `0.69`. Cerca de 17 mil triângulos.
 
 ## Superfície lisa
 - **Perfil sem ondas:** o perfil lateral (capô, para-brisa, teto, tampa traseira) é uma curva
@@ -60,3 +64,7 @@ como o jogo faz.
 A física usa o handling do Sultan original. Se o carro ficar alto ou baixo demais sobre as
 rodas, o ajuste é a altura das rodas (`WH_Z`) no gerador, ou a suspensão do `SULTAN` no
 `handling.cfg`.
+
+## Versão de luxo anterior
+O sedã de luxo da versão anterior continua na pasta [`luxo/`](luxo/) (`sultan_luxo.dff`).
+Para usar, renomeie para `sultan.dff`.
