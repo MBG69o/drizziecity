@@ -5,3 +5,4 @@ logs/
 uploads/
 .DS_Store
 drizzie-city-portal.zip
+__pycache__/
