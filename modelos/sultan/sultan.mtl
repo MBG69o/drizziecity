@@ -1,68 +1,84 @@
 newmtl pintura1
-Kd 0.588 0.078 0.094
+Kd 0.086 0.133 0.259
 d 1.000
 
 newmtl pintura2
-Kd 0.098 0.098 0.110
+Kd 0.063 0.063 0.071
 d 1.000
 
 newmtl vidro
-Kd 0.157 0.188 0.220
-d 0.588
+Kd 0.125 0.149 0.180
+d 0.549
+
+newmtl teto_vidro
+Kd 0.055 0.063 0.078
+d 1.000
 
 newmtl farol
-Kd 0.922 0.922 0.882
+Kd 0.882 0.894 0.910
+d 1.000
+
+newmtl led
+Kd 1.000 1.000 0.980
 d 1.000
 
 newmtl lanterna
-Kd 0.745 0.063 0.063
-d 1.000
-
-newmtl pisca
-Kd 0.941 0.510 0.000
+Kd 0.725 0.039 0.063
 d 1.000
 
 newmtl preto
-Kd 0.094 0.094 0.102
+Kd 0.063 0.063 0.071
 d 1.000
 
 newmtl baixo
-Kd 0.133 0.133 0.141
-d 1.000
-
-newmtl interior
-Kd 0.227 0.220 0.212
-d 1.000
-
-newmtl banco
-Kd 0.157 0.157 0.173
-d 1.000
-
-newmtl teto
-Kd 0.471 0.455 0.424
+Kd 0.118 0.118 0.125
 d 1.000
 
 newmtl cromo
-Kd 0.784 0.784 0.804
+Kd 0.933 0.933 0.949
+d 1.000
+
+newmtl couro
+Kd 0.808 0.737 0.612
+d 1.000
+
+newmtl madeira
+Kd 0.439 0.259 0.141
+d 1.000
+
+newmtl carpete
+Kd 0.133 0.122 0.114
+d 1.000
+
+newmtl tela
+Kd 0.047 0.063 0.094
+d 1.000
+
+newmtl teto
+Kd 0.769 0.737 0.675
 d 1.000
 
 newmtl placa
-Kd 0.882 0.882 0.882
+Kd 0.894 0.894 0.894
 d 1.000
 
 newmtl pneu
-Kd 0.118 0.118 0.118
+Kd 0.102 0.102 0.102
 d 1.000
 
 newmtl aro
-Kd 0.667 0.675 0.698
+Kd 0.831 0.839 0.863
+d 1.000
+
+newmtl aro_escuro
+Kd 0.235 0.243 0.259
 d 1.000
 
 newmtl disco
-Kd 0.373 0.373 0.384
+Kd 0.431 0.431 0.439
 d 1.000
 
 newmtl vidro_vlo
-Kd 0.118 0.133 0.157
+Kd 0.094 0.110 0.133
 d 1.000
 

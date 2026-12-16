@@ -1,10 +1,11 @@
-# Sedã esportivo: substituto do Sultan (ID 560)
+# Sedã de luxo: substituto do Sultan (ID 560)
 
 ![prévia](preview.png)
 
-Sedã esportivo de 4 portas com **design próprio** (não copia nenhum carro real): aerofólio,
-entrada de ar no capô, escape duplo, faróis de milha, retrovisores, rodas de 5 raios duplos
-e interior com bancos, painel e volante.
+Sedã de luxo de 4 portas com **design próprio** (não copia nenhum carro real): capô longo,
+teto em arco caindo até a tampa traseira, grade larga com frisos cromados, faróis finos com
+LED, lanterna em barra de ponta a ponta, cromados nas janelas, na cintura, nas maçanetas e na
+soleira, teto solar panorâmico, rodas aro 20 de 10 raios e interior em couro claro e madeira.
 
 | Arquivo | Para que serve |
 |---|---|
@@ -20,26 +21,33 @@ e interior com bancos, painel e volante.
 
 ## Cores
 - **Primária:** carroceria, capô, portas e para-choques
-- **Secundária:** saias laterais e asa do aerofólio
+- **Secundária:** teto e colunas. Para um carro de uma cor só, use a mesma cor nas duas.
 
-No SA-MP/open.mp elas vêm do `CreateVehicle(560, x, y, z, a, cor1, cor2, ...)`.
-As cores fixas (vidro, faróis, interior, rodas) já estão compensadas para a luz de veículo do
-jogo, que quase dobra o brilho (`GANHO_LUZ` no gerador).
+Exemplo no SA-MP/open.mp: `CreateVehicle(560, x, y, z, a, 0, 0, -1)` deixa tudo preto, e
+`CreateVehicle(560, x, y, z, a, 79, 0, -1)` deixa azul-marinho com teto preto.
+As cores fixas (vidro, cromados, faróis, interior, rodas) já estão compensadas para a luz de
+veículo do jogo, que quase dobra o brilho (`GANHO_LUZ` no gerador).
 
 ## O que funciona
-- **Peças com dano** (estados `_ok` e `_dam`): 4 portas abrem, capô e porta-malas abrem,
+- **Peças com dano** (estados `_ok` e `_dam`): 4 portas, capô e porta-malas abrem,
   para-choques podem cair, para-brisa quebra
 - **Pontos de tuning:** `ug_bonnet`, `ug_boot`, `ug_spoiler`, `ug_roof`, `ug_nitro`,
-  `ug_wing_left/right`, além de `exhaust_ok` e dos para-choques para os kits da Wheel Arch Angels
+  `ug_wing_left/right`, `exhaust_ok` e os para-choques
 - **Pontos do jogo:** `headlights`, `taillights`, `ped_frontseat`, `ped_backseat`, `exhaust`,
   `engine`, `petrolcap`
-- **`chassis_vlo`:** versão simplificada que o jogo mostra de longe (ajuda o FPS no celular)
-- **Colisão:** 22 esferas (fundo, teto, frente e traseira) mais a malha simplificada da carroceria
+- **`chassis_vlo`:** versão simplificada para longe
+- **Colisão:** 24 esferas mais a malha simplificada da carroceria
 
 ## Medidas
-Comprimento 4,44 m, largura 1,78 m (sem retrovisores), altura 1,42 m, entre-eixos 2,64 m.
-Roda com 0,66 m de diâmetro. Se ela parecer grande ou pequena, ajuste o `wheel scale` do
-`sultan` no `vehicles.ide` para `0.66`.
+Comprimento 4,90 m, largura 1,86 m (sem retrovisores), altura 1,41 m, entre-eixos 2,95 m.
+Roda com 0,72 m de diâmetro. Se ela parecer grande ou pequena, ajuste o `wheel scale` do
+`sultan` no `vehicles.ide` para `0.72`. Cerca de 16 mil triângulos.
+
+## Superfície lisa no jogo
+O SA desenha os carros sem descartar as faces de trás. Por isso a lataria é uma superfície
+única, sem forro interno colado atrás dela (forro a 1 cm da lata "briga" com ela na tela e
+parece amassado). As normais de vértice muito diferentes da face são trocadas pela da face,
+para não aparecerem manchas.
 
 ## Ainda não testado no jogo
 A física usa o handling do Sultan original. Se o carro ficar alto ou baixo demais sobre as
