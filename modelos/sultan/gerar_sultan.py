@@ -196,17 +196,36 @@ QWIN_Y = (-1.66, -1.40)      # vigia atrás da porta traseira
 BUMP_F_Y, BUMP_F_Z = 2.00, 0.07
 BUMP_R_Y, BUMP_R_Z = -2.05, 0.13
 
-def curve(y, pts, ease=0.45):
-    """interpola z(y) por pontos de controle, com suavização nas pontas"""
-    pts = sorted(pts)
-    if y <= pts[0][0]: return pts[0][1]
-    if y >= pts[-1][0]: return pts[-1][1]
-    for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
-        if y0 <= y <= y1:
-            t = (y - y0) / (y1 - y0)
-            s = t * t * (3 - 2 * t)
-            t = (1 - ease) * t + ease * s
-            return z0 + (z1 - z0) * t
+_PCHIP = {}
+
+def _pchip_slopes(pts):
+    """inclinações de Fritsch-Carlson: curva C1, sem ondas e sem passar do ponto"""
+    ys = [p[0] for p in pts]; zs = [p[1] for p in pts]
+    h = [ys[i + 1] - ys[i] for i in range(len(ys) - 1)]
+    d = [(zs[i + 1] - zs[i]) / h[i] for i in range(len(h))]
+    m = [d[0]] + [0.0] * (len(ys) - 2) + [d[-1]]
+    for i in range(1, len(ys) - 1):
+        if d[i - 1] * d[i] <= 0:
+            m[i] = 0.0
+        else:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    return ys, zs, h, m
+
+def curve(y, pts):
+    """interpola z(y) pelos pontos de controle com uma curva contínua e lisa"""
+    key = id(pts)
+    if key not in _PCHIP:
+        _PCHIP[key] = _pchip_slopes(sorted(pts))
+    ys, zs, h, m = _PCHIP[key]
+    if y <= ys[0]: return zs[0]
+    if y >= ys[-1]: return zs[-1]
+    for i in range(len(h)):
+        if ys[i] <= y <= ys[i + 1]:
+            t = (y - ys[i]) / h[i]
+            h00, h10 = 2*t**3 - 3*t**2 + 1, t**3 - 2*t**2 + t
+            h01, h11 = -2*t**3 + 3*t**2, t**3 - t**2
+            return h00 * zs[i] + h10 * h[i] * m[i] + h01 * zs[i + 1] + h11 * h[i] * m[i + 1]
 
 # perfil lateral: capô longo, para-brisa inclinado, teto em arco, vidro traseiro longo
 Z_TOP = [(2.45, 0.10), (2.40, 0.15), (2.30, 0.18), (1.60, 0.25), (0.86, 0.31), (0.72, 0.32),
@@ -323,23 +342,17 @@ def classify(i, p):
     if yc > BUMP_F_Y and zc < BUMP_F_Z:
         if p <= 1: return "bump_front", "baixo"
         if yc > 2.36 and xc < 0.56 and -0.37 < zc < -0.22: return "bump_front", "preto"   # entrada de ar
-        if yc > 2.30 and 0.60 < xc < 0.84 and -0.215 < zc < -0.175: return "bump_front", "led"
         return "bump_front", "pintura1"
     if yc < BUMP_R_Y and zc < BUMP_R_Z:
         if p <= 1: return "bump_rear", "baixo"
         if yc < -2.30 and zc < -0.27: return "bump_rear", "preto"                      # difusor
-        if yc < -2.20 and xc > 0.72 and -0.12 < zc < -0.08: return "bump_rear", "lanterna"
         return "bump_rear", "pintura1"
 
     # ---- frente e traseira (faróis, grade, lanterna em barra) ----
     if yc > 2.30:
-        if 0.07 < zc < 0.155 and 0.47 < xc < 0.89:
-            return "chassis", ("led" if zc > 0.13 else "farol")
         if xc < 0.45 and zc < 0.16: return "chassis", "preto"                         # fundo da grade
         return "chassis", "pintura1"
     if yc < -2.33:
-        if 0.255 < zc < 0.335 and xc < 0.90: return "chassis", "lanterna"             # barra de luz
-        if 0.15 < zc < 0.335 and 0.62 < xc < 0.90: return "chassis", "lanterna"
         return "chassis", "pintura1"
 
     if lower:
@@ -409,6 +422,86 @@ for i in range(NI - 1):
                 Nn = [(-x, y, z) for x, y, z in Nn][::-1]
             m.add_tri(P[0], P[1], P[2], Nn[0], Nn[1], Nn[2], mname)
             m.add_tri(P[0], P[2], P[3], Nn[0], Nn[2], Nn[3], mname)
+
+# ======================================================================
+# Luzes "decalcadas" na lataria: um raio parte de fora do carro na direção
+# do eixo Y, acha o ponto da superfície e a luz é montada ali, 4 mm para
+# fora. Assim faróis e lanternas têm bordas retas mesmo nos cantos curvos.
+# ======================================================================
+def _surface_tris(front):
+    tris = []
+    for i in range(NI - 1):
+        yc = (YS[i] + YS[i + 1]) / 2
+        if (front and yc < 1.9) or (not front and yc > -1.9): continue
+        for p in range(NP - 1):
+            a, b, c, d = GRID[i][p], GRID[i + 1][p], GRID[i + 1][p + 1], GRID[i][p + 1]
+            tris += [(a, b, c), (a, c, d)]
+    return tris
+
+_TRIS = {True: _surface_tris(True), False: _surface_tris(False)}
+
+def surface_hit(x, z, front):
+    """ponto e normal da lataria em (x, z), olhando de frente (ou de trás)"""
+    ax = abs(x)
+    o = (ax, 3.0 if front else -3.0, z)
+    dvec = (0.0, -1.0 if front else 1.0, 0.0)
+    best = None
+    for a, b, c in _TRIS[front]:
+        e1, e2 = sub(b, a), sub(c, a)
+        pv = cross(dvec, e2); det = dot(e1, pv)
+        if abs(det) < 1e-12: continue
+        tv = sub(o, a); u = dot(tv, pv) / det
+        if u < -1e-6 or u > 1 + 1e-6: continue
+        qv = cross(tv, e1); v = dot(dvec, qv) / det
+        if v < -1e-6 or u + v > 1 + 1e-6: continue
+        t = dot(e2, qv) / det
+        if t > 0 and (best is None or t < best[0]):
+            n = norm(cross(e1, e2))
+            best = (t, n)
+    if best is None:
+        return None
+    t, n = best
+    p = add(o, mul(dvec, t))
+    if dot(n, dvec) > 0: n = mul(n, -1)
+    if x < 0: p, n = (-p[0], p[1], p[2]), (-n[0], n[1], n[2])
+    return p, n
+
+def decal(mesh, x0, x1, z0, z1, front, matname, nx=10, nz=2, lift=0.004):
+    """faixa retangular (em X e Z) colada na lataria da frente/traseira"""
+    rows = []
+    for j in range(nz + 1):
+        z = z0 + (z1 - z0) * j / nz
+        row = []
+        for k in range(nx + 1):
+            x = x0 + (x1 - x0) * k / nx
+            h = surface_hit(x, z, front)
+            if h is None: row.append(None); continue
+            p, n = h
+            row.append((add(p, mul(n, lift)), n))
+        rows.append(row)
+    for j in range(nz):
+        for k in range(nx):
+            q = [rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]]
+            if any(v is None for v in q): continue
+            P = [v[0] for v in q]; Nn = [v[1] for v in q]
+            fn = cross(sub(P[1], P[0]), sub(P[2], P[0]))
+            if dot(fn, add(Nn[0], Nn[2])) < 0:
+                P, Nn = P[::-1], Nn[::-1]
+            mesh.add_tri(P[0], P[1], P[2], Nn[0], Nn[1], Nn[2], matname)
+            mesh.add_tri(P[0], P[2], P[3], Nn[0], Nn[2], Nn[3], matname)
+
+for sx in (-1, 1):
+    lo, hi = sorted((sx * 0.50, sx * 0.86))
+    decal(part("chassis"), lo, hi, 0.085, 0.140, True, "farol", nx=12, nz=2)          # farol
+    decal(part("chassis"), lo, hi, 0.140, 0.152, True, "led", nx=12, nz=1)            # LED diurno
+    decal(part("chassis"), lo - 0.01 * sx, hi + 0.01 * sx, 0.152, 0.160, True, "cromo", nx=12, nz=1)
+    lo, hi = sorted((sx * 0.60, sx * 0.82))
+    decal(part("bump_front"), lo, hi, -0.205, -0.185, True, "led", nx=8, nz=1)        # LED do para-choque
+    lo, hi = sorted((sx * 0.64, sx * 0.88))
+    decal(part("chassis"), lo, hi, 0.17, 0.255, False, "lanterna", nx=10, nz=2)       # lanterna do canto
+    lo, hi = sorted((sx * 0.74, sx * 0.86))
+    decal(part("bump_rear"), lo, hi, -0.12, -0.09, False, "lanterna", nx=4, nz=1)     # refletor
+decal(part("chassis"), -0.88, 0.88, 0.255, 0.31, False, "lanterna", nx=40, nz=2)     # barra de luz
 
 # ======================================================================
 # Detalhes

@@ -43,11 +43,17 @@ Comprimento 4,90 m, largura 1,86 m (sem retrovisores), altura 1,41 m, entre-eixo
 Roda com 0,72 m de diâmetro. Se ela parecer grande ou pequena, ajuste o `wheel scale` do
 `sultan` no `vehicles.ide` para `0.72`. Cerca de 16 mil triângulos.
 
-## Superfície lisa no jogo
-O SA desenha os carros sem descartar as faces de trás. Por isso a lataria é uma superfície
-única, sem forro interno colado atrás dela (forro a 1 cm da lata "briga" com ela na tela e
-parece amassado). As normais de vértice muito diferentes da face são trocadas pela da face,
-para não aparecerem manchas.
+## Superfície lisa
+- **Perfil sem ondas:** o perfil lateral (capô, para-brisa, teto, tampa traseira) é uma curva
+  contínua (interpolação monotônica), sem os "achatamentos" que deixavam a lataria ondulada.
+- **Faróis e lanternas sem serrilhado:** são peças próprias, coladas na lataria por projeção,
+  com bordas retas mesmo nos cantos curvos.
+- **Lataria de superfície única:** o SA desenha os carros sem descartar as faces de trás,
+  então não há forro interno colado atrás da lata (ele "brigava" com ela na tela).
+- **Sem manchas:** normais de vértice muito diferentes da face são trocadas pela da face.
+
+A prévia (`preview.png`) é renderizada com sombreamento suave pelas normais de vértice,
+como o jogo faz.
 
 ## Ainda não testado no jogo
 A física usa o handling do Sultan original. Se o carro ficar alto ou baixo demais sobre as
