@@ -174,25 +174,25 @@ class Mesh:
 # Dimensões (m). X = direita, Y = frente, Z = cima. Origem no centro.
 # ======================================================================
 L = 2.45                     # meio comprimento (4,90 m)
-WMAX = 0.93                  # meia largura (1,86 m)
+WMAX = 0.91                  # meia largura (1,82 m)
 AX_F, AX_R = 1.60, -1.35     # eixos (entre-eixos 2,95 m)
 WH_R, WH_W = 0.36, 0.25      # roda aro 20 (0,72 m de diâmetro)
-WH_X = 0.80
+WH_X = 0.785
 WH_Z = -0.27
 GROUND = WH_Z - WH_R         # chão em z = -0.63
 ARCH_R = 0.405               # raio da caixa de roda (justa na roda)
 
 # cortes (Y) das peças
-BONNET_Y = (0.86, 2.30)
-COWL_Y = (0.72, 0.86)
-WSCREEN_Y = (-0.03, 0.72)
-ROOF_Y = (-0.74, -0.03)
-SUNROOF_Y = (-0.62, -0.10)
-RWIN_Y = (-1.74, -0.74)
-BOOT_Y = (-2.33, -1.76)
-FDOOR_Y = (-0.45, 0.85)
-RDOOR_Y = (-1.40, -0.52)
-QWIN_Y = (-1.66, -1.40)      # vigia atrás da porta traseira
+BONNET_Y = (0.92, 2.30)
+COWL_Y = (0.78, 0.92)
+WSCREEN_Y = (0.05, 0.78)
+ROOF_Y = (-0.90, 0.05)
+SUNROOF_Y = (-0.74, -0.04)
+RWIN_Y = (-1.46, -0.90)
+BOOT_Y = (-2.34, -1.50)
+FDOOR_Y = (-0.45, 0.90)
+RDOOR_Y = (-1.30, -0.52)
+QWIN_Y = (-1.44, -1.30)      # vigia atrás da porta traseira
 BUMP_F_Y, BUMP_F_Z = 2.00, 0.07
 BUMP_R_Y, BUMP_R_Z = -2.05, 0.13
 
@@ -227,11 +227,11 @@ def curve(y, pts):
             h01, h11 = -2*t**3 + 3*t**2, t**3 - t**2
             return h00 * zs[i] + h10 * h[i] * m[i] + h01 * zs[i + 1] + h11 * h[i] * m[i + 1]
 
-# perfil lateral: capô longo, para-brisa inclinado, teto em arco, vidro traseiro longo
-Z_TOP = [(2.45, 0.10), (2.40, 0.15), (2.30, 0.18), (1.60, 0.25), (0.86, 0.31), (0.72, 0.32),
-         (-0.03, 0.765), (-0.30, 0.785), (-0.74, 0.745), (-1.25, 0.60), (-1.74, 0.415),
-         (-2.10, 0.385), (-2.33, 0.40), (-2.40, 0.36), (-2.45, 0.22)]
-Z_BELT = [(2.45, 0.10), (0.72, 0.27), (-1.9, 0.34), (-2.45, 0.30)]
+# perfil lateral de sedã de três volumes: capô, cabine com teto plano, porta-malas
+Z_TOP = [(2.45, 0.21), (2.41, 0.26), (2.30, 0.285), (1.60, 0.315), (0.92, 0.34), (0.78, 0.345),
+         (0.05, 0.875), (-0.40, 0.895), (-0.90, 0.875), (-1.22, 0.70), (-1.46, 0.47),
+         (-1.56, 0.425), (-2.20, 0.415), (-2.34, 0.43), (-2.40, 0.39), (-2.45, 0.25)]
+Z_BELT = [(2.45, 0.20), (0.78, 0.285), (-1.9, 0.345), (-2.45, 0.32)]
 Z_BOT = [(2.45, -0.22), (2.25, -0.38), (1.95, -0.44), (-2.0, -0.44), (-2.30, -0.38), (-2.45, -0.22)]
 
 def z_top(y): return curve(y, Z_TOP)
@@ -262,8 +262,8 @@ def section(y):
              (0.984 * W, zbelt - 0.025), (0.955 * W, zbelt)]
     xs, h = 0.955 * W, zt - zbelt
     g = clamp((h - 0.12) / 0.25)                     # 0 = capô/tampa, 1 = cabine
-    n_se = 3.6 - 0.6 * g                            # cabine mais arredondada
-    tumble = 0.16 * g
+    n_se = 3.8 - 0.4 * g                            # cabine com laterais retas e teto largo
+    tumble = 0.09 * g
     upper = []
     for k in range(1, N_UP + 1):
         th = (math.pi / 2) * k / N_UP
@@ -350,7 +350,7 @@ def classify(i, p):
 
     # ---- frente e traseira (faróis, grade, lanterna em barra) ----
     if yc > 2.30:
-        if xc < 0.45 and zc < 0.16: return "chassis", "preto"                         # fundo da grade
+        if xc < 0.45 and zc < 0.24: return "chassis", "preto"                         # fundo da grade
         return "chassis", "pintura1"
     if yc < -2.33:
         return "chassis", "pintura1"
@@ -492,16 +492,16 @@ def decal(mesh, x0, x1, z0, z1, front, matname, nx=10, nz=2, lift=0.004):
 
 for sx in (-1, 1):
     lo, hi = sorted((sx * 0.50, sx * 0.86))
-    decal(part("chassis"), lo, hi, 0.085, 0.140, True, "farol", nx=12, nz=2)          # farol
-    decal(part("chassis"), lo, hi, 0.140, 0.152, True, "led", nx=12, nz=1)            # LED diurno
-    decal(part("chassis"), lo - 0.01 * sx, hi + 0.01 * sx, 0.152, 0.160, True, "cromo", nx=12, nz=1)
+    decal(part("chassis"), lo, hi, 0.135, 0.205, True, "farol", nx=12, nz=2)          # farol
+    decal(part("chassis"), lo, hi, 0.205, 0.218, True, "led", nx=12, nz=1)            # LED diurno
+    decal(part("chassis"), lo - 0.01 * sx, hi + 0.01 * sx, 0.218, 0.226, True, "cromo", nx=12, nz=1)
     lo, hi = sorted((sx * 0.60, sx * 0.82))
     decal(part("bump_front"), lo, hi, -0.205, -0.185, True, "led", nx=8, nz=1)        # LED do para-choque
     lo, hi = sorted((sx * 0.64, sx * 0.88))
-    decal(part("chassis"), lo, hi, 0.17, 0.255, False, "lanterna", nx=10, nz=2)       # lanterna do canto
+    decal(part("chassis"), lo, hi, 0.20, 0.30, False, "lanterna", nx=10, nz=2)        # lanterna do canto
     lo, hi = sorted((sx * 0.74, sx * 0.86))
     decal(part("bump_rear"), lo, hi, -0.12, -0.09, False, "lanterna", nx=4, nz=1)     # refletor
-decal(part("chassis"), -0.88, 0.88, 0.255, 0.31, False, "lanterna", nx=40, nz=2)     # barra de luz
+decal(part("chassis"), -0.86, 0.86, 0.30, 0.35, False, "lanterna", nx=40, nz=2)     # barra de luz
 
 # ======================================================================
 # Detalhes
@@ -543,7 +543,7 @@ C.oriented_box(add(SW, (0, 0.12, -0.05)), (0.035, 0, 0), (0, 0.12, 0), (0, 0, 0.
 
 # --- grade frontal: frisos cromados horizontais e moldura ---
 YG = 2.449
-GX, GZ0, GZ1 = 0.42, -0.17, 0.15
+GX, GZ0, GZ1 = 0.42, -0.15, 0.23
 for z in [GZ0 + (GZ1 - GZ0) * t / 7 for t in range(1, 7)]:
     C.box(-GX + 0.02, YG, z - 0.007, GX - 0.02, YG + 0.012, z + 0.007, "cromo")
 C.box(-GX, YG, GZ1 - 0.012, GX, YG + 0.016, GZ1 + 0.008, "cromo")
@@ -562,7 +562,7 @@ for sx in (-1, 1):
     zs = z_bot(0) + 0.135
     C.box(sx * width(0) * 0.962, y0, zs - 0.008, sx * (width(0) * 0.962 + 0.008), y1, zs + 0.008, "cromo")
 # --- friso cromado sobre a lanterna traseira ---
-C.box(-0.80, -2.452, 0.225, 0.80, -2.444, 0.240, "cromo")
+C.box(-0.62, -2.452, 0.262, 0.62, -2.444, 0.277, "cromo")
 
 BR = part("bump_rear")
 BR.box(-0.26, -2.462, -0.12, 0.26, -2.448, 0.01, "placa")
@@ -575,7 +575,7 @@ BF.box(-0.56, 2.445, -0.30, 0.56, 2.458, -0.285, "cromo")                # friso
 
 # --- porta-malas: borda levantada (ducktail) já está no perfil; friso cromado ---
 BT = part("boot")
-BT.box(-0.22, -2.335, 0.33, 0.22, -2.322, 0.345, "cromo")
+BT.box(-0.22, -2.342, z_top(-2.34) - 0.035, 0.22, -2.328, z_top(-2.34) - 0.02, "cromo")
 
 # --- portas: retrovisores, maçanetas cromadas ---
 for door, sx in (("door_rf", 1), ("door_lf", -1)):
@@ -683,8 +683,8 @@ FRAMES_DEF = [
     ("bump_rear_dummy",  "chassis_dummy", (0, -2.25, -0.15), None),
     ("windscreen_dummy", "chassis_dummy", (0, 0.35, 0.55), None),
     ("exhaust_ok",       "chassis_dummy", EX_POS, "exhaust"),
-    ("headlights",       "chassis_dummy", (0.68, 2.42, 0.11), None),
-    ("taillights",       "chassis_dummy", (0.72, -2.43, 0.29), None),
+    ("headlights",       "chassis_dummy", (0.68, 2.42, 0.17), None),
+    ("taillights",       "chassis_dummy", (0.72, -2.43, 0.32), None),
     ("ped_frontseat",    "chassis_dummy", (0.40, -0.28, -0.08), None),
     ("ped_backseat",     "chassis_dummy", (0.40, -1.18, -0.08), None),
     ("exhaust",          "chassis_dummy", (0.55, -2.50, EX_POS[2]), None),
@@ -726,12 +726,12 @@ spheres = []
 for y in (-2.10, -1.40, -0.70, 0.0, 0.70, 1.40, 2.10):
     for x in (-0.58, 0.58):
         spheres.append(((x, y, -0.13), 0.31))
-for y in (-0.95, -0.35, 0.15):
-    for x in (-0.44, 0.44):
-        spheres.append(((x, y, 0.47), 0.29))
+for y in (-0.80, -0.30, 0.15):
+    for x in (-0.46, 0.46):
+        spheres.append(((x, y, 0.59), 0.29))
 for x in (-0.46, 0.46):
     spheres.append(((x, 1.85, 0.0), 0.27))
-    spheres.append(((x, -2.05, 0.08), 0.27))
+    spheres.append(((x, -2.05, 0.14), 0.27))
 lowest = min(c[2] - r for c, r in spheres)
 assert lowest > GROUND + 0.12, lowest
 

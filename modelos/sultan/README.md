@@ -2,8 +2,9 @@
 
 ![prévia](preview.png)
 
-Sedã de luxo de 4 portas com **design próprio** (não copia nenhum carro real): capô longo,
-teto em arco caindo até a tampa traseira, grade larga com frisos cromados, faróis finos com
+Sedã de luxo de 4 portas e três volumes com **design próprio** (não copia nenhum carro real):
+frente alta e reta, capô longo e plano, cabine alta com teto plano, porta-malas definido,
+grade larga com frisos cromados, faróis finos com
 LED, lanterna em barra de ponta a ponta, cromados nas janelas, na cintura, nas maçanetas e na
 soleira, teto solar panorâmico, rodas aro 20 de 10 raios e interior em couro claro e madeira.
 
@@ -39,7 +40,7 @@ veículo do jogo, que quase dobra o brilho (`GANHO_LUZ` no gerador).
 - **Colisão:** 24 esferas mais a malha simplificada da carroceria
 
 ## Medidas
-Comprimento 4,90 m, largura 1,86 m (sem retrovisores), altura 1,41 m, entre-eixos 2,95 m.
+Comprimento 4,90 m, largura 1,82 m (sem retrovisores), altura 1,53 m, entre-eixos 2,95 m.
 Roda com 0,72 m de diâmetro. Se ela parecer grande ou pequena, ajuste o `wheel scale` do
 `sultan` no `vehicles.ide` para `0.72`. Cerca de 16 mil triângulos.
 
