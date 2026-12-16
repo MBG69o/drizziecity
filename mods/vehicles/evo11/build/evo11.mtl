@@ -1,0 +1,60 @@
+newmtl paint1
+Kd 0.235 1.000 0.000
+d 1.000
+
+newmtl glass
+Kd 0.047 0.055 0.071
+d 0.843
+
+newmtl black
+Kd 0.047 0.047 0.047
+d 1.000
+
+newmtl chrome
+Kd 0.745 0.745 0.765
+d 1.000
+
+newmtl headlight_l
+Kd 1.000 0.686 0.000
+d 1.000
+
+newmtl headlight_r
+Kd 0.000 1.000 0.784
+d 1.000
+
+newmtl taillight_l
+Kd 0.725 1.000 0.000
+d 1.000
+
+newmtl taillight_r
+Kd 1.000 0.235 0.000
+d 1.000
+
+newmtl carbon
+Kd 0.125 0.125 0.133
+d 1.000
+
+newmtl tire
+Kd 0.071 0.071 0.071
+d 1.000
+
+newmtl rim
+Kd 0.086 0.086 0.094
+d 1.000
+
+newmtl plate
+Kd 0.882 0.882 0.882
+d 1.000
+
+newmtl caliper
+Kd 0.667 0.078 0.078
+d 1.000
+
+newmtl intercooler
+Kd 0.373 0.373 0.392
+d 1.000
+
+newmtl redlens
+Kd 0.471 0.000 0.000
+d 1.000
+
