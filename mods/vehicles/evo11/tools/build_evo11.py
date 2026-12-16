@@ -703,7 +703,7 @@ def write_txd(path):
 
 
 def write_obj(path, parts):
-    lines = ["# evo11 - gerado por build_evo11.py", "mtllib evo11.mtl"]
+    lines = ["# gerado por build_evo11.py", "mtllib " + os.path.splitext(os.path.basename(path))[0] + ".mtl"]
     mtl = []
     for name, rgba, _ in MATERIALS:
         mtl += ["newmtl " + name, "Kd %.3f %.3f %.3f" % tuple(c / 255 for c in rgba[:3]),
