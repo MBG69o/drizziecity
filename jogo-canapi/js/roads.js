@@ -250,12 +250,30 @@ export class RoadNetwork {
       const a = i > 0 ? pts[i - 1] : (prev || p), b = i < n - 1 ? pts[i + 1] : p;
       let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       if (i > 0) v += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) * vScale;
+      // 3 colunas (borda, centro, borda) para acompanhar o relevo também na largura
       const lx = p[0] - dz * halfW, lz = p[1] + dx * halfW, rx = p[0] + dz * halfW, rz = p[1] - dx * halfW;
-      pos.push(lx, T.height(lx, lz) + yOff, lz, rx, T.height(rx, rz) + yOff, rz);
-      uv.push(0, v, uScale, v);
-      if (i > 0) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); }
+      const hc = T.height(p[0], p[1]);
+      pos.push(lx, Math.max(T.height(lx, lz), hc - 0.25) + yOff, lz, p[0], hc + yOff, p[1], rx, Math.max(T.height(rx, rz), hc - 0.25) + yOff, rz);
+      uv.push(0, v, uScale / 2, v, uScale, v);
+      if (i > 0) { const k = i * 3, q = k - 3; idx.push(q, k, q + 1, q + 1, k, k + 1, q + 1, k + 1, q + 2, q + 2, k + 1, k + 2); }
     }
     return { pos, uv, idx };
+  }
+
+  // subdivide a polilinha (nós do OSM podem estar a 50+ m) para a fita seguir o terreno sem flutuar/afundar
+  _dense(pc, maxLen) {
+    if (pc._d) return pc._d;
+    const out = [];
+    for (let i = 0; i < pc.pts.length; i++) {
+      const p = pc.pts[i];
+      if (i > 0) {
+        const a = pc.pts[i - 1], L = Math.hypot(p[0] - a[0], p[1] - a[1]), n = Math.ceil(L / maxLen);
+        for (let k = 1; k < n; k++) out.push([a[0] + (p[0] - a[0]) * (k / n), a[1] + (p[1] - a[1]) * (k / n), -1]);
+      }
+      out.push(p);
+    }
+    pc._d = { ...pc, pts: out };
+    return pc._d;
   }
 
   _edge(pts, prev, inner, outer, side, yOff) {
@@ -277,13 +295,14 @@ export class RoadNetwork {
     const buckets = {};
     const add = (mat, geo) => { const b = buckets[mat] || (buckets[mat] = { pos: [], uv: [], idx: [] }); const o = b.pos.length / 3; b.pos.push(...geo.pos); b.uv.push(...geo.uv); for (const i of geo.idx) b.idx.push(i + o); };
     const junctions = new Set();
-    for (const pc of c.pieces) {
+    for (const pc0 of c.pieces) {
+      const pc = this._dense(pc0, 2.5);
       const r = this.roads[pc.ri];
       const y = 0.06 + r.k * 0.012;
       let mat = r.s === 'asphalt' ? (r.l >= 2 && r.w >= 6.5 ? 'asphalt' : 'asphaltPlain') : r.s;
       if (!this.mats[mat]) mat = 'dirt';
       add(mat, this._ribbon(pc.pts, pc.prev, r.w / 2, y, r.s === 'paving_stones' ? r.w / 1.4 : 1, mat.startsWith('asphalt') ? 0.25 : r.s === 'paving_stones' ? 1 / 1.4 : 0.2));
-      for (const p of pc.pts) if (p[2] >= 0 && this.degree[p[2]] >= 2) junctions.add(p[2]);
+      for (const p of pc.pts) if (p[2] >= 0 && this.degree[p[2]] >= 3) junctions.add(p[2]);
       if (!(r.urban && r.s !== 'dirt') && r.t !== 'path') for (const side of [-1, 1]) add('shoulder', this._edge(pc.pts, pc.prev, r.w / 2 - 0.3, r.w / 2 + (r.s === 'asphalt' ? 1.6 : 1.1), side, y - 0.01));
       // calçada + meio-fio em ruas urbanas pavimentadas
       if (r.urban && r.s !== 'dirt' && r.t !== 'trunk' && r.t !== 'track') {
@@ -303,14 +322,21 @@ export class RoadNetwork {
       let best = null;
       for (const e of this.adj[j]) { const r = this.roads[e.road]; if (!best || r.k > best.k) best = r; }
       if (!best) continue;
-      const x = this.nx[j], z = this.nz[j], R = best.w / 2 + 0.3, seg = 14;
-      const pos = [x, this.terrain.height(x, z) + 0.065 + best.k * 0.012 + 0.004, z], uv = [0.5, 0], idx = [];
-      for (let s = 0; s <= seg; s++) {
-        const a = (s / seg) * Math.PI * 2, px = x + Math.cos(a) * R, pz = z + Math.sin(a) * R;
-        pos.push(px, this.terrain.height(px, pz) + 0.065 + best.k * 0.012 + 0.004, pz); uv.push(0.5 + Math.cos(a) * 0.1, Math.sin(a) * 0.5);
-        if (s > 0) idx.push(0, s + 1, s);
+      // disco do cruzamento em 2 anéis, com UV planar na mesma escala da rua (sem textura esticada)
+      const x = this.nx[j], z = this.nz[j], R = best.w / 2, seg = 20;
+      const mat = best.s === 'asphalt' ? 'asphaltPlain' : this.mats[best.s] ? best.s : 'dirt';
+      const su = mat === 'paving_stones' ? 1 / 1.4 : 1 / best.w, sv = mat === 'paving_stones' ? 1 / 1.4 : mat === 'dirt' ? 0.2 : 0.25;
+      const yo = 0.065 + best.k * 0.012 + 0.004, T = this.terrain;
+      const pos = [x, T.height(x, z) + yo, z], uv = [0, 0], idx = [];
+      for (let ring = 1; ring <= 2; ring++) for (let s = 0; s < seg; s++) {
+        const a = (s / seg) * Math.PI * 2, rr = R * ring / 2, px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr;
+        pos.push(px, T.height(px, pz) + yo, pz); uv.push((px - x) * su, (pz - z) * sv);
       }
-      add(best.s === 'asphalt' ? 'asphaltPlain' : this.mats[best.s] ? best.s : 'dirt', { pos, uv, idx });
+      for (let s = 0; s < seg; s++) {
+        const a1 = 1 + s, b1 = 1 + ((s + 1) % seg), a2 = a1 + seg, b2 = b1 + seg;
+        idx.push(0, b1, a1, a1, b1, b2, a1, b2, a2);
+      }
+      add(mat, { pos, uv, idx });
     }
     for (const [mat, b] of Object.entries(buckets)) {
       const g = new THREE.BufferGeometry();

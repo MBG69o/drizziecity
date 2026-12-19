@@ -55,12 +55,8 @@ def blur(a, s):
     a = np.apply_along_axis(lambda m: np.convolve(np.pad(m, r, mode='edge'), k, 'valid'), 0, a)
     a = np.apply_along_axis(lambda m: np.convolve(np.pad(m, r, mode='edge'), k, 'valid'), 1, a)
     return a
-dem = blur(dem, 1.3)
-hmin = float(np.floor(dem.min()))
-h16 = np.clip((dem - hmin) * 50.0, 0, 65535).astype('<u2')  # resolução 2 cm
-h16.tofile(os.path.join(OUT, 'terrain.bin'))
-terrain_meta = dict(w=int(dem.shape[1]), h=int(dem.shape[0]), x0=gx0, z0=gz0, x1=gx1, z1=gz1,
-                    cell=(gx1 - gx0) / dem.shape[1], hmin=hmin, scale=1 / 50.0)
+DEM_CELL = (gx1 - gx0) / dem.shape[1]
+terrain_meta = None  # gravado depois de carregar as construções (o relevo é aplainado sob os povoados)
 
 # ---------------------------------------------------------------- satélite
 sat = Image.open(os.path.join(SRC, 's2.png')).convert('RGB')
@@ -199,6 +195,38 @@ for pg, kind, name, lv, src in bpolys:
         else:
             lv = 2 if rnd < 0.04 else 1
     buildings.append(dict(p=[round(v, 2) for c in coords for v in c], lv=lv, k=kind or 'house', n=name))
+
+# ---------------------------------------------------------------- relevo (continuação)
+# O Copernicus DEM é um modelo de SUPERFÍCIE: telhados e árvores entram na altura, e cada vila
+# vira um "morro" falso. Onde há casas, troca a altura por uma estimativa do chão: abertura
+# morfológica (mínimo e depois máximo numa janela de ~330 m), misturada por uma máscara de densidade.
+def shift_stack(a, r, fn):
+    p = np.pad(a, r, mode='edge'); out = a.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out = fn(out, p[r + dy:r + dy + a.shape[0], r + dx:r + dx + a.shape[1]])
+    return out
+cover = np.zeros_like(dem)
+for b in buildings:
+    xy = np.array(b['p']).reshape(-1, 2); cx, cz = xy.mean(0)
+    i, j = int((cx - gx0) / DEM_CELL + 0.5), int((cz - gz0) / DEM_CELL + 0.5)
+    if 0 <= j < cover.shape[0] and 0 <= i < cover.shape[1]:
+        cover[j, i] += Polygon(xy).area
+cover = blur(cover, 1.5) / (DEM_CELL * DEM_CELL)
+wmask = blur(np.clip(cover * 10.0, 0, 1), 2.0)
+wmask = np.clip(wmask * 1.6, 0, 1)
+ground = shift_stack(shift_stack(dem, 5, np.minimum), 5, np.maximum)
+ground = blur(ground, 1.5)
+ground = np.clip(ground, dem - 6.0, dem)  # nunca levanta o terreno nem rebaixa mais de 6 m
+drop = (dem - ground)[wmask > 0.5]
+dem = dem * (1 - wmask) + ground * wmask
+print('relevo: células aplainadas', int((wmask > 0.5).sum()), 'rebaixamento médio %.2f m, máx %.2f m' % (drop.mean() if drop.size else 0, drop.max() if drop.size else 0))
+dem = blur(dem, 1.3)
+hmin = float(np.floor(dem.min()))
+h16 = np.clip((dem - hmin) * 50.0, 0, 65535).astype('<u2')  # resolução 2 cm
+h16.tofile(os.path.join(OUT, 'terrain.bin'))
+terrain_meta = dict(w=int(dem.shape[1]), h=int(dem.shape[0]), x0=gx0, z0=gz0, x1=gx1, z1=gz1,
+                    cell=DEM_CELL, hmin=hmin, scale=1 / 50.0)
 
 # ---------------------------------------------------------------- povoados
 places, all_places = [], []

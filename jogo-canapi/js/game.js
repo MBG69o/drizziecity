@@ -63,7 +63,7 @@ export function look(st) {
     paint: p.hex, matte: p.matte, exhaust: modItem(bs, 'escape').loud || 0, armor: modItem(bs, 'protecao').armor > 0, aux: bs.mods.farol === 'milha',
     bag: st.equipped.bag, helmet: gearItem(st, 'capacete').model ? st.equipped.capacete === 'aberto' ? 'aberto' : gearItem(st, 'capacete').model : 'nenhum',
     helmetColor: gearItem(st, 'corCapacete').hex, visor: st.equipped.viseira, jacket: gearItem(st, 'jaqueta').hex, pants: gearItem(st, 'calca').hex,
-    gloves: st.equipped.luvas, boots: st.equipped.botas, raincoat: coat.id, raincoatColor: coat.hex, coatOn: false,
+    gloves: st.equipped.luvas, boots: st.equipped.botas, jacketId: st.equipped.jaqueta, raincoat: coat.id, raincoatColor: coat.hex, coatOn: false,
   };
 }
 export function protection(st) {
