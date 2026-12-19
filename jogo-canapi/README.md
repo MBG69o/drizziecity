@@ -39,3 +39,7 @@ Gerado por `tools/build_map.py` a partir de:
 
 Os aglomerados de casas sem nome no OpenStreetMap ficaram como "Sítio NN". Os nomes podem ser
 editados em `assets/map/povoados.json` (são mantidos se o mapa for gerado de novo).
+
+## Android (.apk)
+`MotoboyCanapi.apk` é o jogo empacotado para Android 7.0 ou superior (roda sem internet).
+Para gerar de novo: `cd android && gradle assembleRelease` (precisa do Android SDK 34 em `local.properties`).

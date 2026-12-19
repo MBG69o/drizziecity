@@ -135,6 +135,7 @@ function bindActions() {
   $('#interact').addEventListener('pointerdown', (e) => { e.stopPropagation(); interact && interact.fn(); });
   $('#btnGetUp').addEventListener('click', getUp);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+  window.addEventListener('pagehide', () => saveNow());
 }
 
 // ------------------------------------------------------------------- tombos
