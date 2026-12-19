@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d6431b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Motoboy Canapi — Delivery no Sertão</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- tela inicial -->
+<div id="splash">
+  <div class="logo"><span class="moto">🛵</span><h1>MOTOBOY<br><b>CANAPI</b></h1><p>Delivery no sertão de Alagoas</p></div>
+  <div id="loadBar"><i></i></div>
+  <div id="loadTxt">Carregando…</div>
+  <button id="btnPlay" class="big" hidden>JOGAR</button>
+  <div class="credits" id="credits"></div>
+</div>
+
+<div id="hud" hidden>
+  <div id="topLeft">
+    <div id="money">R$ 0,00</div>
+    <div id="clock"><span id="time">08:00</span> · Dia <span id="day">1</span> <span id="weather">☀️</span></div>
+    <div id="rating">★ 5,0 · Nível 1</div>
+  </div>
+  <div id="topBtns">
+    <button data-act="phone" title="Celular (P)">📱<em id="offerBadge" hidden>0</em></button>
+    <button data-act="map" title="Mapa (M)">🗺️</button>
+    <button data-act="camera" title="Câmera (C)">🎥</button>
+    <button data-act="light" id="btnLight" title="Farol (L)">💡</button>
+    <button data-act="coat" id="btnCoat" title="Vestir/tirar capa de chuva">🧥</button>
+    <button data-act="menu" title="Menu (Esc)">☰</button>
+  </div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+  <div id="task" hidden><div id="taskArrow">➤</div><div><b id="taskTitle"></b><span id="taskSub"></span></div></div>
+  <div id="interact" hidden></div>
+  <div id="progress" hidden><i></i><span></span></div>
+  <div id="toasts"></div>
+  <div id="speedo">
+    <div id="spd">0</div><div class="u">km/h</div>
+    <div id="gear">1</div>
+    <div id="rpmBar"><i></i></div>
+    <div id="fuelRow">⛽ <div id="fuelBar"><i></i></div></div>
+    <div id="surf">Asfalto</div>
+    <div id="street"></div>
+  </div>
+  <div id="statusIcons"><span id="icoAbs" hidden>ABS</span><span id="icoWet" hidden>💧</span><span id="icoHealth">🔧 100%</span></div>
+  <!-- controles de toque -->
+  <div id="touch">
+    <div id="steerPad"><div id="steerKnob"></div><span>◀ DIREÇÃO ▶</span></div>
+    <button data-act="horn" id="btnHorn">📯</button>
+    <div id="btnBrake" class="pedal">FREIO</div>
+    <div id="btnGas" class="pedal">ACEL.</div>
+  </div>
+  <div id="visor"></div>
+</div>
+
+<div id="panel" hidden><div class="panelBox"><header><h2 id="panelTitle"></h2><button id="panelClose">✕</button></header><nav id="panelTabs"></nav><div id="panelBody"></div></div></div>
+<div id="crash" hidden><div class="box"><h2>💥 Você caiu!</h2><p id="crashReason"></p><ul id="crashList"></ul><button id="btnGetUp" class="big">Levantar a moto</button></div></div>
+<div id="rotate"><div>📱↻<br>Gire o celular para jogar na horizontal</div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

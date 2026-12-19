@@ -1,0 +1,376 @@
+[
+ {
+  "n": "Castanho",
+  "t": "hamlet",
+  "x": -1277.0,
+  "z": 17286.9,
+  "src": "osm"
+ },
+ {
+  "n": "Ribeira do Cabeça",
+  "t": "hamlet",
+  "x": 1617.0,
+  "z": 18694.2,
+  "src": "osm"
+ },
+ {
+  "n": "Volta",
+  "t": "hamlet",
+  "x": -732.4,
+  "z": 11859.9,
+  "src": "osm"
+ },
+ {
+  "n": "Tanquinho",
+  "t": "hamlet",
+  "x": 1671.8,
+  "z": 10824.6,
+  "src": "osm"
+ },
+ {
+  "n": "Promissão",
+  "t": "village",
+  "x": -9428.4,
+  "z": 6944.2,
+  "src": "osm"
+ },
+ {
+  "n": "Canapi",
+  "t": "town",
+  "x": 3.3,
+  "z": -4.7,
+  "src": "osm"
+ },
+ {
+  "n": "Carié",
+  "t": "village",
+  "x": 9652.1,
+  "z": 8249.7,
+  "src": "osm"
+ },
+ {
+  "n": "Capiá da Igrejinha",
+  "t": "hamlet",
+  "x": 19394.8,
+  "z": 4853.9,
+  "src": "osm"
+ },
+ {
+  "n": "Forquilha",
+  "t": "hamlet",
+  "x": 10930.2,
+  "z": -13565.6,
+  "src": "osm"
+ },
+ {
+  "n": "Serra do Exu",
+  "t": "hamlet",
+  "x": 8179.6,
+  "z": -17284.1,
+  "src": "osm"
+ },
+ {
+  "n": "Sítio 01",
+  "t": "sitio",
+  "x": 7900.7,
+  "z": -14794.6,
+  "src": "auto",
+  "houses": 70
+ },
+ {
+  "n": "Forquilha",
+  "t": "hamlet",
+  "x": 9918.3,
+  "z": -14238.4,
+  "src": "osm-near",
+  "houses": 61
+ },
+ {
+  "n": "Sítio 02",
+  "t": "sitio",
+  "x": 11386.4,
+  "z": -15292.6,
+  "src": "auto",
+  "houses": 46
+ },
+ {
+  "n": "Negras",
+  "t": "village",
+  "x": 12359.8,
+  "z": -14073.4,
+  "src": "osm-near",
+  "houses": 729
+ },
+ {
+  "n": "Sítio 03",
+  "t": "sitio",
+  "x": 7836.1,
+  "z": -13495.0,
+  "src": "auto",
+  "houses": 111
+ },
+ {
+  "n": "Sítio 04",
+  "t": "sitio",
+  "x": 8997.4,
+  "z": -13234.2,
+  "src": "auto",
+  "houses": 60
+ },
+ {
+  "n": "Sítio 05",
+  "t": "sitio",
+  "x": 10345.5,
+  "z": -12077.8,
+  "src": "auto",
+  "houses": 51
+ },
+ {
+  "n": "Sítio 06",
+  "t": "sitio",
+  "x": 2897.2,
+  "z": -7586.0,
+  "src": "auto",
+  "houses": 42
+ },
+ {
+  "n": "Sítio 07",
+  "t": "sitio",
+  "x": 8247.9,
+  "z": -9290.3,
+  "src": "auto",
+  "houses": 106
+ },
+ {
+  "n": "Sítio 08",
+  "t": "sitio",
+  "x": 10959.2,
+  "z": -8261.4,
+  "src": "auto",
+  "houses": 23
+ },
+ {
+  "n": "Sítio 09",
+  "t": "sitio",
+  "x": 12101.4,
+  "z": -9607.1,
+  "src": "auto",
+  "houses": 64
+ },
+ {
+  "n": "Sítio 10",
+  "t": "sitio",
+  "x": 16739.9,
+  "z": -9716.8,
+  "src": "auto",
+  "houses": 35
+ },
+ {
+  "n": "Sítio 11",
+  "t": "sitio",
+  "x": 17606.8,
+  "z": -8943.9,
+  "src": "auto",
+  "houses": 164
+ },
+ {
+  "n": "Sítio 12",
+  "t": "sitio",
+  "x": 1901.8,
+  "z": -6364.1,
+  "src": "auto",
+  "houses": 75
+ },
+ {
+  "n": "Sítio 13",
+  "t": "sitio",
+  "x": 4752.4,
+  "z": -5822.7,
+  "src": "auto",
+  "houses": 57
+ },
+ {
+  "n": "Sítio 14",
+  "t": "sitio",
+  "x": 5875.8,
+  "z": -4710.9,
+  "src": "auto",
+  "houses": 54
+ },
+ {
+  "n": "Sítio 15",
+  "t": "sitio",
+  "x": 7752.7,
+  "z": -6752.4,
+  "src": "auto",
+  "houses": 87
+ },
+ {
+  "n": "Sítio 16",
+  "t": "sitio",
+  "x": 18192.7,
+  "z": -6815.2,
+  "src": "auto",
+  "houses": 35
+ },
+ {
+  "n": "Sítio 17",
+  "t": "sitio",
+  "x": 20483.9,
+  "z": -6885.4,
+  "src": "auto",
+  "houses": 33
+ },
+ {
+  "n": "Sítio 18",
+  "t": "sitio",
+  "x": 5555.0,
+  "z": -2994.6,
+  "src": "auto",
+  "houses": 39
+ },
+ {
+  "n": "Sítio 19",
+  "t": "sitio",
+  "x": 9302.8,
+  "z": -1739.3,
+  "src": "auto",
+  "houses": 50
+ },
+ {
+  "n": "Sítio 20",
+  "t": "sitio",
+  "x": 11091.9,
+  "z": -3506.8,
+  "src": "auto",
+  "houses": 34
+ },
+ {
+  "n": "Sítio 21",
+  "t": "sitio",
+  "x": 15283.3,
+  "z": -4110.1,
+  "src": "auto",
+  "houses": 43
+ },
+ {
+  "n": "Sítio 22",
+  "t": "sitio",
+  "x": -5099.6,
+  "z": 1261.8,
+  "src": "auto",
+  "houses": 97
+ },
+ {
+  "n": "Sítio 23",
+  "t": "sitio",
+  "x": 7288.4,
+  "z": -221.4,
+  "src": "auto",
+  "houses": 23
+ },
+ {
+  "n": "Sítio 24",
+  "t": "sitio",
+  "x": 10065.8,
+  "z": -624.6,
+  "src": "auto",
+  "houses": 149
+ },
+ {
+  "n": "Sítio 25",
+  "t": "sitio",
+  "x": 14850.3,
+  "z": 893.6,
+  "src": "auto",
+  "houses": 93
+ },
+ {
+  "n": "Sítio 26",
+  "t": "sitio",
+  "x": 4890.0,
+  "z": 3090.4,
+  "src": "auto",
+  "houses": 38
+ },
+ {
+  "n": "Sítio 27",
+  "t": "sitio",
+  "x": 8658.5,
+  "z": 2935.5,
+  "src": "auto",
+  "houses": 35
+ },
+ {
+  "n": "Sítio 28",
+  "t": "sitio",
+  "x": 10479.6,
+  "z": 2604.5,
+  "src": "auto",
+  "houses": 106
+ },
+ {
+  "n": "Sítio 29",
+  "t": "sitio",
+  "x": 12761.0,
+  "z": 4253.8,
+  "src": "auto",
+  "houses": 139
+ },
+ {
+  "n": "Sítio 30",
+  "t": "sitio",
+  "x": -4061.0,
+  "z": 5894.4,
+  "src": "auto",
+  "houses": 90
+ },
+ {
+  "n": "Sítio 31",
+  "t": "sitio",
+  "x": -2926.5,
+  "z": 6838.4,
+  "src": "auto",
+  "houses": 52
+ },
+ {
+  "n": "Sítio 32",
+  "t": "sitio",
+  "x": 1623.5,
+  "z": 5968.9,
+  "src": "auto",
+  "houses": 24
+ },
+ {
+  "n": "Sítio 33",
+  "t": "sitio",
+  "x": 17616.9,
+  "z": 6011.5,
+  "src": "auto",
+  "houses": 16
+ },
+ {
+  "n": "Sítio 34",
+  "t": "sitio",
+  "x": 6450.1,
+  "z": 8505.8,
+  "src": "auto",
+  "houses": 62
+ },
+ {
+  "n": "Sítio 35",
+  "t": "sitio",
+  "x": 11962.8,
+  "z": 12054.0,
+  "src": "auto",
+  "houses": 41
+ },
+ {
+  "n": "Sítio 36",
+  "t": "sitio",
+  "x": 4643.5,
+  "z": 15037.5,
+  "src": "auto",
+  "houses": 24
+ }
+]
