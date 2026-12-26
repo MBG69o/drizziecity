@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Canapi: Sertão Aberto</title>
+<meta name="claude:search" content="Jogo 3D de mundo aberto no navegador, passado no município de Canapi, Alagoas, em escala real. Tem missões principais e secundárias, trânsito, polícia, eventos aleatórios, segredos, cordéis e lojas. Funciona no computador e no celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/jogo.css">
+</head>
+<body>
+<canvas id="tela" aria-label="Jogo Canapi: Sertão Aberto"></canvas>
+<div id="dor"></div>
+
+<div id="hud" hidden>
+  <div id="baloes"></div>
+  <div id="mapinha"><canvas id="mini" width="300" height="300"></canvas>
+    <div class="bar"><i id="vida"></i></div><div class="bar f"><i id="fol"></i></div>
+    <b id="local"></b><span id="rua"></span></div>
+  <div id="topo"><div id="estr"></div><div id="grana"></div><div id="mais"></div><div id="hora"></div><div id="arma"></div></div>
+  <div id="crono" hidden></div>
+  <div id="noticia" hidden><b>Rádio Canapi</b><span id="nt"></span></div>
+  <div id="avisos" aria-live="polite"></div>
+  <div id="obj" hidden></div>
+  <div id="vel" hidden><div><b id="kmh">0</b> km/h</div><span id="vnome"></span><div class="bar"><i id="lata"></i></div><small id="radio"></small></div>
+  <div id="mira" hidden></div>
+  <div id="acao" hidden></div>
+  <div id="barra" hidden><span id="bt"></span><div class="bar"><i id="bi"></i></div></div>
+  <div id="dica" hidden></div>
+  <div id="fala" hidden><b id="fn"></b><p id="ft"></p></div>
+  <div id="faixa" hidden><b id="fx1"></b><span id="fx2"></span></div>
+  <div id="grande" hidden></div>
+  <div id="danca" hidden><div id="dP"></div><div id="dT"></div></div>
+  <div id="cordel" hidden><b id="cN"></b><p id="cV"></p></div>
+  <div id="toque">
+    <div id="zJoy"></div><div id="zCam"></div><div id="joy"><i id="joyB"></i></div>
+    <button data-b="atirar" class="b1 pe">Atacar</button><button data-b="mirar" class="b2 pe">Mirar</button>
+    <button data-b="pular" class="b3 pe">Pular</button><button data-b="correr" class="b4 pe">Correr</button>
+    <button data-b="gas" class="b1 di">Acelerar</button><button data-b="freio" class="b2 di">Ré</button>
+    <button data-b="pular" class="b3 di">Freio</button><button data-b="buzina" class="b4 di">Buzina</button>
+    <button id="tCarro" class="b5">Entrar / sair</button><button id="tAcao" data-b="acao" class="b6">Ação</button>
+    <button id="tCel" class="b7">Menu</button><button id="tArma" class="b8 pe">Arma</button><button id="tRad" class="b8 di">Rádio</button>
+    <div id="tDan"><button data-b="d0">◀</button><button data-b="d1">▲</button><button data-b="d2">▼</button><button data-b="d3">▶</button></div>
+  </div>
+</div>
+
+<div id="escuro"></div>
+<div id="fim" hidden><b id="fimT"></b><span id="fimS"></span></div>
+
+<div id="mapa" hidden><canvas id="mapaC"></canvas>
+  <div id="mapaB"><button id="mMais" aria-label="Aproximar">+</button><button id="mMenos" aria-label="Afastar">−</button><button id="mEu">Zé</button><button id="mTudo">Município</button><button id="mFecha">Fechar</button></div>
+  <p>Toque ou clique para marcar um destino. ★ história · ◆ secundária · roxo: lugares inventados para a trama. Dados: Overture Maps e © colaboradores do OpenStreetMap.</p></div>
+
+<div id="menuBox" hidden><div id="menu"><h2 id="menuT"></h2><p id="menuS"></p><div id="menuL"></div></div></div>
+
+<div id="titulo" hidden><div>
+  <h1>Canapi</h1><h2>Sertão Aberto</h2>
+  <p>Zé Drizzie voltou pra casa. O Coronel secou o açude. A cidade inteira é o mapa.</p>
+  <button id="continuar" hidden>Continuar</button><button id="novo">Novo jogo</button><button id="ajuda">Opções e controles</button>
+  <small>Obra de ficção: personagens, crimes e empresas da história são inventados.</small></div></div>
+
+<div id="cred" hidden><div><h2>Canapi: Sertão Aberto</h2>
+  <p>A água voltou a correr. Obrigado por jogar.</p>
+  <p>Ruas, construções e povoados: Overture Maps Foundation e © colaboradores do OpenStreetMap (ODbL). Relevo: Terrain Tiles, Mapzen/AWS. Motor 3D: three.js (MIT).</p>
+  <p>Obra de ficção. O Coronel, a Água Boa e todos os personagens são inventados, sem relação com pessoas ou empresas reais. Fachadas são aproximadas.</p>
+  <button id="credX">Voltar para Canapi</button></div></div>
+
+<div id="carga"><h1>Canapi</h1><div class="bar"><i id="carB"></i></div><span id="carT">Abrindo a porteira…</span></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="data/mapa.js"></script>
+<script src="js/nucleo.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/personagens.js"></script>
+<script src="js/veiculos.js"></script>
+<script src="js/jogo.js"></script>
+<script src="js/missoes.js"></script>
+<script src="js/eventos.js"></script>
+<script src="js/interface.js"></script>
+<script src="js/principal.js"></script>
+</body>
+</html>

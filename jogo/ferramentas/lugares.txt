@@ -1,0 +1,67 @@
+# nome|tipo|lon|lat  (lugares publicos e comercios dos dados abertos; sem telefones, e-mails ou nomes de particulares)
+Igreja Matriz de São José|igreja|-37.6041|-9.1176
+Prefeitura Municipal de Canapi|prefeitura|-37.6051|-9.1179
+Câmara Municipal de Vereadores|camara|-37.6054|-9.1163
+Fórum de Canapi|forum|-37.6055|-9.1170
+Delegacia de Canapi|delegacia|-37.6027|-9.1176
+Centro de Saúde de Canapi|hospital|-37.6034|-9.1117
+Escola Estadual Luiz Bastos|escola|-37.6030|-9.1177
+Escola Presidente Tancredo Neves|escola|-37.6130|-9.1149
+Escola Presidente Médici|escola|-37.6101|-9.1164
+Escola João Vieira Maciel|escola|-37.5950|-9.1200
+Igreja Batista em Canapi|capela|-37.6007|-9.1170
+Primeira Igreja Batista|capela|-37.6068|-9.1164
+Assembleia de Deus|capela|-37.6015|-9.1180
+Capela de São José|capela|-37.6153|-9.1145
+Posto Petrobras|posto|-37.5993|-9.1184
+Posto Kelly Bezerra|posto|-37.6025|-9.1167
+Mercado Público|mercado|-37.6046|-9.1160
+Hotel e Pousada Sol Nascente|hotel|-37.6055|-9.1159
+Banco do Brasil|banco|-37.6058|-9.1174
+Secretaria de Saúde|saude|-37.6018|-9.1176
+Secretaria de Educação|saude|-37.6100|-9.1163
+Conselho Tutelar|saude|-37.6037|-9.1159
+Sindicato dos Trabalhadores Rurais|saude|-37.6040|-9.1162
+Farmácia do Trabalhador do Sertão|farmacia|-37.6044|-9.1166
+Rede Bem Canapi|farmacia|-37.6036|-9.1134
+Mercado Gmax|loja|-37.6049|-9.1165
+Papelaria Master|loja|-37.6047|-9.1163
+Van Ferragens|loja|-37.6043|-9.1155
+Correia Móveis e Eletros|loja|-37.6020|-9.1176
+Tiago Modas|roupa|-37.6038|-9.1176
+Flaviane Moda e Acessórios|roupa|-37.6058|-9.1173
+JM Imports|roupa|-37.6018|-9.1178
+DUAL Eletrônicos|loja|-37.6041|-9.1176
+Ótica Blue|loja|-37.6044|-9.1167
+Vera Fios e Formas|barbearia|-37.5996|-9.1187
+Barbershop Canapi|barbearia|-37.6038|-9.1180
+JC Informática|loja|-37.6035|-9.1181
+Pizzaria Pai e Filho|comida|-37.6035|-9.1182
+Conveniência São Paulo|comida|-37.6020|-9.1178
+Restaurante Bode e Boi|comida|-37.6067|-9.1170
+Van Churrascaria e Pousada|comida|-37.6122|-9.1153
+Arena Sport Bar|bar|-37.6130|-9.1155
+Club Brandão Lima|bar|-37.5905|-9.1225
+Academia Coliseum Gym|academia|-37.6061|-9.1173
+Revenda Ultragaz|loja|-37.6073|-9.1170
+Oficina da Rosinha|oficina|-37.5990|-9.1193
+Loja de Armas Pau-Ferro|armas|-37.6028|-9.1160
+Bar do Cordel|bar|-37.6050|-9.1155
+Ponto do Mototáxi|loja|-37.6036|-9.1174
+Escola José Fonseca Lins|escola|-37.5166|-9.1917
+Igreja do Carié|igreja|-37.5131|-9.1905
+Polícia Rodoviária Federal|prf|-37.5146|-9.1928
+Churrascaria Paraíso|comida|-37.5119|-9.1924
+Restaurante do Baiano|comida|-37.5114|-9.1917
+Ótica Brasil|loja|-37.5125|-9.1908
+Posto do Carié|posto|-37.5100|-9.1928
+Posto BR (BR-316)|posto|-37.5362|-9.1690
+Igrejinha do Capiá|igreja|-37.4246|-9.1606
+Pousada Três Amores|hotel|-37.4252|-9.1614
+Rancho Capiá / Parque Divina Pastora|local|-37.4241|-9.1590
+Escola Ananete Cavalcante Gomes|escola|-37.5032|-8.9956
+Igreja de Promissão|capela|-37.6868|-9.1805
+Capela da Queimada dos Birotas|capela|-37.5045|-9.1399
+Capela de Pé de Pedra|capela|-37.5946|-9.0180
+Capela de Tanquinho|capela|-37.5856|-9.2152
+Capela da Volta|capela|-37.6074|-9.2247
