@@ -67,3 +67,5 @@ personagens, crimes e empresas da trama são fictícios.
 - Pessoas e roupas: MakeHuman, CC0 (MakeHuman Team, Data Collection AB, Joel Palmius, Jonas Hauquier) e pacotes da
   comunidade de Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront e wdg.
 - Texturas de chão, pedra e casca de árvore: Poly Haven, CC0. As demais e os veículos foram feitos por código.
+
+- Fonte Barlow Condensed: The Barlow Project Authors, licença OFL (`css/fontes/LICENSE.txt`).
