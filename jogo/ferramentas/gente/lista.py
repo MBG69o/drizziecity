@@ -20,7 +20,7 @@ N['m6']=F(idade=.6,musc=.4,peso=.6,alt=.45,raca=(.4,.3,.3),roupa='midi',sapato='
 N['zefinha']=F(idade=1,musc=.35,peso=.7,alt=.3,raca=(.45,.3,.25),roupa='saia',sapato='shoes01',cabelo='rehmanpolanski_hair_bun_brown',pele='pFv',tris=12000)
 N['chico']=dict(idade=.55,musc=.55,peso=.45,alt=.5,raca=(.15,.7,.15),roupa='m04',sapato='shoes02',cabelo='short01',colete=1,pele='pMn',tris=12000)
 N['rosinha']=F(idade=.5,musc=.5,peso=.48,alt=.55,raca=(.6,.2,.2),roupa='f01',sapato='shoes02',cabelo='braid01',pele='pFj',tris=12000)
-N['padre']=dict(idade=.85,musc=.4,peso=.7,alt=.5,raca=(.8,.1,.1),roupa='batina',baixo='m04',sapato='shoes03',cabelo='short02',pele='pMv',tris=12000)
+N['padre']=dict(idade=.85,musc=.4,peso=.7,alt=.5,raca=(.8,.1,.1),roupa='batina',sapato='shoes03',cabelo='short02',pele='pMv',tris=12000)
 N['biu']=dict(idade=.9,musc=.5,peso=.45,alt=.45,raca=(.45,.3,.25),roupa='m05',sapato='shoes01',cabelo='short02',barba='bigode',pele='pMv',tris=12000)
 N['delegada']=F(idade=.62,musc=.65,peso=.5,alt=.6,raca=(.4,.4,.2),roupa='f01',sapato='shoes02',cabelo='ponytail01',colete=1,cy0=2.0,pele='pFm',tris=12000)
 N['coronel']=dict(idade=.88,musc=.45,peso=.95,alt=.55,raca=(.95,.0,.05),roupa='linho',sapato='shoes03',cabelo='short02',barba='bigode',besp=1.5,pele='pMv',tris=13000)

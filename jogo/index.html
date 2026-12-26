@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Canapi: Sertão Aberto</title>
 <meta name="claude:search" content="Jogo 3D de mundo aberto no navegador, passado no município de Canapi, Alagoas, em escala real. Tem missões principais e secundárias, trânsito, polícia, eventos aleatórios, segredos, cordéis e lojas. Funciona no computador e no celular.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/jogo.css">
 </head>
@@ -53,6 +53,7 @@
 
 <div id="menuBox" hidden><div id="menu"><h2 id="menuT"></h2><p id="menuS"></p><div id="menuL"></div></div></div>
 
+<input id="arqHeroi" type="file" accept=".glb,model/gltf-binary" hidden>
 <div id="titulo" hidden><div>
   <h1>Canapi</h1><h2>Sertão Aberto</h2>
   <p>Zé Drizzie voltou pra casa. O Coronel secou o açude. A cidade inteira é o mapa.</p>
@@ -68,6 +69,7 @@
 <div id="carga"><h1>Canapi</h1><div class="bar"><i id="carB"></i></div><span id="carT">Abrindo a porteira…</span></div>
 
 <script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
 <script src="data/mapa.js"></script>
 <script src="data/gente.js"></script>
 <script src="data/peles.js"></script>
@@ -77,6 +79,7 @@
 <script src="js/mundo.js"></script>
 <script src="js/posfx.js"></script>
 <script src="js/personagens.js"></script>
+<script src="js/heroi3d.js"></script>
 <script src="js/carrocerias.js"></script>
 <script src="js/veiculos.js"></script>
 <script src="js/jogo.js"></script>

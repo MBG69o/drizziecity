@@ -1,5 +1,8 @@
 // Núcleo: utilidades, construtor de geometria, texturas, entrada e áudio.
 'use strict';
+// tela sempre deitada: em celular em pé, o jogo inteiro gira 90° e o toque é convertido
+const Tela = { deitado: false, w: innerWidth, h: innerHeight, medir() { const b = document.body, d = this.deitado = innerHeight > innerWidth && (matchMedia('(pointer:coarse)').matches || b.classList.contains('toque')); this.w = d ? innerHeight : innerWidth; this.h = d ? innerWidth : innerHeight; b.classList.toggle('deitado', d); b.style.width = d ? this.w + 'px' : ''; b.style.height = d ? this.h + 'px' : ''; }, xy(e) { return this.deitado ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; },
+  cheia() { try { const r = document.documentElement, trava = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p) p.catch(() => { }); } catch (e) { } }; if (document.fullscreenElement) return trava(); const p = r.requestFullscreen && r.requestFullscreen({ navigationUI: 'hide' }); if (p) p.then(trava, () => { }); } catch (e) { } } };
 const V3 = THREE.Vector3, PI = Math.PI, TAU = PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const hyp = Math.hypot, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
