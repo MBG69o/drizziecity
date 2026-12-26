@@ -154,4 +154,4 @@ let _gm, _ge; function marcador(x, z, cor, r = 1.4, alto) { _gm = _gm || new THR
 const CH_SAVE = 'canapi_save_v1';
 function salvar(av) { try { const p = J.p; localStorage.setItem(CH_SAVE, JSON.stringify({ x: p.x, z: p.z, ry: p.ry, d: J.dinheiro, a: J.armas, ar: J.arma, f: J.feitas, ach: J.achados, co: J.cordeis, vis: J.visitados, est: J.est, h: Mundo.hora, dia: Mundo.dia, v: J.vida, roupa: [FICHA.heroi.camisa, FICHA.heroi.calca, FICHA.heroi.chapeu], u: umidade })); if (av) UI.aviso('Jogo salvo'); return true; } catch (e) { return false; } }
 function lerSave() { try { return JSON.parse(localStorage.getItem(CH_SAVE)); } catch (e) { return null; } }
-function vestir(c, k, h) { const f = FICHA.heroi; if (c) f.camisa = c; if (k) f.calca = k; if (h !== undefined) f.chapeu = h; if (geoPessoa.heroi) { const g = geoPessoa.heroi; delete geoPessoa.heroi; if (J.p) { geoPessoa.heroi = modelarPessoa(f); J.p.m.geometry = geoPessoa.heroi; } g.dispose(); } }
+function vestir(c, k, h) { const f = FICHA.heroi; if (c) f.camisa = c; if (k) f.calca = k; if (h !== undefined) f.chapeu = h; if (J.p) J.p.vestir(); }

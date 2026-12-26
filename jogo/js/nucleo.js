@@ -14,59 +14,36 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const _corCache = {};
 function cor(c) { return _corCache[c] || (_corCache[c] = new THREE.Color(c)); }
 
-/* ---------- atlas de materiais (4x4) ---------- */
-const REG = { liso: 0, reboco: 1, telha: 2, porta: 3, janela: 4, rolo: 5, cobogo: 6, tijolo: 7, concreto: 8, azulejo: 9, vidro: 10, casca: 11, folha: 12, palha: 13, pedra: 14, grade: 15 };
-function fazerAtlas() {
-  const S = 1024, T = 256, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
-  const c = mk(), e = mk(), x = c.getContext('2d'), y = e.getContext('2d'), R = semente(7);
-  y.fillStyle = '#000'; y.fillRect(0, 0, S, S); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S);
-  const no = (n, f, k = x) => { k.save(); k.translate((n % 4) * T, (n >> 2) * T); k.beginPath(); k.rect(0, 0, T, T); k.clip(); f(k); k.restore(); };
-  const sujo = (k, n, a, d = 0) => { for (let i = 0; i < n; i++) { const v = R() < .6 ? 0 : 255; k.fillStyle = `rgba(${v},${v},${v},${R() * a})`; const s = 1 + R() * (d || 4); k.fillRect(R() * T, R() * T, s, s); } };
-  no(REG.reboco, k => { k.fillStyle = '#f4f4f4'; k.fillRect(0, 0, T, T); sujo(k, 1500, .06, 6); const g = k.createLinearGradient(0, 150, 0, T); g.addColorStop(0, 'rgba(120,80,40,0)'); g.addColorStop(1, 'rgba(110,70,35,.35)'); k.fillStyle = g; k.fillRect(0, 0, T, T); for (let i = 0; i < 14; i++) { k.fillStyle = 'rgba(60,45,30,.06)'; k.fillRect(R() * T, 0, 2 + R() * 9, 40 + R() * 120); } });
-  no(REG.telha, k => { k.fillStyle = '#c9744a'; k.fillRect(0, 0, T, T); for (let i = 0; i < 16; i++) for (let j = 0; j < 12; j++) { const v = .75 + R() * .4, X = i * 16, Y = j * 21.4; const g = k.createLinearGradient(X, 0, X + 16, 0); g.addColorStop(0, `rgb(${92 * v},${44 * v},${26 * v})`); g.addColorStop(.5, `rgb(${215 * v},${122 * v},${80 * v})`); g.addColorStop(1, `rgb(${110 * v},${52 * v},${32 * v})`); k.fillStyle = g; k.fillRect(X, Y, 16, 21.4); k.fillStyle = 'rgba(40,15,5,.5)'; k.fillRect(X, Y + 19, 16, 2.4); } });
-  no(REG.porta, k => { k.fillStyle = '#e8e8e8'; k.fillRect(0, 0, T, T); k.strokeStyle = 'rgba(0,0,0,.45)'; k.lineWidth = 6; k.strokeRect(5, 3, 246, 250); k.beginPath(); k.moveTo(128, 0); k.lineTo(128, T); k.stroke(); k.lineWidth = 4; for (const a of [20, 146]) for (const b of [18, 100, 182]) { k.strokeRect(a, b, 90, 62); k.fillStyle = 'rgba(0,0,0,.09)'; k.fillRect(a + 8, b + 8, 74, 46); } k.fillStyle = '#d9b23c'; k.beginPath(); k.arc(142, 140, 7, 0, 7); k.fill(); });
-  const jan = (k, em) => { k.fillStyle = em ? '#000' : '#eee'; k.fillRect(0, 0, T, T); if (!em) { for (const a of [10, 132]) { k.fillStyle = '#ddd'; k.fillRect(a, 10, 114, 236); k.fillStyle = 'rgba(0,0,0,.33)'; for (let j = 0; j < 14; j++) k.fillRect(a + 8, 122 + j * 8.6, 98, 4); } } k.fillStyle = em ? '#ffb45c' : '#39464f'; for (const a of [20, 142]) k.fillRect(a, 20, 94, 90); if (!em) { k.fillStyle = 'rgba(190,220,235,.35)'; for (const a of [20, 142]) { k.beginPath(); k.moveTo(a, 90); k.lineTo(a + 60, 20); k.lineTo(a + 84, 20); k.lineTo(a, 110); k.fill(); } } };
-  no(REG.janela, k => jan(k, 0)); no(REG.janela, k => jan(k, 1), y);
-  no(REG.rolo, k => { k.fillStyle = '#ccc'; k.fillRect(0, 0, T, T); for (let j = 0; j < 22; j++) { const g = k.createLinearGradient(0, j * 11.6, 0, j * 11.6 + 11.6); g.addColorStop(0, '#f4f4f4'); g.addColorStop(1, '#8a8a8a'); k.fillStyle = g; k.fillRect(0, j * 11.6, T, 11.6); } });
-  no(REG.cobogo, k => { k.fillStyle = '#eee'; k.fillRect(0, 0, T, T); k.fillStyle = '#4a4036'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { k.beginPath(); k.arc(i * 32 + 16, j * 32 + 16, 11, 0, 7); k.fill(); } });
-  no(REG.tijolo, k => { k.fillStyle = '#b9a48d'; k.fillRect(0, 0, T, T); for (let j = 0; j < 16; j++) for (let i = -1; i < 8; i++) { const v = .8 + R() * .35; k.fillStyle = `rgb(${196 * v},${98 * v},${60 * v})`; k.fillRect(i * 32 + (j % 2) * 16 + 1.5, j * 16 + 1.5, 29, 13); } });
-  no(REG.concreto, k => { k.fillStyle = '#c9c6bf'; k.fillRect(0, 0, T, T); sujo(k, 2600, .1, 5); k.strokeStyle = 'rgba(0,0,0,.18)'; k.lineWidth = 2; k.strokeRect(0, 0, T, T); });
-  no(REG.azulejo, k => { k.fillStyle = '#f6f6f6'; k.fillRect(0, 0, T, T); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { k.strokeStyle = 'rgba(0,0,0,.25)'; k.strokeRect(i * 32, j * 32, 32, 32); k.fillStyle = 'rgba(30,70,140,.45)'; k.beginPath(); k.moveTo(i * 32 + 16, j * 32 + 3); k.lineTo(i * 32 + 29, j * 32 + 16); k.lineTo(i * 32 + 16, j * 32 + 29); k.lineTo(i * 32 + 3, j * 32 + 16); k.fill(); } });
-  no(REG.vidro, k => { const g = k.createLinearGradient(0, 0, T, T); g.addColorStop(0, '#9fc3d4'); g.addColorStop(.5, '#38515f'); g.addColorStop(1, '#1f2f38'); k.fillStyle = g; k.fillRect(0, 0, T, T); k.strokeStyle = '#ddd'; k.lineWidth = 6; for (let i = 0; i <= 4; i++) { k.beginPath(); k.moveTo(i * 64, 0); k.lineTo(i * 64, T); k.stroke(); } k.beginPath(); k.moveTo(0, 90); k.lineTo(T, 90); k.stroke(); });
-  no(REG.vidro, k => { for (let i = 0; i < 4; i++) { k.fillStyle = i % 3 ? '#e8c98c' : '#8fb0c4'; k.fillRect(i * 64 + 5, 5, 54, 246); } }, y);
-  no(REG.casca, k => { k.fillStyle = '#ddd'; k.fillRect(0, 0, T, T); for (let i = 0; i < 90; i++) { k.fillStyle = `rgba(0,0,0,${R() * .3})`; k.fillRect(R() * T, R() * T, 2 + R() * 4, 30 + R() * 90); } });
-  no(REG.folha, k => { k.fillStyle = '#d4d4d4'; k.fillRect(0, 0, T, T); for (let i = 0; i < 1500; i++) { const v = 140 + R() * 115 | 0; k.fillStyle = `rgb(${v},${v},${v})`; k.beginPath(); k.ellipse(R() * T, R() * T, 3 + R() * 6, 2 + R() * 3, R() * 3, 0, 7); k.fill(); } });
-  no(REG.palha, k => { k.fillStyle = '#d8d0b8'; k.fillRect(0, 0, T, T); for (let i = 0; i < 900; i++) { k.strokeStyle = `rgba(${R() < .5 ? 40 : 255},${R() < .5 ? 40 : 240},30,.18)`; k.beginPath(); const a = R() * T, b = R() * T; k.moveTo(a, b); k.lineTo(a + 18 - R() * 36, b + 26); k.stroke(); } });
-  no(REG.pedra, k => { k.fillStyle = '#bbb'; k.fillRect(0, 0, T, T); sujo(k, 3000, .16, 9); });
-  no(REG.grade, k => { k.fillStyle = '#39332c'; k.fillRect(0, 0, T, T); k.fillStyle = '#f2f2f2'; for (let i = 0; i < 12; i++) k.fillRect(i * 22 + 4, 0, 7, T); k.fillRect(0, 20, T, 9); k.fillRect(0, 220, T, 9); });
-  const t = new THREE.CanvasTexture(c), te = new THREE.CanvasTexture(e); t.colorSpace = te.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { t, te };
-}
-
+/* ---------- camadas de material ---------- */
+const REG = { liso: 0, reboco: 1, telha: 2, porta: 3, janela: 4, rolo: 5, cobogo: 6, tijolo: 7, concreto: 8, azulejo: 9, vidro: 10, casca: 11, folha: 12, palha: 13, pedra: 14, grade: 15, fronde: 23, tufo: 24 };
+// lado em metros de cada camada que se repete (0 = a imagem cobre a face inteira)
+const TAM = [2, 3, 2, 0, 0, 0, .8, 1.6, 2.5, 1, 0, 1.2, 0, 2, 2, 0];
 /* ---------- construtor de geometria mesclada ---------- */
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new V3(), _n = new V3(), _w = new V3();
 class GB {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.si = null; this.reset(); }
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.k = []; this.si = null; this.reset(); }
   reset() { this.m = null; return this; }
   em(x, y, z, ry = 0, rx = 0, rz = 0, s = 1) { this.m = new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new V3(s, s, s)); return this; }
   get nv() { return this.p.length / 3; }
   vert(x, y, z, nx, ny, nz, u, v, c, r) {
     if (this.m) { _v.set(x, y, z).applyMatrix4(this.m); _n.set(nx, ny, nz).transformDirection(this.m); x = _v.x; y = _v.y; z = _v.z; nx = _n.x; ny = _n.y; nz = _n.z; }
     this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(c.r, c.g, c.b);
-    this.u.push(((r % 4) + .012 + u * .976) / 4, 1 - ((r >> 2) + .012 + (1 - v) * .976) / 4);
+    this.u.push(u, v); this.k.push(r);
     if (this.osso !== undefined) { this.si.push(this.osso, this.osso2 || 0); this.sw.push(1 - (this.peso2 || 0), this.peso2 || 0); }
     return this.p.length / 3 - 1;
   }
+  medir(w, h, r) { const t = TAM[r]; if (t) return [0, 0, w / t, h / t]; if (r === REG.rolo && w > 3.6) return [0, 0, Math.round(w / 3), Math.max(1, Math.round(h / 2.6))]; if (r === REG.grade && w > 3) return [0, 0, Math.round(w / 2.2), 1]; return [0, 0, 1, 1]; }
   quad(a, b, c, d, co, r = 0, uv) { // anti-horário visto de fora
     co = co.isColor ? co : cor(co);
     const x1 = b[0] - a[0], y1 = b[1] - a[1], z1 = b[2] - a[2], x2 = d[0] - a[0], y2 = d[1] - a[1], z2 = d[2] - a[2];
     let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; const l = hyp(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    const U = uv || [0, 0, 1, 1], i = this.vert(a[0], a[1], a[2], nx, ny, nz, U[0], U[1], co, r); this.vert(b[0], b[1], b[2], nx, ny, nz, U[2], U[1], co, r); this.vert(c[0], c[1], c[2], nx, ny, nz, U[2], U[3], co, r); this.vert(d[0], d[1], d[2], nx, ny, nz, U[0], U[3], co, r);
+    const U = uv || this.medir(hyp(x1, y1, z1), hyp(x2, y2, z2), r), i = this.vert(a[0], a[1], a[2], nx, ny, nz, U[0], U[1], co, r); this.vert(b[0], b[1], b[2], nx, ny, nz, U[2], U[1], co, r); this.vert(c[0], c[1], c[2], nx, ny, nz, U[2], U[3], co, r); this.vert(d[0], d[1], d[2], nx, ny, nz, U[0], U[3], co, r);
     this.i.push(i, i + 1, i + 2, i, i + 2, i + 3); return this;
   }
   tri(a, b, c, co, r = 0) {
     co = co.isColor ? co : cor(co); const x1 = b[0] - a[0], y1 = b[1] - a[1], z1 = b[2] - a[2], x2 = c[0] - a[0], y2 = c[1] - a[1], z2 = c[2] - a[2];
     let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; const l = hyp(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    const i = this.vert(...a, nx, ny, nz, 0, 0, co, r); this.vert(...b, nx, ny, nz, 1, 0, co, r); this.vert(...c, nx, ny, nz, .5, 1, co, r); this.i.push(i, i + 1, i + 2); return this;
+    const i = this.nv; const T = TAM[r] || 1, L = hyp(x1, z1) || 1, P = q => [((q[0] - a[0]) * x1 + (q[2] - a[2]) * z1) / L / T, (q[1] - a[1]) / T]; this.vert(...a, nx, ny, nz, ...P(a), co, r); this.vert(...b, nx, ny, nz, ...P(b), co, r); this.vert(...c, nx, ny, nz, ...P(c), co, r); this.i.push(i, i + 1, i + 2); return this;
   }
   // caixa apoiada em y; topo pode ter outra cor/região
   box(x, y, z, w, h, d, co, r = 0, o = {}) {
@@ -84,15 +61,15 @@ class GB {
     if (pa) { this.tri([x + w / 2, y, z + d / 2], [x + w / 2, y, z - d / 2], [x + w / 2, y + h, z], pa, REG.reboco); this.tri([x - w / 2, y, z - d / 2], [x - w / 2, y, z + d / 2], [x - w / 2, y + h, z], pa, REG.reboco); } return this;
   }
   cil(x, y, z, r0, r1, h, s, co, r = 0, o = {}) { // eixo: y (padrão), x ou z
-    co = co.isColor ? co : cor(co); const ax = o.eixo || 'y', k = [], M = (a, b, c) => ax === 'y' ? [x + a, y + b, z + c] : ax === 'x' ? [x + b, y + a, z + c] : [x + a, y + c, z + b], ny = (r0 - r1) / (h || 1), rev = ax !== 'y';
-    for (let i = 0; i <= s; i++) { const t = i / s * TAU, c = Math.cos(t), e = -Math.sin(t), N = ax === 'y' ? [c, ny, e] : ax === 'x' ? [ny, c, e] : [c, e, ny]; k.push(this.vert(...M(c * r0, 0, e * r0), ...N, i / s, 0, co, r)); this.vert(...M(c * r1, h, e * r1), ...N, i / s, 1, co, r); }
+    co = co.isColor ? co : cor(co); const tm = TAM[r], Us = tm ? Math.max(1, Math.round(TAU * Math.max(r0, r1) / tm)) : 1, Vs = tm ? h / tm : 1, ax = o.eixo || 'y', k = [], M = (a, b, c) => ax === 'y' ? [x + a, y + b, z + c] : ax === 'x' ? [x + b, y + a, z + c] : [x + a, y + c, z + b], ny = (r0 - r1) / (h || 1), rev = ax !== 'y';
+    for (let i = 0; i <= s; i++) { const t = i / s * TAU, c = Math.cos(t), e = -Math.sin(t), N = ax === 'y' ? [c, ny, e] : ax === 'x' ? [ny, c, e] : [c, e, ny]; k.push(this.vert(...M(c * r0, 0, e * r0), ...N, i / s * Us, 0, co, r)); this.vert(...M(c * r1, h, e * r1), ...N, i / s * Us, Vs, co, r); }
     for (let i = 0; i < s; i++) { const a = k[i], b = k[i + 1]; rev ? this.i.push(a, b + 1, b, a, a + 1, b + 1) : this.i.push(a, b, b + 1, a, b + 1, a + 1); }
     const tampa = (yy, rr, up) => { if (rr < .01) return; const N = ax === 'y' ? [0, up, 0] : ax === 'x' ? [up, 0, 0] : [0, 0, up], c0 = this.vert(...M(0, yy, 0), ...N, .5, .5, o.ct ? cor(o.ct) : co, r); let f; for (let i = 0; i <= s; i++) { const t = i / s * TAU, q = this.vert(...M(Math.cos(t) * rr, yy, -Math.sin(t) * rr), ...N, .5 + Math.cos(t) * .5, .5 + Math.sin(t) * .5, o.ct ? cor(o.ct) : co, r); if (i) { (up > 0) !== rev ? this.i.push(c0, f, q) : this.i.push(c0, q, f); } f = q; } };
     tampa(h, r1, 1); if (o.fundo) tampa(0, r0, -1); return this;
   }
   bola(x, y, z, a, b, c, co, s = 8, r = 0, o = {}) {
-    co = co.isColor ? co : cor(co); const h = Math.max(3, s * .65 | 0), k0 = o.de || 0, k1 = o.ate || PI, w = [];
-    for (let j = 0; j <= h; j++) { const f = k0 + (k1 - k0) * j / h, sf = Math.sin(f), cf = Math.cos(f); for (let i = 0; i <= s; i++) { const t = i / s * TAU, k = o.irr ? 1 + (hash2(((i % s) + (x * 7 | 0)) * 13, j * 7 + (z * 5 | 0)) - .5) * o.irr : 1, nx = Math.cos(t) * sf, nz = -Math.sin(t) * sf; const nl = hyp(nx / a, cf / b, nz / c) || 1; w.push(this.vert(x + nx * a * k, y + cf * b * k, z + nz * c * k, nx / a / nl, cf / b / nl, nz / c / nl, i / s, 1 - j / h, co, r)); } }
+    co = co.isColor ? co : cor(co); const h = Math.max(3, s * .65 | 0), k0 = o.de || 0, k1 = o.ate || PI, w = [], tm = TAM[r], Us = tm ? Math.max(1, Math.round(TAU * a / tm)) : 1, Vs = tm ? Math.max(1, PI * b / tm) : 1;
+    for (let j = 0; j <= h; j++) { const f = k0 + (k1 - k0) * j / h, sf = Math.sin(f), cf = Math.cos(f); for (let i = 0; i <= s; i++) { const t = i / s * TAU, k = o.irr ? 1 + (hash2(((i % s) + (x * 7 | 0)) * 13, j * 7 + (z * 5 | 0)) - .5) * o.irr : 1, nx = Math.cos(t) * sf, nz = -Math.sin(t) * sf; const nl = hyp(nx / a, cf / b, nz / c) || 1; w.push(this.vert(x + nx * a * k, y + cf * b * k, z + nz * c * k, nx / a / nl, cf / b / nl, nz / c / nl, i / s * Us, (1 - j / h) * Vs, co, r)); } }
     for (let j = 0; j < h; j++) for (let i = 0; i < s; i++) { const a = w[j * (s + 1) + i], b = a + 1, c = a + s + 1, d = c + 1; this.i.push(a, c, b, b, c, d); } return this;
   }
   // casca por seções transversais: secs=[{pts:[[x,y]..],z,c}]
@@ -108,7 +85,7 @@ class GB {
     return this;
   }
   build() {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.nv > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1)); return g;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uvm', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('cam', new THREE.Uint8BufferAttribute(this.k, 1)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.nv > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1)); return g;
   }
 }
 
