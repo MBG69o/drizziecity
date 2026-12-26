@@ -19,7 +19,19 @@ Jogo 3D de mundo aberto no navegador, passado no município de Canapi (AL) em es
 | M | mapa; clique marca o destino |
 | V | distância da câmera |
 
-No celular aparecem botões de toque.
+No celular aparecem botões de toque e o jogo fica sempre na horizontal: com o aparelho em pé, a imagem gira sozinha.
+
+## Qualidade gráfica
+
+Em **Opções → Qualidade gráfica**: Leve (720 linhas), HD+ (900) e Full HD (1080). O computador começa em HD+ e o
+celular em Leve. Se o jogo ficar lento, a resolução cai sozinha, a menos que você tenha escolhido a qualidade à mão.
+
+## Trocar o herói por um modelo seu
+
+1. Exporte o boneco em **GLB**, em pé, de braços abertos ou soltos, sem compressão Draco/Meshopt, com até 100 mil faces.
+2. No jogo: **Opções → Aparência do herói → Escolher arquivo .glb**. Ele recebe esqueleto e animações sozinho e fica
+   guardado naquele aparelho.
+3. Para valer para todo mundo, salve o arquivo como `modelos/heroi.glb` nesta pasta (precisa de servidor; não funciona abrindo com dois cliques).
 
 ## O que tem
 
@@ -38,15 +50,20 @@ personagens, crimes e empresas da trama são fictícios.
 
 ## Arquivos
 
-- `js/nucleo.js` utilitários, texturas, entrada e som · `mundo.js` mapa e clima · `personagens.js` ·
-  `veiculos.js` · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
+- `js/nucleo.js` utilitários, entrada e som · `materiais.js` texturas e materiais · `mundo.js` mapa e clima ·
+  `posfx.js` acabamento da imagem · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` · `veiculos.js` · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
   `interface.js` · `principal.js`
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
   os blocos de relevo (zoom 12, formato terrarium) em `osm/dem/{x}_{y}.png`, e depois
   `python3 gerar_mapa.py <pasta com osm/> mapa.js`.
 
+- `data/gente.js` e `data/peles.js` (pessoas): `ferramentas/gente/`. `data/texturas.js`: `ferramentas/mundo/`.
+
 ## Créditos
 
 - Ruas, construções e lugares: Overture Maps Foundation e © colaboradores do OpenStreetMap, licença ODbL.
 - Relevo: Terrain Tiles (Mapzen/AWS Open Data).
-- Motor 3D: three.js r159, licença MIT (`vendor/three-LICENSE.txt`).
+- Motor 3D: three.js r159, licença MIT (`vendor/three-LICENSE.txt`). `vendor/GLTFLoader.js` vem do mesmo projeto.
+- Pessoas e roupas: MakeHuman, CC0 (MakeHuman Team, Data Collection AB, Joel Palmius, Jonas Hauquier) e pacotes da
+  comunidade de Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront e wdg.
+- Texturas de chão, pedra e casca de árvore: Poly Haven, CC0. As demais e os veículos foram feitos por código.
