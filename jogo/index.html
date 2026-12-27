@@ -32,14 +32,24 @@
   <div id="danca" hidden><div id="dP"></div><div id="dT"></div></div>
   <div id="cordel" hidden><b id="cN"></b><p id="cV"></p></div>
   <div id="toque">
-    <div id="zJoy"></div><div id="zCam"></div><div id="joy"><i id="joyB"></i></div>
-    <button data-b="atirar" class="b1 pe">Atacar</button><button data-b="mirar" class="b2 pe">Mirar</button>
-    <button data-b="pular" class="b3 pe">Pular</button><button data-b="correr" class="b4 pe">Correr</button>
-    <button data-b="gas" class="b1 di">Acelerar</button><button data-b="freio" class="b2 di">Ré</button>
-    <button data-b="pular" class="b3 di">Freio</button><button data-b="buzina" class="b4 di">Buzina</button>
-    <button id="tCarro" class="b5">Entrar / sair</button><button id="tAcao" data-b="acao" class="b6">Ação</button>
-    <button id="tCel" class="b7">Menu</button><button id="tArma" class="b8 pe">Arma</button><button id="tRad" class="b8 di">Rádio</button>
-    <div id="tDan"><button data-b="d0">◀</button><button data-b="d1">▲</button><button data-b="d2">▼</button><button data-b="d3">▶</button></div>
+    <div id="zJoy"></div><div id="zCam"></div><div id="joy"><i id="joyB"><svg class="ic"></svg></i></div>
+    <button id="tFogo" data-b="atirar" class="pe carro aviao bicho" aria-label="Atacar"><svg class="ic" data-i="soco"></svg></button>
+    <button id="tMirar" class="pe carro aviao bicho" aria-label="Mirar"><svg class="ic" data-i="mira"></svg></button>
+    <button id="tPular" data-b="pular" class="pe" aria-label="Pular"><svg class="ic" data-i="pular"></svg></button>
+    <button id="tCorrer" class="pe" aria-label="Correr"><svg class="ic" data-i="correr"></svg></button>
+    <button id="tGas" data-b="gas" class="carro aviao bicho" aria-label="Acelerar"><svg class="ic" data-i="gas"></svg></button>
+    <button id="tFreio" data-b="freio" class="carro aviao bicho" aria-label="Frear e dar ré"><svg class="ic" data-i="re"></svg></button>
+    <button id="tMaoF" data-b="pular" class="carro" aria-label="Freio de mão"><svg class="ic" data-i="maoFreio"></svg></button>
+    <button id="tBuz" data-b="buzina" class="carro" aria-label="Buzina"><svg class="ic" data-i="buzina"></svg></button>
+    <button id="tRad" class="carro" aria-label="Trocar rádio"><svg class="ic" data-i="radio"></svg></button>
+    <button id="tCarro" class="pe carro aviao bicho" aria-label="Entrar ou sair"><svg class="ic" data-i="porta"></svg></button>
+    <button id="tAcao" data-b="acao" class="pe carro aviao bicho" aria-label="Interagir"><svg class="ic" data-i="mao"></svg><small id="tNome"></small></button>
+    <button id="tArma" class="pe carro aviao bicho" aria-label="Trocar arma"><svg class="ic" data-i="soco"></svg><small id="tMun"></small></button>
+    <button id="tCel" class="pe carro aviao bicho" aria-label="Celular e menu"><svg class="ic" data-i="celular"></svg></button>
+    <button id="tCam" class="pe carro aviao bicho" aria-label="Trocar câmera"><svg class="ic" data-i="camera"></svg></button>
+    <button id="tMapa" class="pe carro aviao bicho" aria-label="Abrir mapa"><svg class="ic" data-i="mapa"></svg></button>
+    <button id="tPula" data-b="acao" class="cena" aria-label="Avançar conversa"><svg class="ic" data-i="avancar"></svg></button>
+    <div id="tDan"><button data-b="d0" aria-label="Esquerda"><svg class="ic" data-i="esq"></svg></button><button data-b="d1" aria-label="Cima"><svg class="ic" data-i="cima"></svg></button><button data-b="d2" aria-label="Baixo"><svg class="ic" data-i="baixo"></svg></button><button data-b="d3" aria-label="Direita"><svg class="ic" data-i="dir"></svg></button></div>
   </div>
 </div>
 
@@ -61,7 +71,7 @@
 
 <div id="cred" hidden><div><h2>Canapi: Sertão Aberto</h2>
   <p>A água voltou a correr. Obrigado por jogar.</p>
-  <p>Ruas, construções e povoados: Overture Maps Foundation e © colaboradores do OpenStreetMap (ODbL). Relevo: Terrain Tiles, Mapzen/AWS. Motor 3D: three.js (MIT). Gente: MakeHuman (CC0) e autores da comunidade MakeHuman. Texturas de chão, pedra e casca: Poly Haven (CC0).</p>
+  <p>Ruas, construções e povoados: Overture Maps Foundation e © colaboradores do OpenStreetMap (ODbL). Relevo: Terrain Tiles, Mapzen/AWS. Motor 3D: three.js (MIT). Gente: MakeHuman (CC0) e autores da comunidade MakeHuman. Texturas de chão, pedra e casca: Poly Haven (CC0). Ícones: Material Design Icons, Pictogrammers (Apache 2.0).</p>
   <p>Obra de ficção. O Coronel, a Água Boa e todos os personagens são inventados, sem relação com pessoas ou empresas reais. Fachadas são aproximadas.</p>
   <button id="credX">Voltar para Canapi</button></div></div>
 
@@ -74,6 +84,7 @@
 <script src="data/peles.js"></script>
 <script src="data/texturas.js"></script>
 <script src="js/nucleo.js"></script>
+<script src="js/icones.js"></script>
 <script src="js/materiais.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/posfx.js"></script>
@@ -84,6 +95,7 @@
 <script src="js/jogo.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/eventos.js"></script>
+<script src="js/controles.js"></script>
 <script src="js/interface.js"></script>
 <script src="js/principal.js"></script>
 </body>

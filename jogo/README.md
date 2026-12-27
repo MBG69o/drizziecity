@@ -19,7 +19,8 @@ Jogo 3D de mundo aberto no navegador, passado no município de Canapi (AL) em es
 | M | mapa; clique marca o destino |
 | V | distância da câmera |
 
-No celular aparecem botões de toque e o jogo fica sempre na horizontal: com o aparelho em pé, a imagem gira sozinha.
+No celular os botões são só ícones e mudam com a situação (a pé, armado, dirigindo, montado, voando, conversando). Empurrar a
+alavanca até o fim corre; arrastar o dedo no botão de atacar vira a câmera; tocar no minimapa abre o mapa. O jogo fica sempre na horizontal: com o aparelho em pé, a imagem gira sozinha.
 
 ## Qualidade gráfica
 
@@ -52,7 +53,7 @@ personagens, crimes e empresas da trama são fictícios.
 
 - `js/nucleo.js` utilitários, entrada e som · `materiais.js` texturas e materiais · `mundo.js` mapa e clima ·
   `posfx.js` acabamento da imagem · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` · `veiculos.js` · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
-  `interface.js` · `principal.js`
+  `icones.js` · `controles.js` (toque) · `interface.js` · `principal.js`
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
   os blocos de relevo (zoom 12, formato terrarium) em `osm/dem/{x}_{y}.png`, e depois
   `python3 gerar_mapa.py <pasta com osm/> mapa.js`.
@@ -69,3 +70,4 @@ personagens, crimes e empresas da trama são fictícios.
 - Texturas de chão, pedra e casca de árvore: Poly Haven, CC0. As demais e os veículos foram feitos por código.
 
 - Fonte Barlow Condensed: The Barlow Project Authors, licença OFL (`css/fontes/LICENSE.txt`).
+- Ícones: Material Design Icons, Pictogrammers (Apache 2.0, `vendor/mdi-LICENSE.txt`).
