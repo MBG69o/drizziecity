@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
 import android.view.DisplayCutout;
 import android.view.View;
 import android.view.WindowInsets;
@@ -46,6 +47,7 @@ public class Principal extends Activity {
             p.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(p);
         }
+        telaRapida();
         caixa = new FrameLayout(this);
         caixa.setBackgroundColor(Color.BLACK);
         caixa.setOnApplyWindowInsetsListener((v, i) -> { // o recorte da câmera não cobre o minimapa
@@ -58,6 +60,22 @@ public class Principal extends Activity {
         abrir();
         telaCheia();
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::voltar);
+    }
+
+    /** Em telas de 90, 120 Hz ou mais, pede o modo mais rápido com a mesma resolução. */
+    @SuppressWarnings("deprecation")
+    private void telaRapida() {
+        Display d = Build.VERSION.SDK_INT >= 30 ? getDisplay() : getWindowManager().getDefaultDisplay();
+        if (d == null) return;
+        Display.Mode atual = d.getMode(), melhor = atual;
+        for (Display.Mode m : d.getSupportedModes()) {
+            boolean igual = m.getPhysicalWidth() == atual.getPhysicalWidth() && m.getPhysicalHeight() == atual.getPhysicalHeight();
+            if (igual && m.getRefreshRate() > melhor.getRefreshRate() + .5f && m.getRefreshRate() < 146) melhor = m;
+        }
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.preferredDisplayModeId = melhor.getModeId();
+        p.preferredRefreshRate = melhor.getRefreshRate();
+        getWindow().setAttributes(p);
     }
 
     private void abrir() {

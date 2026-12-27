@@ -1,8 +1,8 @@
 import os,sys,re,io,json,time,urllib.request,concurrent.futures as cf
 import pyarrow.parquet as pq, shapely, shapely.geometry as sg
 H='https://overturemaps-us-west-2.s3.amazonaws.com/'; REL='release/2026-12-16.0/'
-X0,Y0,X1,Y1=-37.85,-9.35,-37.40,-8.90
-TH=dict(segment='transportation',place='places',division='divisions',division_area='divisions',infrastructure='base',land_use='base',water='base',building='buildings')
+X0,Y0,X1,Y1=-37.85,-9.35,-37.37,-8.90
+TH=dict(segment='transportation',place='places',division='divisions',division_area='divisions',infrastructure='base',land_use='base',water='base',building='buildings',address='addresses',land='base',land_cover='base',connector='transportation',building_part='buildings')
 def get(u,h={}):
     for i in range(5):
         try: return urllib.request.urlopen(urllib.request.Request(u,headers=h),timeout=60).read()

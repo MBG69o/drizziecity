@@ -1,6 +1,6 @@
 // Materiais: texturas em camadas com relevo e aspereza para paredes, chão, ruas e folhagem.
 'use strict';
-const CAMADAS = 25, Mat = { cor: null, rel: null, med: [], u: { luzN: { value: 0 }, molh: { value: 0 }, tempo: { value: 0 } } };
+const CAMADAS = 25, Mat = { cor: null, rel: null, med: [], u: { luzN: { value: 0 }, molh: { value: 0 }, tempo: { value: 0 }, perto: { value: new V3(0, 0, 0) } } };
 // força do relevo de cada camada (0..1 de altura vira inclinação)
 const FORCA = [1.5, 5, 9, 6, 6, 4, 6, 5, 4, 2, 6, 14, 3, 5, 14, 5, 4, 4, 4, 3, 6, 5, 6, 3, 1];
 async function carregarTexturas(T) {
@@ -15,16 +15,30 @@ async function carregarTexturas(T) {
 const GLSL_BASE = `precision highp sampler2DArray;uniform sampler2DArray tM,tN;uniform vec3 med[${CAMADAS}];uniform float luzN,molh,tempo;varying vec2 vP;varying vec3 vW;
 float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
-float fb(vec2 p){return ns(p)*.5+ns(p*2.03+7.)*.3+ns(p*4.1+3.)*.2;}
+uniform sampler2D tR;float fb(vec2 p){return texture(tR,p/32.).r;}
 vec3 relevo(vec3 N,vec2 uv,vec2 t){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);vec2 s=dFdx(uv),r=dFdy(uv);vec3 p=cross(b,N),q=cross(N,a);vec3 T=p*s.x+q*r.x,B=p*s.y+q*r.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return normalize(T*k*t.x+B*k*t.y+N*sqrt(max(.05,1.-dot(t,t))));}
 `;
+// ruído de três oitavas pronto numa textura que se repete a cada 32 unidades: uma leitura no lugar de dezenas de contas por ponto da tela
+let _rt; function ruidoTex() {
+  if (_rt) return _rt; const N = 512, d = new Uint8Array(N * N * 4), R = semente(77), oit = [32, 64, 128].map(p => ({ p, v: Float32Array.from({ length: p * p }, R) })), am = (o, x, y) => { const p = o.p, u = x * p / N, v = y * p / N, i = u | 0, j = v | 0; let f = u - i, g = v - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = (j % p) * p, b = ((j + 1) % p) * p, i1 = (i + 1) % p; return lerp(lerp(o.v[a + i], o.v[a + i1], f), lerp(o.v[b + i], o.v[b + i1], f), g); };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) d.fill(Math.round((am(oit[0], x, y) * .5 + am(oit[1], x, y) * .3 + am(oit[2], x, y) * .2) * 255), (y * N + x) * 4, (y * N + x) * 4 + 4);
+  _rt = new THREE.DataTexture(d, N, N); _rt.wrapS = _rt.wrapT = THREE.RepeatWrapping; _rt.minFilter = THREE.LinearMipmapLinearFilter; _rt.magFilter = THREE.LinearFilter; _rt.generateMipmaps = true; _rt.needsUpdate = true; return _rt;
+}
+{ // sombra com 4 leituras (usada no celular) no lugar das 17 do filtro padrão
+  const k = 'shadowmap_pars_fragment', s = THREE.ShaderChunk[k], a = s.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', a);
+  if (a > 0 && b > a) THREE.ShaderChunk[k] = s.slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
+vec2 sP=shadowCoord.xy*shadowMapSize-.5,sF=fract(sP),sT=1./shadowMapSize,sB=(floor(sP)+.5)*sT;
+shadow=mix(mix(texture2DCompare(shadowMap,sB,shadowCoord.z),texture2DCompare(shadowMap,sB+vec2(sT.x,0.),shadowCoord.z),sF.x),mix(texture2DCompare(shadowMap,sB+vec2(0.,sT.y),shadowCoord.z),texture2DCompare(shadowMap,sB+sT,shadowCoord.z),sF.x),sF.y);
+` + s.slice(b);
+}
 // tipo: mundo | folha | chao | via
 function matPBR(tipo, par = {}, camada = 0, faixa = 0) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: tipo !== 'via', ...par });
-  m.customProgramCacheKey = () => 'mat' + tipo + camada + faixa + (Mat.leve ? 'l' : ''); m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { tM: { value: Mat.cor }, tN: { value: Mat.rel }, med: { value: Mat.med }, ...Mat.u }); const geo = tipo === 'mundo' || tipo === 'folha', rel = !Mat.leve;
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec2 vP;varying vec3 vW;uniform float tempo;${geo ? 'attribute vec2 uvm;attribute float cam;flat varying float vC;' : ''}${tipo === 'via' ? 'attribute vec2 uvm;attribute vec2 lar;varying vec2 vL;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n{vec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\nvW=(modelMatrix*w).xyz;}${geo ? 'vP=uvm;vC=cam;' : tipo === 'via' ? 'vP=uvm;vL=lar;' : ''}${tipo === 'folha' ? 'if(cam>11.5&&cam<12.5||cam>22.5){float f=sin(tempo*1.7+vW.x*.35+vW.z*.3)+.5*sin(tempo*4.3+vW.x*1.7+position.y*2.);transformed.xz+=f*.012*max(position.y,.3)*(cam>23.5?uvm.y*2.:1.);}' : ''}`);
+  const { longe, ...resto } = par;
+  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: tipo !== 'via', ...resto });
+  m.customProgramCacheKey = () => 'mat' + (par.longe ? 'L' : '') + tipo + camada + faixa + (Mat.leve ? 'l' : ''); m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { tM: { value: Mat.cor }, tN: { value: Mat.rel }, med: { value: Mat.med }, tR: { value: ruidoTex() }, ...Mat.u }); const geo = tipo === 'mundo' || tipo === 'folha', rel = !Mat.leve;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec2 vP;varying vec3 vW;uniform float tempo;uniform vec3 perto;${geo ? 'attribute vec2 uvm;attribute float cam;flat varying float vC;' : ''}${tipo === 'via' ? 'attribute vec2 uvm;attribute vec2 lar;varying vec2 vL;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n{vec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;\n#endif\nvW=(modelMatrix*w).xyz;}${geo ? 'vP=uvm;vC=cam;' : tipo === 'via' ? 'vP=uvm;vL=lar;' : ''}${tipo === 'folha' ? 'if(cam>11.5&&cam<12.5||cam>22.5){float f=sin(tempo*1.7+vW.x*.35+vW.z*.3)+.5*sin(tempo*4.3+vW.x*1.7+position.y*2.);transformed.xz+=f*.012*max(position.y,.3)*(cam>23.5?uvm.y*2.:1.);}' + (par.longe ? '{vec2 k=(modelMatrix*instanceMatrix[3]).xz-perto.xy;transformed*=step(perto.z*perto.z,dot(k,k));}' : '') : ''}`);
     const amostra = { mundo: `float cm=floor(vC+.5);vec3 uv3=vec3(vP.x,1.-vP.y,cm);vec4 tx=texture(tM,uv3),td=texture(tN,uv3);diffuseColor.rgb*=tx.rgb;float vidro=(abs(cm-4.)<.5||abs(cm-10.)<.5)?1.-smoothstep(.1,.25,td.b):0.;if(vidro>.5)diffuseColor.rgb=tx.rgb;
 if(abs(cm-1.)<.5||cm<.5||abs(cm-8.)<.5){float suj=smoothstep(.45,.85,fb(vW.xz*.7+vec2(vW.y*.35,vW.y*.2)));diffuseColor.rgb*=mix(vec3(1.),vec3(.84,.77,.68),suj*.6*(cm<.5?.5:1.));}
 if(abs(cm-2.)<.5)diffuseColor.rgb*=.82+.36*fb(vW.xz*.23);`,

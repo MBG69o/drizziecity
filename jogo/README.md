@@ -24,8 +24,15 @@ alavanca até o fim corre; arrastar o dedo no botão de atacar vira a câmera; t
 
 ## Qualidade gráfica
 
-Em **Opções → Qualidade gráfica**: Leve (720 linhas), HD+ (900) e Full HD (1080). O computador começa em HD+ e o
-celular em Leve. Se o jogo ficar lento, a resolução cai sozinha, a menos que você tenha escolhido a qualidade à mão.
+Em **Opções**:
+
+- **Qualidade gráfica**: Leve (720 linhas), HD+ (900) e Full HD (1080). O computador começa em HD+ e o celular em Leve.
+- **Limite de quadros**: 30, 60, 90 ou 120 por segundo. 120 só aparece em tela de 120 Hz ou mais.
+- **Resolução automática**: quando o aparelho não acompanha, a imagem perde um pouco de nitidez em vez de travar.
+- **Mostrar fps**.
+
+O mundo é montado em blocos de 240 m só para onde a câmera olha. O bloco fora da vista some na hora; o que passa 6 segundos
+para trás é apagado da memória e refeito quando o jogador se vira. Os vizinhos imediatos ficam guardados, só escondidos.
 
 ## Trocar o herói por um modelo seu
 
@@ -43,9 +50,11 @@ celular em Leve. Se o jogo ficar lento, a resolução cai sozinha, a menos que v
 
 ## O que é real e o que é inventado
 
-Ruas, contornos das construções, povoados, açudes e relevo vêm de dados abertos. Só têm nome os
-lugares que esses dados nomeiam. As fachadas são aproximadas, a posição do bairro Mutirão é estimada
-e algumas capelas foram postas por convenção. O Sítio da Vó Zefinha, a Fazenda Boca da Noite, a Pista
+Ruas, contornos das construções, endereços, nomes de rua, sítios, povoados, açudes, torres de energia e relevo vêm de
+dados abertos; cor do chão, mata e parte da água vêm de imagens de satélite de 2026. O eixo e a largura das ruas seguem o
+vão real entre as casas, e nenhuma construção invade pista ou calçada. São aproximados: as fachadas, as casas
+postas só pelo endereço (sem contorno mapeado), algumas ruas traçadas sobre o satélite, os nomes "Ginásio de Esportes" e
+"Quadra Coberta da Avenida" (o telhado é visto do alto, o nome é dedução) e algumas capelas. O Sítio da Vó Zefinha, a Fazenda Boca da Noite, a Pista
 de Pouso, o Galpão da Água Boa e o Parque de Vaquejada foram criados para a história. Todos os
 personagens, crimes e empresas da trama são fictícios.
 
@@ -56,13 +65,14 @@ personagens, crimes e empresas da trama são fictícios.
   `icones.js` · `controles.js` (toque) · `interface.js` · `principal.js`
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
   os blocos de relevo (zoom 12, formato terrarium) em `osm/dem/{x}_{y}.png`, e depois
-  `python3 gerar_mapa.py <pasta com osm/> mapa.js`.
+  `python3 satelite.py` e `python3 gerar_mapa.py <pasta com osm/> mapa.js`. `lugares.txt` tem os pontos com nome.
 
 - `data/gente.js` e `data/peles.js` (pessoas): `ferramentas/gente/`. `data/texturas.js`: `ferramentas/mundo/`.
 
 ## Créditos
 
 - Ruas, construções e lugares: Overture Maps Foundation e © colaboradores do OpenStreetMap, licença ODbL.
+- Endereços: OpenAddresses, pelo Overture Maps. Satélite: contém dados Copernicus Sentinel de 2026 modificados.
 - Relevo: Terrain Tiles (Mapzen/AWS Open Data).
 - Motor 3D: three.js r159, licença MIT (`vendor/three-LICENSE.txt`). `vendor/GLTFLoader.js` vem do mesmo projeto.
 - Pessoas e roupas: MakeHuman, CC0 (MakeHuman Team, Data Collection AB, Joel Palmius, Jonas Hauquier) e pacotes da

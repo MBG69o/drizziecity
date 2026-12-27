@@ -1,14 +1,14 @@
-# nome|tipo|lon|lat  (lugares publicos e comercios dos dados abertos; sem telefones, e-mails ou nomes de particulares)
-Igreja Matriz de São José|igreja|-37.6041|-9.1176
+# nome|tipo|lon|lat[|largura|fundo|rumo da frente em graus]  (lugares publicos e comercios dos dados abertos; sem telefones, e-mails ou nomes de particulares)
+Igreja Matriz de São José|igreja|-37.6044|-9.1177|10|22|14
 Prefeitura Municipal de Canapi|prefeitura|-37.6051|-9.1179
 Câmara Municipal de Vereadores|camara|-37.6054|-9.1163
 Fórum de Canapi|forum|-37.6055|-9.1170
 Delegacia de Canapi|delegacia|-37.6027|-9.1176
-Centro de Saúde de Canapi|hospital|-37.6034|-9.1117
+Centro de Saúde de Canapi|hospital|-37.6066|-9.1167
 Escola Estadual Luiz Bastos|escola|-37.6030|-9.1177
-Escola Presidente Tancredo Neves|escola|-37.6130|-9.1149
+Escola Presidente Tancredo Neves|escola|-37.61277|-9.11468
 Escola Presidente Médici|escola|-37.6101|-9.1164
-Escola João Vieira Maciel|escola|-37.5950|-9.1200
+Escola João Vieira Maciel|escola|-37.5968|-9.1212
 Igreja Batista em Canapi|capela|-37.6007|-9.1170
 Primeira Igreja Batista|capela|-37.6068|-9.1164
 Assembleia de Deus|capela|-37.6015|-9.1180
@@ -17,7 +17,7 @@ Posto Petrobras|posto|-37.5993|-9.1184
 Posto Kelly Bezerra|posto|-37.6025|-9.1167
 Mercado Público|mercado|-37.6046|-9.1160
 Hotel e Pousada Sol Nascente|hotel|-37.6055|-9.1159
-Banco do Brasil|banco|-37.6058|-9.1174
+Banco do Brasil|banco|-37.6056|-9.1172
 Secretaria de Saúde|saude|-37.6018|-9.1176
 Secretaria de Educação|saude|-37.6100|-9.1163
 Conselho Tutelar|saude|-37.6037|-9.1159
@@ -33,7 +33,7 @@ Flaviane Moda e Acessórios|roupa|-37.6058|-9.1173
 JM Imports|roupa|-37.6018|-9.1178
 DUAL Eletrônicos|loja|-37.6041|-9.1176
 Ótica Blue|loja|-37.6044|-9.1167
-Vera Fios e Formas|barbearia|-37.5996|-9.1187
+Vera Fios e Formas|barbearia|-37.5992|-9.1181
 Barbershop Canapi|barbearia|-37.6038|-9.1180
 JC Informática|loja|-37.6035|-9.1181
 Pizzaria Pai e Filho|comida|-37.6035|-9.1182
@@ -65,3 +65,32 @@ Capela da Queimada dos Birotas|capela|-37.5045|-9.1399
 Capela de Pé de Pedra|capela|-37.5946|-9.0180
 Capela de Tanquinho|capela|-37.5856|-9.2152
 Capela da Volta|capela|-37.6074|-9.2247
+Posto São Paulo|posto|-37.5985|-9.1185
+Buffet Júnior Leôncio|comida|-37.6036|-9.1181
+Gráfica Mania|loja|-37.6056|-9.1165
+Zona Red Fitness|academia|-37.6070|-9.1169
+Sindscan|saude|-37.6071|-9.1168
+Jocum Ymbu|capela|-37.6107|-9.1158
+Instituto Alagoano de Primeiros Socorros|saude|-37.5991|-9.1170
+Unidade de Saúde do Mutirão|saude|-37.5970|-9.1208
+Ginásio de Esportes|ginasio|-37.61362|-9.11482
+Quadra Coberta da Avenida|ginasio|-37.60090|-9.11839|30|18|12
+Posto de Saúde Quixabeira|saude|-37.5617|-9.1543
+Posto Kelly Bezerra (BR-316)|posto|-37.5519|-9.1502
+Posto Timóteo|posto|-37.5203|-9.1949
+Posto Kelly Bezerra Carié|posto|-37.5192|-9.1901
+Escola João Paulo II|escola|-37.5272|-9.0322
+Escola Manoel Rodrigues Gomes|escola|-37.4425|-9.0414
+Escola Divina Pastora|escola|-37.4239|-9.1606
+Escola Afrânio Salgado Lages|escola|-37.6557|-9.1024
+Escola Joaquim Vieira Ramos|escola|-37.6487|-9.2588
+Escola Pé de Ladeira|escola|-37.6866|-9.1470
+Escola Senador Rui Palmeira|escola|-37.6896|-9.1837
+Posto de Saúde do Trapiche|saude|-37.3950|-9.0466
+Igreja de Forquilha|capela|-37.5015|-8.9938
+Igreja de Nossa Senhora da Conceição (Negras)|igreja|-37.4875|-8.9886
+Escola Frei João Pereira de Souza|escola|-37.4830|-8.9840
+Escola Major Antônio Inácio|escola|-37.4865|-8.9864
+Lojas LW|loja|-37.4876|-8.9884
+Thanco's Bar|bar|-37.4875|-8.9941
+Restaurante da Julhy|comida|-37.4838|-8.9856

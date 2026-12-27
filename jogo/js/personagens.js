@@ -100,6 +100,7 @@ class Pessoa {
   por() { this.m.position.set(this.x, this.y, this.z); this.m.rotation.y = this.ry; if (this.glb || !cam) return; const d = hyp(cam.position.x - this.x, cam.position.z - this.z), g = d > (this.lod ? 26 : 30) * (Mundo.q ? 1 : .6) ? 1 : 0; if (g !== this.lod) { this.lod = g; this.m.geometry = g ? this.G.b : this.G.a; } }
   arma(t) { if (this.armaT === t) return; this.armaT = t; if (this.am) { this.B[12].remove(this.am); this.am = null; } if (!t || !ARMAG[t]) return; this.am = new THREE.Mesh(ARMAG[t](), matsAder()); this.am.castShadow = true; this.am.rotation.y = PI; this.am.position.set(.022, -.085, .012); this.B[12].add(this.am); }
   animar(dt) {
+    if (this.oc) { this.t += dt; if (this.soco > 0) this.soco -= dt; this.por(); return; } // fora da vista: só anda
     const B = this.B, v = this.vel, p = this.pose; this.t += dt; const t = this.t, R = (i, x, y = 0, z = 0) => { const r = B[i].rotation, k = Math.min(1, dt * 14); r.x += (x - r.x) * k; r.y += (y - r.y) * k; r.z += (z - r.z) * k; }; let hy = .95;
     if (this.morto) { this.queda = Math.min(1, this.queda + dt * 2.6); const q = 1 - (1 - this.queda) ** 2; this.m.rotation.set(-q * 1.5, this.ry, 0, 'YXZ'); this.m.position.set(this.x, this.y + q * .12, this.z); R(3, -.3, 0, 1.1); R(5, -.2, 0, -1.3); R(7, -.3, 0, .1); R(8, .5); R(9, .1, 0, -.2); R(10, .1); return; }
     this.m.rotation.x = 0; this.m.rotation.z = 0;
