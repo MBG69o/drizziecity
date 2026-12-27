@@ -86,7 +86,10 @@ function iaPessoa(p, dt) {
   }
   p.y += (g - p.y) * Math.min(1, dt * 12); if (D < 95 || p.kc % 3 === 0) p.animar(D < 95 ? dt : dt); else p.por();
 }
-function calcada(x, z, c) { if (c && (c.tcq || 0) > J.t) return c.cq; const v = viaPerto(x, z, 7, e => e.c <= 2); let r = 0; if (v) { const h = v.e.w / 2; r = v.d < h ? .15 : v.d < h + 1.6 && urbano(x, z) ? .27 : 0; } if (c) { c.tcq = J.t + .15; c.cq = r; } return r; }
+function alturaVia(x, z) { // quanto o asfalto, o barro ou a calçada ficam acima do terreno, igual ao desenho das ruas
+  const v = viaPerto(x, z, 7.5); if (!v) return 0; const h = v.e.w / 2; if (v.d <= h) return .17 - v.e.c * .022 + (v.e.id % 6) * .003; return v.d < h + 1.55 && urbano(v.x, v.z) && matDe(v.e, v.x, v.z) <= 2 ? .27 : 0;
+}
+function calcada(x, z, c) { if (c && (c.tcq || 0) > J.t) return c.cq; const r = alturaVia(x, z); if (c) { c.tcq = J.t + .15; c.cq = r; } return r; }
 
 /* ---------- IA de carros ---------- */
 function iaCarro(v, dt) {

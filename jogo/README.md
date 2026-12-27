@@ -30,6 +30,10 @@ Em **Opções**:
 - **Limite de quadros**: 30, 60, 90 ou 120 por segundo. 120 só aparece em tela de 120 Hz ou mais.
 - **Resolução automática**: quando o aparelho não acompanha, a imagem perde um pouco de nitidez em vez de travar.
 - **Mostrar fps**.
+- **Efeitos visuais**: liga e desliga, um a um, o capim procedural, os reflexos planares, a luz volumétrica e o brilho, e
+  escolhe o estilo de cor. Reflexos e luz volumétrica só existem de HD+ para cima e pausam sozinhos quando o fps cai.
+
+Os reflexos aparecem nos açudes e no chão molhado. Capim e pedras são criados na própria placa de vídeo, em volta da câmera.
 
 O mundo é montado em blocos de 240 m só para onde a câmera olha. O bloco fora da vista some na hora; o que passa 6 segundos
 para trás é apagado da memória e refeito quando o jogador se vira. Os vizinhos imediatos ficam guardados, só escondidos.
@@ -61,7 +65,7 @@ personagens, crimes e empresas da trama são fictícios.
 ## Arquivos
 
 - `js/nucleo.js` utilitários, entrada e som · `materiais.js` texturas e materiais · `mundo.js` mapa e clima ·
-  `posfx.js` acabamento da imagem · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` · `veiculos.js` · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
+  `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
   `icones.js` · `controles.js` (toque) · `interface.js` · `principal.js`
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
   os blocos de relevo (zoom 12, formato terrarium) em `osm/dem/{x}_{y}.png`, e depois
