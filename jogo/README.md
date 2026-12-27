@@ -48,6 +48,17 @@ eixo de trás segue o da frente. Respeita mão única, gira no anti-horário nas
 quem vem na via principal e a quem vem da direita, sinaliza antes de virar e só faz retorno em rua sem saída. O sentido das
 ruas fica em `data/sentidos.js`, gerado por `ferramentas/sentidos.py`; a rota do mapa também o respeita.
 
+## Serras e vegetação
+
+- As serras seguem o relevo real (AWS Terrain Tiles). `ferramentas/serras.py` devolve aos morros a altura que o alisamento
+  tirava, sem mexer no chão perto de rua, casa, açude ou lugar, e ajusta os cumes com altitude medida no OpenStreetMap.
+- `js/serras.js` desenha o mapa inteiro e mais 26 km em volta (Mata Grande, Água Branca, Inhapi e vizinhos): com tempo
+  limpo as serras aparecem no horizonte; chuva, poeira e neblina escondem.
+- São 23 serras e serrotes com nome (18 na área jogável) no mapa (▲). Dentro da área jogável, chegar ao alto mostra o nome e a altitude. Os nomes
+  vêm do OpenStreetMap e do cadastro de endereços; a altitude é a do modelo de relevo, aproximada. As de fora só se veem.
+- As margens das estradas têm capim, moitas, cactos, algarobas, juazeiros e umbuzeiros, sem invadir a pista. As plantas são
+  geradas no lugar: não é um levantamento planta por planta.
+
 ## Qualidade gráfica
 
 Em **Opções**:
@@ -105,6 +116,7 @@ personagens, crimes e empresas da trama são fictícios.
 - `js/nucleo.js` utilitários, entrada e som · `materiais.js` texturas e materiais · `mundo.js` mapa e clima ·
   `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `fisica.js` (pneus, marchas e colisões) · `movimento.js` (passada, equilíbrio e quedas das pessoas) · `visao.js` (frustum culling, occlusion culling e LOD) · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
   `icones.js` · `controles.js` (toque) · `interface.js` · `principal.js`
+- `serras.js` relevo distante e nomes dos cumes; `data/serras.js` e a altura dos morros em `data/mapa.js` vêm de `python3 serras.py <pasta com osm/> mapa.js serras.js`, depois do `gerar_mapa.py`.
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
   os blocos de relevo (zoom 12, formato terrarium) em `osm/dem/{x}_{y}.png`, e depois
   `python3 satelite.py` e `python3 gerar_mapa.py <pasta com osm/> mapa.js`. `lugares.txt` tem os pontos com nome.
