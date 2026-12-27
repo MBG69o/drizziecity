@@ -63,7 +63,7 @@ const Encaixe = (() => {
   const gira = (q, p0, s0, p1, s1) => { base(ma, p0, s0); base(mb, p1, s1); return q.setFromRotationMatrix(mb.multiply(ma.transpose())); };
   const mundo = (b, raiz, m) => { const L = []; for (let o = b; o && o !== raiz; o = o.parent) L.push(o); m.identity(); for (let i = L.length - 1; i >= 0; i--) { L[i].updateMatrix(); m.multiply(L[i].matrix); } return m; }, EX = new V3(1, 0, 0);
   return {
-    membro(p, u, l, f, alvo, polo, sinal) { // u, l, f: osso de cima, de baixo e ponta; alvo no espaço do corpo
+    mundo, membro(p, u, l, f, alvo, polo, sinal) { // u, l, f: osso de cima, de baixo e ponta; alvo no espaço do corpo
       const B = p.B; mundo(B[u].parent, p.m, mp).decompose(tm, qp, es); A.copy(B[u].position).applyMatrix4(mp); const L1 = B[l].position.length(), L2 = B[f].position.length(); n.copy(alvo).sub(A); const d = clamp(n.length(), Math.abs(L1 - L2) + .02, (L1 + L2) * .998); n.normalize(); k.copy(polo).addScaledVector(n, -polo.dot(n)).normalize(); const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)); cot.copy(n).multiplyScalar(a).addScaledVector(k, h); x.crossVectors(k, n).multiplyScalar(sinal);
       gira(q1, B[l].position, EX, cot, x); B[u].quaternion.copy(qp).invert().multiply(q1); tm.copy(n).multiplyScalar(d).sub(cot); gira(q2, B[f].position, EX, tm, x); B[l].quaternion.copy(q1).invert().multiply(q2); return q2;
     },

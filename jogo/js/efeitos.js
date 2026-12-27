@@ -1,11 +1,11 @@
 // Efeitos: relva e pedrinhas instanciadas na placa de vídeo, reflexo planar da água e correção de cor.
 'use strict';
-const ESTILOS = { sertao: 'Sertão', cinema: 'Cinema', natural: 'Natural', antigo: 'Filme antigo' };
+const ESTILOS = { sertao: 'Quente', cinema: 'Cinema', natural: 'Natural', antigo: 'Filme antigo' };
 const Fx = {
   relva: true, espelho: true, volume: true, brilho: true, estilo: 'sertao', eco: 0,
   ler() { try { const s = JSON.parse(localStorage.getItem('canapi_fx') || '{}'); for (const k of ['relva', 'espelho', 'volume', 'brilho']) if (typeof s[k] === 'boolean') this[k] = s[k]; if (ESTILOS[s.estilo]) this.estilo = s.estilo; } catch (e) { } },
   guardar() { try { const { relva, espelho, volume, brilho, estilo } = this; localStorage.setItem('canapi_fx', JSON.stringify({ relva, espelho, volume, brilho, estilo })); } catch (e) { } },
-  aplicar() { const q = Mundo.q; Pos.br = this.brilho; Pos.vo = this.volume && q > 0 && !this.eco; Relva.nivel(this.relva ? q : -1); Espelho.pode = this.espelho && q > 0 && !this.eco; if (!Espelho.pode) Espelho.soltar(); LUT.chave = ''; },
+  aplicar() { const q = Mundo.q; Pos.br = this.brilho; Pos.vo = this.volume && q > 0 && !this.eco; Relva.nivel(this.relva && (q || !cel0) ? q : -1); Espelho.pode = this.espelho && q > 0 && !this.eco; if (!Espelho.pode) Espelho.soltar(); LUT.chave = ''; },
   trocar(k) { this[k] = !this[k]; this.eco = 0; this.guardar(); this.aplicar(); }
 };
 function menuEfeitos() {

@@ -272,7 +272,7 @@ blds=separa(blds)
 # ---------- lugares ----------
 LUG=[l.strip().split('|') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'lugares.txt'),encoding='utf8') if l.strip() and l[0]!='#']
 DIM={'igreja':(13,26),'capela':(7,12),'escola':(26,18),'prefeitura':(20,15),'hospital':(28,18),'forum':(16,13),'camara':(14,12),'mercado':(24,18),'ginasio':(34,24),'delegacia':(14,11),'prf':(18,11),'posto':(24,20),'hotel':(14,13)}
-places=[];NOM={n:s for s,n in RAW if n}
+places=[];LG=[];NOM={n:s for s,n in RAW if n}
 def limpa(rc,marg=0):
     global blds
     nb=[]
@@ -283,7 +283,8 @@ def limpa(rc,marg=0):
         nb.append(b)
     blds=nb
 def livre(rc,f=.4):
-    return not any(FX[i].intersection(rc).area>f for i in ft.query(rc,predicate='intersects')) and not any(len(q)>5 and rc.distance(R_([q[2],q[3],q[5],q[6],q[4]]))<.6 for q in places)
+    X,Z=rc.centroid.x,rc.centroid.y
+    return not any(FX[i].intersection(rc).area>f for i in ft.query(rc,predicate='intersects')) and not any(len(q)>5 and abs(q[2]-X)<70 and abs(q[3]-Z)<70 and rc.distance(R_([q[2],q[3],q[5],q[6],q[4]]))<.6 for q in places)
 for it in LUG:
     nome,tipo,lo,la=it[:4]; x,zz=P((float(lo),float(la)))
     if not zone.contains(g.Point(x,zz)): print('fora',nome); continue
@@ -293,10 +294,18 @@ for it in LUG:
         limpa(R_(b)); places.append([nome,tipo,round(b[0],1),round(b[1],1),round(fa,3),round(b[2],1),round(b[3],1)]); continue
     if tipo in DIM:
         mw,md=DIM[tipo]; best=None
+        if tipo=='escola' and max(abs(x),abs(zz))>1300 and 'Fonseca' not in nome and 'Ananete' not in nome and 'Pastora' not in nome: mw,md=17,11 # escola de sitio e menor
+        if tipo=='mercado' or (tipo=='ginasio' and 'Jaburu' in nome): mw,md=16,13
         # 1) o predio verdadeiro que esta no ponto, se tiver tamanho para isso
-        cand=[s for n,s in NOM.items() if n==nome] or [RAW[i][0] for i in bt.query(g.Point(x,zz),predicate='dwithin',distance=32) if RAW[i][0].area>.42*mw*md]
-        for s in sorted(cand,key=lambda s:s.distance(g.Point(x,zz))-min(12,s.area/60)):
+        cand=[s for n,s in NOM.items() if n.replace('Municipal ','Presidente ')==nome] or [RAW[i][0] for i in bt.query(g.Point(x,zz),predicate='dwithin',distance=32) if RAW[i][0].area>.42*mw*md]
+        for s in sorted(cand,key=lambda s:s.distance(g.Point(x,zz))-min(4,s.area/90)):
             b=casa(s.minimum_rotated_rectangle,s.area); b[2]=min(max(b[2],mw*.72),mw*1.6); b[3]=min(max(b[3],md*.72),md*1.6)
+            # a frente e o lado mais perto do ponto do endereco (onde fica a porta)
+            fr=lambda k:math.hypot(b[0]+math.cos(b[4]+k*math.pi/2)*(b[2] if k%2 else b[3])/2-x,b[1]+math.sin(b[4]+k*math.pi/2)*(b[2] if k%2 else b[3])/2-zz)
+            k=min(range(4),key=fr)
+            if fr(k)<fr(0)-2.5:
+                b[4]+=k*math.pi/2
+                if k%2: b[2],b[3]=b[3],b[2]
             if not solta(b) or b[2]<mw*.6 or b[3]<md*.6 or not livre(R_(b)): continue
             best=(0,b[0],b[1],b[4],b[2],b[3]); break
         # 2) senao, o lote mais perto, de frente para a rua
@@ -318,9 +327,13 @@ for it in LUG:
             continue
         print('sem lote',nome)
     if tipo in('campo','cemiterio','praca','local'): places.append([nome,tipo,round(x,1),round(zz,1),0]); continue
-    c=[b for b in blds if b[5]<2 and math.hypot(b[0]-x,b[1]-zz)<300 and b[2]>3.9 and livre(R_(b))]
+    nota=lambda b:R_(b).distance(g.Point(x,zz))+.12*math.hypot(b[0]-x,b[1]-zz)
+    c=[]
+    for b in sorted([b for b in blds if b[5]<2 and math.hypot(b[0]-x,b[1]-zz)<300 and b[2]>3.9],key=nota)[:60]:
+        if livre(R_(b)): c=[b]; break
     if not c: print('sem casa',nome); places.append([nome,'local',round(x,1),round(zz,1),0]); continue
-    b=min(c,key=lambda b:math.hypot(b[0]-x,b[1]-zz)); b[5]=2; places.append([nome,tipo,round(b[0],1),round(b[1],1),round(b[4],3),round(b[2],1),round(b[3],1)])
+    b=c[0]; LG.append((round(math.hypot(b[0]-x,b[1]-zz)),nome)); b[5]=2; places.append([nome,tipo,round(b[0],1),round(b[1],1),round(b[4],3),round(b[2],1),round(b[3],1)])
+print('loja longe',sorted(LG)[-25:])
 OC=unary_union([R_([q[2],q[3],q[5],q[6],q[4]]).buffer(1.5) for q in places if len(q)>5])
 def area(nome,t,s):
     s=s.difference(OC).difference(unary_union([FX[i] for i in ft.query(s)]) if len(ft.query(s)) else g.Point(0,0)).difference(unary_union([R_(blds[i]) for i in STRtree([R_(b) for b in blds]).query(s)]) if t=='praca' else g.Point(0,0))
@@ -373,7 +386,7 @@ for i,p in enumerate(pt): # cada torre se liga a duas vizinhas em sentidos opost
 antenas=[[round(geo(r).x),round(geo(r).y)] for r in ap if r['class'] in('mobile_phone_tower','communication_tower') and zone.contains(geo(r).centroid)]
 print('torres',len(torres),'antenas',len(antenas))
 # ---------- locais ficticios da historia, em terreno livre ----------
-for nome,tipo,x,zz,w,d in [('Sítio da Vó Zefinha','sitio',-250,-1150,44,40),('Fazenda Boca da Noite','fazenda',2500,-1050,110,90),('Pista de Pouso da Fazenda','pista',2900,-1500,34,520),('Galpão da Água Boa','galpao',1950,560,60,46),('Parque de Vaquejada','vaquejada',-1700,-900,46,170)]:
+for nome,tipo,x,zz,w,d in [('Chácara da Helena','sitio',-250,-1150,44,40),('Sede do Grupo Krause','fazenda',2500,-1050,110,90),('Pista de Pouso','pista',2900,-1500,34,520),('Depósito Krause','galpao',1950,560,60,46),('Pista de Arrancada','arrancada',-1700,-900,46,170)]:
     best=None
     for dx in range(-700,701,50):
         for dz in range(-700,701,50):

@@ -101,7 +101,7 @@ const tecla = (...c) => c.some(k => In.k[k]), bateu = (...c) => c.some(k => In.h
 
 /* ---------- áudio sintetizado ---------- */
 const Som = {
-  ctx: null, vol: .7, est: 0, estacoes: ['Desligado', 'Rádio Sertão FM · baião', 'Piseiro 98', 'Viola & Cordel'],
+  ctx: null, vol: .7, est: 0, estacoes: ['Desligado', 'Canapi FM', 'Batida 98', 'Rádio Acústica'],
   iniciar() {
     if (this.ctx) { this.ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.ctx = new A(); this.m = c.createGain(); this.m.gain.value = this.vol; const k = c.createDynamicsCompressor(); this.m.connect(k); k.connect(c.destination);
     const b = this.ru = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -112,6 +112,7 @@ const Som = {
   setVol(v) { this.vol = v; if (this.m) this.m.gain.value = v; },
   motor(on, rpm, carga, tipo) { if (!this.ctx) return; const t = this.ctx.currentTime, b = tipo === 'moto' ? 70 : tipo === 'pesado' ? 32 : tipo === 'aviao' ? 85 : 46; this.mo.frequency.setTargetAtTime(b + rpm * b * 2.6, t, .05); this.mo2.frequency.setTargetAtTime((b + rpm * b * 2.6) * .5, t, .05); this.mf.frequency.setTargetAtTime(180 + rpm * 700 + carga * 400, t, .06); this.mg.gain.setTargetAtTime(on ? .05 + carga * .05 : 0, t, .08); },
   pneu(v) { if (!this.ctx) return; const c = this.ctx; if (!this.pg) { const s = c.createBufferSource(), f = this.pf = c.createBiquadFilter(), g = this.pg = c.createGain(); s.buffer = this.ru; s.loop = true; f.type = 'bandpass'; f.Q.value = 9; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(this.m); s.start(); } this.pf.frequency.setTargetAtTime(850 + v * 500, c.currentTime, .06); this.pg.gain.setTargetAtTime(v * .3, c.currentTime, .05); },
+  passada(f, duro) { if (!this.ctx) return; const t = this.ctx.currentTime; this.chi(t, .05 + f * .03, duro ? 900 : 420, 1.1, .05 + f * .12, 0, duro ? 'bandpass' : 'lowpass'); },
   vento(v) { if (this.ctx) this.vg.gain.setTargetAtTime(v, this.ctx.currentTime, .4); },
   sirene(v, t) { if (!this.ctx) return; this.si.frequency.value = 650 + 350 * Math.sin(t * 5); this.sg.gain.setTargetAtTime(v * .07, this.ctx.currentTime, .1); },
   nota(f, t, d, tipo = 'triangle', v = .2, dst) { if (!this.ctx) return; const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.setTargetAtTime(0, t + d * .7, d * .15 + .01); o.connect(g); g.connect(dst || this.m); o.start(t); o.stop(t + d + .3); return o; },

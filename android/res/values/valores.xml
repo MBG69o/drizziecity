@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nome">Canapi: Sertão Aberto</string>
+    <string name="nome">Canapi: Mundo Aberto</string>
     <color name="fundo">#1d1611</color>
     <color name="ceu">#b5482a</color>
     <style name="Jogo" parent="@android:style/Theme.Material.NoActionBar">

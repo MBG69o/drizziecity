@@ -1,4 +1,4 @@
-# Canapi: Sertão Aberto
+# Canapi: Mundo Aberto
 
 Jogo 3D de mundo aberto no navegador, passado no município de Canapi (AL) em escala 1:1.
 
@@ -26,17 +26,27 @@ alavanca até o fim corre; arrastar o dedo no botão de atacar vira a câmera; t
 
 Em **Opções**:
 
-- **Qualidade gráfica**: Leve (720 linhas), HD+ (900) e Full HD (1080). O computador começa em HD+ e o celular em Leve.
+- **Qualidade gráfica**: Leve, HD+ e Full HD. No computador são 720, 900 e 1080 linhas; no celular, 540, 720 e 1080.
+  O computador começa em HD+ e o celular em Leve, que desenha direto na tela, sem os efeitos pesados.
 - **Limite de quadros**: 30, 60, 90 ou 120 por segundo. 120 só aparece em tela de 120 Hz ou mais.
-- **Resolução automática**: quando o aparelho não acompanha, a imagem perde um pouco de nitidez em vez de travar.
+- **Resolução automática**: quando o aparelho não acompanha, a imagem perde um pouco de nitidez em vez de travar. Se ainda
+  não bastar, o jogo baixa a qualidade sozinho e avisa.
 - **Mostrar fps**.
 - **Efeitos visuais**: liga e desliga, um a um, o capim procedural, os reflexos planares, a luz volumétrica e o brilho, e
   escolhe o estilo de cor. Reflexos e luz volumétrica só existem de HD+ para cima e pausam sozinhos quando o fps cai.
 
 Os reflexos aparecem nos açudes e no chão molhado. Capim e pedras são criados na própria placa de vídeo, em volta da câmera.
 
-O mundo é montado em blocos de 240 m só para onde a câmera olha. O bloco fora da vista some na hora; o que passa 6 segundos
+O mundo é montado em blocos de 240 m só para onde a câmera olha. O bloco fora da vista some na hora; o que passa 15 segundos
 para trás é apagado da memória e refeito quando o jogador se vira. Os vizinhos imediatos ficam guardados, só escondidos.
+
+O que não aparece também não é desenhado (`js/visao.js`):
+
+- **Frustum culling**: cada pedaço de 80 m de casas é testado contra o campo de visão da câmera.
+- **Occlusion culling**: as paredes das casas próximas formam um horizonte, e o que fica todo atrás dele (casas, placas,
+  carros e pessoas) não é desenhado.
+- **LOD**: casa completa, casa sem miudezas e caixa colorida, conforme a distância; carros, pessoas e plantas também têm
+  versões simples para longe. As distâncias crescem com a qualidade gráfica.
 
 ## Trocar o herói por um modelo seu
 
@@ -48,24 +58,26 @@ para trás é apagado da memória e refeito quando o jogador se vira. Os vizinho
 ## O que tem
 
 - 12 missões principais, 14 secundárias e 3 bicos (mototáxi, carro-pipa, ambulância).
-- 17 eventos aleatórios: queda de avião, meteoro, boiada, apagão, assalto, incêndio, disco voador e outros.
-- 14 segredos, 20 cordéis colecionáveis e códigos digitados durante o jogo.
+- 16 eventos aleatórios: queda de avião, meteoro, boiada, apagão, assalto, incêndio, disco voador e outros.
+- 12 segredos, 20 cartões-postais colecionáveis e códigos digitados durante o jogo.
 - 20 tipos de veículo e montaria, trânsito, pedestres, animais, polícia, lojas, dia e noite, chuva e poeira.
 
 ## O que é real e o que é inventado
 
 Ruas, contornos das construções, endereços, nomes de rua, sítios, povoados, açudes, torres de energia e relevo vêm de
 dados abertos; cor do chão, mata e parte da água vêm de imagens de satélite de 2026. O eixo e a largura das ruas seguem o
-vão real entre as casas, e nenhuma construção invade pista ou calçada. São aproximados: as fachadas, as casas
-postas só pelo endereço (sem contorno mapeado), algumas ruas traçadas sobre o satélite, os nomes "Ginásio de Esportes" e
-"Quadra Coberta da Avenida" (o telhado é visto do alto, o nome é dedução) e algumas capelas. O Sítio da Vó Zefinha, a Fazenda Boca da Noite, a Pista
-de Pouso, o Galpão da Água Boa e o Parque de Vaquejada foram criados para a história. Todos os
+vão real entre as casas, e nenhuma construção invade pista ou calçada. Escolas, igrejas, postos de saúde,
+repartições e comércios ficam no ponto registrado pelo Cadastro Nacional de Endereços do IBGE (Censo 2022). São aproximados:
+as fachadas, as casas postas só pelo endereço (sem contorno mapeado), algumas ruas traçadas sobre o satélite e o corpo da
+Igreja Matriz (o endereço é certo, mas o contorno do prédio não está mapeado). Negócios abertos, fechados ou mudados depois do Censo podem
+estar diferentes. A Chácara da Helena, a Sede do Grupo Krause, a Pista de Pouso, o Depósito Krause e a Pista de Arrancada
+foram criados para a história e aparecem em roxo no mapa. Todos os
 personagens, crimes e empresas da trama são fictícios.
 
 ## Arquivos
 
 - `js/nucleo.js` utilitários, entrada e som · `materiais.js` texturas e materiais · `mundo.js` mapa e clima ·
-  `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `fisica.js` (pneus, marchas e colisões) · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
+  `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `fisica.js` (pneus, marchas e colisões) · `movimento.js` (passada, equilíbrio e quedas das pessoas) · `visao.js` (frustum culling, occlusion culling e LOD) · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
   `icones.js` · `controles.js` (toque) · `interface.js` · `principal.js`
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
   os blocos de relevo (zoom 12, formato terrarium) em `osm/dem/{x}_{y}.png`, e depois
@@ -76,7 +88,7 @@ personagens, crimes e empresas da trama são fictícios.
 ## Créditos
 
 - Ruas, construções e lugares: Overture Maps Foundation e © colaboradores do OpenStreetMap, licença ODbL.
-- Endereços: OpenAddresses, pelo Overture Maps. Satélite: contém dados Copernicus Sentinel de 2026 modificados.
+- Endereços: OpenAddresses, pelo Overture Maps, e Cadastro Nacional de Endereços para Fins Estatísticos (CNEFE), IBGE, Censo 2022. Satélite: contém dados Copernicus Sentinel de 2026 modificados.
 - Relevo: Terrain Tiles (Mapzen/AWS Open Data).
 - Motor 3D: three.js r159, licença MIT (`vendor/three-LICENSE.txt`). `vendor/GLTFLoader.js` vem do mesmo projeto.
 - Pessoas e roupas: MakeHuman, CC0 (MakeHuman Team, Data Collection AB, Joel Palmius, Jonas Hauquier) e pacotes da

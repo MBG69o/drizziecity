@@ -1,96 +1,351 @@
-# nome|tipo|lon|lat[|largura|fundo|rumo da frente em graus]  (lugares publicos e comercios dos dados abertos; sem telefones, e-mails ou nomes de particulares)
-Igreja Matriz de São José|igreja|-37.6044|-9.1177|10|22|14
-Prefeitura Municipal de Canapi|prefeitura|-37.6051|-9.1179
-Câmara Municipal de Vereadores|camara|-37.6054|-9.1163
-Fórum de Canapi|forum|-37.6055|-9.1170
-Delegacia de Canapi|delegacia|-37.6027|-9.1176
-Centro de Saúde de Canapi|hospital|-37.6066|-9.1167
-Escola Estadual Luiz Bastos|escola|-37.6030|-9.1177
-Escola Presidente Tancredo Neves|escola|-37.61277|-9.11468
-Escola Presidente Médici|escola|-37.6101|-9.1164
-Escola João Vieira Maciel|escola|-37.5968|-9.1212
-Igreja Batista em Canapi|capela|-37.6007|-9.1170
-Primeira Igreja Batista|capela|-37.6068|-9.1164
-Assembleia de Deus|capela|-37.6015|-9.1180
-Capela de São José|capela|-37.6153|-9.1145
-Posto Petrobras|posto|-37.5993|-9.1184
-Posto Kelly Bezerra|posto|-37.6025|-9.1167
-Mercado Público|mercado|-37.6046|-9.1160
-Hotel e Pousada Sol Nascente|hotel|-37.6055|-9.1159
-Banco do Brasil|banco|-37.6056|-9.1172
-Secretaria de Saúde|saude|-37.6018|-9.1176
-Secretaria de Educação|saude|-37.6100|-9.1163
-Conselho Tutelar|saude|-37.6037|-9.1159
-Sindicato dos Trabalhadores Rurais|saude|-37.6040|-9.1162
-Farmácia do Trabalhador do Sertão|farmacia|-37.6044|-9.1166
-Rede Bem Canapi|farmacia|-37.6036|-9.1134
-Mercado Gmax|loja|-37.6049|-9.1165
-Papelaria Master|loja|-37.6047|-9.1163
-Van Ferragens|loja|-37.6043|-9.1155
-Correia Móveis e Eletros|loja|-37.6020|-9.1176
-Tiago Modas|roupa|-37.6038|-9.1176
-Flaviane Moda e Acessórios|roupa|-37.6058|-9.1173
-JM Imports|roupa|-37.6018|-9.1178
-DUAL Eletrônicos|loja|-37.6041|-9.1176
-Ótica Blue|loja|-37.6044|-9.1167
-Vera Fios e Formas|barbearia|-37.5992|-9.1181
-Barbershop Canapi|barbearia|-37.6038|-9.1180
-JC Informática|loja|-37.6035|-9.1181
-Pizzaria Pai e Filho|comida|-37.6035|-9.1182
-Conveniência São Paulo|comida|-37.6020|-9.1178
-Restaurante Bode e Boi|comida|-37.6067|-9.1170
-Van Churrascaria e Pousada|comida|-37.6122|-9.1153
-Arena Sport Bar|bar|-37.6130|-9.1155
-Club Brandão Lima|bar|-37.5905|-9.1225
-Academia Coliseum Gym|academia|-37.6061|-9.1173
-Revenda Ultragaz|loja|-37.6073|-9.1170
-Oficina da Rosinha|oficina|-37.5990|-9.1193
-Loja de Armas Pau-Ferro|armas|-37.6028|-9.1160
-Bar do Cordel|bar|-37.6050|-9.1155
-Ponto do Mototáxi|loja|-37.6036|-9.1174
-Escola José Fonseca Lins|escola|-37.5166|-9.1917
-Igreja do Carié|igreja|-37.5131|-9.1905
-Polícia Rodoviária Federal|prf|-37.5146|-9.1928
-Churrascaria Paraíso|comida|-37.5119|-9.1924
-Restaurante do Baiano|comida|-37.5114|-9.1917
-Ótica Brasil|loja|-37.5125|-9.1908
-Posto do Carié|posto|-37.5100|-9.1928
+# nome|tipo|lon|lat[|largura|fundo|rumo da frente em graus]  (lugares publicos e comercios; posicoes do Cadastro Nacional de Enderecos do IBGE, Censo 2022, e do Overture; sem telefones, e-mails ou nomes de particulares)
+Igreja Matriz de São José|igreja|-37.602462|-9.117672|13|26|104
+Capela da Avenida|capela|-37.601398|-9.118278|7|8|104
+Prefeitura Municipal de Canapi|prefeitura|-37.605019|-9.117762
+Câmara Municipal de Vereadores|camara|-37.605473|-9.11627
+Fórum da Comarca de Canapi|forum|-37.604054|-9.117979
+Delegacia de Polícia|delegacia|-37.61116|-9.116026
+Polícia Militar|delegacia|-37.609695|-9.116397
+Guarda Municipal|saude|-37.605683|-9.116822
+Unidade de Saúde Municipal|hospital|-37.605637|-9.116903
+Escola Estadual Luiz Bastos|escola|-37.602953|-9.117744
+Escola Presidente Tancredo Neves|escola|-37.613207|-9.114896
+Escola João Vieira Maciel|escola|-37.595757|-9.119344
+Creche Menino Jesus|escola|-37.599869|-9.116225
+Centro Educativo Amigos para Sempre|escola|-37.596921|-9.120773
+UBS Vereador Saulo Barbosa de Souza|saude|-37.595548|-9.119444
+Academia da Saúde|saude|-37.602144|-9.118115
+Mercado Público|mercado|-37.60279|-9.117798
+Açougue Municipal|loja|-37.60541|-9.115755
+Banco do Brasil|banco|-37.605555|-9.116659
+Bradesco|banco|-37.604364|-9.115619
+Correios|banco|-37.604609|-9.117292
+Lotérica Cintra|banco|-37.603272|-9.117681
+Previdência Social|saude|-37.604545|-9.117437
+CRAS|saude|-37.604455|-9.11788
+CREAS|saude|-37.601416|-9.11882
+Cadastro Único|saude|-37.604755|-9.117825
+CAPS|saude|-37.598668|-9.118847
+Centro Odontológico|saude|-37.604282|-9.117925
+Conselho Tutelar|saude|-37.606365|-9.117039
+Assistência Social|saude|-37.606711|-9.116596
+Farmácia Municipal|farmacia|-37.605665|-9.11675
+Secretaria de Educação|saude|-37.610041|-9.116361
+Secretaria de Saúde|saude|-37.599878|-9.118766
+Secretaria de Transportes|saude|-37.59794|-9.121659
+Secretaria de Agricultura|saude|-37.603645|-9.117636
+Secretaria do Meio Ambiente|saude|-37.602044|-9.118467
+Secretaria de Urbanização|saude|-37.603781|-9.116569
+Cartório de Registros|saude|-37.605455|-9.116099
+Junta de Serviço Militar|saude|-37.606311|-9.117093
+Casal|saude|-37.612697|-9.115285
+Emater|saude|-37.611223|-9.115945
+Biblioteca Sesi|saude|-37.596048|-9.11995
+Escola de Música|saude|-37.600761|-9.115791
+Centro Comunitário|saude|-37.604263|-9.11448
+Fisioterapia Municipal|saude|-37.602489|-9.116786
+Garagem da Prefeitura|loja|-37.6045|-9.114742
+Ginásio de Esportes|ginasio|-37.613507|-9.115023
+Clube Municipal|bar|-37.600415|-9.117147
+Sindicato dos Trabalhadores Rurais|saude|-37.600988|-9.117039
+Sindicato dos Servidores Públicos|saude|-37.607284|-9.117093
+Rádio|saude|-37.611533|-9.115059
+Igreja Adventista do Sétimo Dia|capela|-37.603972|-9.115375
+Igreja Batista|capela|-37.606656|-9.116325
+Igreja Congregação Cristã no Brasil|capela|-37.600997|-9.116768
+Igreja de Cristo|capela|-37.611351|-9.115755
+Assembleia de Deus|capela|-37.601534|-9.117907
+Assembleia de Deus Belém|capela|-37.602853|-9.116026
+Igreja Maranata|capela|-37.606192|-9.11618
+Igreja Mundial|capela|-37.604609|-9.115692
+Igreja O Brasil para Cristo|capela|-37.607521|-9.117021
+Igreja Pentecostal Deus é Conosco|capela|-37.602398|-9.11637
+Deus é Conosco Deodoro|capela|-37.599141|-9.117672
+Casa de Israel|capela|-37.600606|-9.118712
+Testemunhas de Jeová|capela|-37.60158|-9.117012
+Casa de Adoração|capela|-37.605756|-9.117473
+Igreja do Mutirão|capela|-37.596594|-9.120773
+Capela de São José|capela|-37.613789|-9.115222
+Posto São Paulo|posto|-37.598941|-9.118323
+Posto São Pedro|posto|-37.609586|-9.116496
+Auto Posto Van|posto|-37.612224|-9.115439
+Hotel e Pousada Sol Nascente|hotel|-37.605292|-9.115692
+Churrascaria e Pousada Sol Nascente|hotel|-37.613835|-9.114932
+Van Churrascaria e Pousada|hotel|-37.612306|-9.115393
+Farmácia Central|farmacia|-37.604482|-9.116677
+Farmácia Correia|farmacia|-37.603972|-9.118024
+Farmácia Farias|farmacia|-37.605182|-9.117428
+Farmácia Nova Vida|farmacia|-37.605091|-9.117681
+Rede Bem Drogarias|farmacia|-37.604573|-9.117111
+Gmax Supermercado|loja|-37.603463|-9.117618
+Gmax Atacadista|loja|-37.609549|-9.11693
+Mercado Gmax|loja|-37.605383|-9.116325
+Mega Mercado|loja|-37.599396|-9.118404
+Mercado Brandão|loja|-37.6048|-9.117744
+Mercado Interaminense|loja|-37.606684|-9.117238
+Mercado Alves|loja|-37.596667|-9.120574
+Mercadinho JE Barateiro|loja|-37.604618|-9.115475
+Mercadinho JM|loja|-37.601716|-9.117916
+Mercadinho Cruz|loja|-37.605037|-9.115981
+Mercadinho Pai, Mãe e Filho|loja|-37.600206|-9.116243
+Comercial Brandão|loja|-37.604582|-9.117229
+Comercial Dois Irmãos|loja|-37.604136|-9.117961
+Central de Bebidas|loja|-37.598377|-9.118775
+Adega Central|bar|-37.604627|-9.116777
+Van Ferragens|loja|-37.604473|-9.115719
+Agro Van|loja|-37.605464|-9.116288
+Casa da Ração|loja|-37.605601|-9.117328
+Casa do Criador|loja|-37.604564|-9.117274
+Cerealista Bom Preço|loja|-37.604564|-9.115104
+Casa Petrônio|loja|-37.6049|-9.117247
+Casa Machado|loja|-37.604545|-9.116858
+Correia Móveis e Eletros|loja|-37.60389|-9.118024
+AMC Móveis e Estofados|loja|-37.604582|-9.115312
+Império da Moda|roupa|-37.604482|-9.116062
+Tiago Modas|roupa|-37.603745|-9.117654
+Flaviane Moda e Acessórios|roupa|-37.605746|-9.11722
+D&L Moda e Acessórios|roupa|-37.607157|-9.116948
+RO Modas e Confecções|roupa|-37.605583|-9.116614
+Denilson Confecções|roupa|-37.604573|-9.117473
+ML Confecções|roupa|-37.599633|-9.118332
+Loja Moda Pés|roupa|-37.604455|-9.117491
+Loja Red Fit|roupa|-37.603772|-9.117645
+Loja Novo Mundo|loja|-37.603399|-9.117753
+Loja R3|loja|-37.607921|-9.116704
+Lojão do Caruaru|roupa|-37.604755|-9.116677
+Bazar do Brás|roupa|-37.604473|-9.116325
+Cantinho do Bebê|roupa|-37.604|-9.117563
+Balão Mágico Kids|roupa|-37.607766|-9.116759
+Big Variedades|loja|-37.604818|-9.117111
+Black Variedades|loja|-37.603599|-9.118214
+Planeta Shop|loja|-37.6046|-9.117012
+Kinway Presentes|loja|-37.604473|-9.116741
+DM Cosméticos e Presentes|loja|-37.603153|-9.117346
+Mary Makeup|loja|-37.60379|-9.117672
+My Zone|loja|-37.604145|-9.117572
+JM Imports|loja|-37.601707|-9.117771
+JC Informática|loja|-37.603508|-9.118142
+DUAL Eletrônicos|loja|-37.604136|-9.117618
+Eletrônica Real|loja|-37.610232|-9.117862
+Link Internet|loja|-37.604391|-9.117482
+ESM Net|loja|-37.605592|-9.116795
+Segline|loja|-37.605692|-9.116849
+AF Games|loja|-37.59643|-9.119381
+Gama Plásticos|loja|-37.604|-9.117581
+Papelaria Master|loja|-37.6046|-9.116307
+Ótica Blue|loja|-37.604455|-9.116569
+Ótica Brasil Centro|loja|-37.605628|-9.117328
+Ótica Líder|loja|-37.604891|-9.117419
+Relojoaria WB|loja|-37.604445|-9.116008
+CM Refrigeração|loja|-37.611415|-9.115854
+Vidraçaria Barbosa|loja|-37.600033|-9.117138
+Serralharia Barbosa|oficina|-37.59996|-9.11675
+Madeireira Queiroz|loja|-37.607703|-9.116695
+Marcenaria Nunes|loja|-37.610869|-9.117825
+Depósito Ultragaz|loja|-37.607985|-9.116903
+Super Gás|loja|-37.60168|-9.111641
+Funerária Santo Antônio|loja|-37.604282|-9.116505
+Van Turismo|loja|-37.605383|-9.115511
+Laboratório Santa Joana|saude|-37.604263|-9.117925
+Laboratório Kelly Bezerra|saude|-37.605528|-9.117563
+Clínica Veterinária Ciavet|saude|-37.604664|-9.115909
+Consultórios Integrados|saude|-37.604163|-9.116524
+Studio de Pilates|academia|-37.604837|-9.117021
+TB Fitness|academia|-37.601652|-9.117753
+Ritmus Academy|academia|-37.603063|-9.118232
+Academia|academia|-37.607047|-9.116948
+Barbershop Canapi|barbearia|-37.60369|-9.118015
+Barbearia São José|barbearia|-37.601498|-9.117301
+Alves Barber Shop|barbearia|-37.611314|-9.118938
+Salão Rekint|barbearia|-37.605392|-9.117663
+Salão Adlux|barbearia|-37.603081|-9.116695
+Padaria Elshaddai|comida|-37.604755|-9.117509
+Padaria Atrevida|comida|-37.606502|-9.117202
+Padaria Sabor do Sertão|comida|-37.60965|-9.116424
+Panificadora Novo Sabor|comida|-37.601561|-9.116985
+Panificadora Rodrigues|comida|-37.603235|-9.116614
+Pizzaria Pai e Filho|comida|-37.603454|-9.118142
+Pizzaria|comida|-37.607066|-9.116985
+Restaurante Bode e Boi na Brasa|comida|-37.606611|-9.117003
+Restaurante Martins Refeições|comida|-37.604364|-9.115918
+Açaí Expresso|comida|-37.605383|-9.117455
+Caldo de Cana Brandão|comida|-37.604473|-9.116569
+Casa do Bolo|comida|-37.604582|-9.116695
+Meu Doce Sonho|comida|-37.604737|-9.116578
+Naturelle Alimentos Saudáveis|comida|-37.604373|-9.116514
+Frangão|comida|-37.603845|-9.114751
+Frigorífico São José|loja|-37.602962|-9.118241
+Frigorífico Cintra|loja|-37.605055|-9.117446
+Frigorífico Santo Expedito|loja|-37.601552|-9.116379
+Avícola Costa|loja|-37.604227|-9.116496
+Avícola Florindo|loja|-37.603317|-9.117681
+RM Bar e Petiscaria|bar|-37.60551|-9.11741
+Bar do Palmeirense|bar|-37.603572|-9.114028
+Bar Arena Bate Bola|bar|-37.614508|-9.114778
+Club Brandão Lima|bar|-37.595629|-9.123693
+Auto Peças Central|oficina|-37.605009|-9.117473
+Auto Peças Sertão|oficina|-37.601161|-9.1158
+Araújo Auto Center|oficina|-37.611733|-9.115556
+Mega Motos|oficina|-37.599296|-9.118106
+Machado Motocicletas|oficina|-37.604573|-9.116958
+Bike Moto|oficina|-37.60551|-9.116216
+Ciclo Bike Motos|oficina|-37.605473|-9.116026
+Oficina Mecânica|oficina|-37.60248|-9.117039
+Oficina Pai e Filho|oficina|-37.596503|-9.119263
+Oficina de Motos|oficina|-37.605055|-9.115086
+Mecânica|oficina|-37.603545|-9.115339
+Borracharia Canapi|oficina|-37.598159|-9.118865
+Borracharia|oficina|-37.598404|-9.117491
+Lava Jato Alencar|oficina|-37.596994|-9.122093
+Lava Jato|oficina|-37.599896|-9.117175
+Associação do Riacho Salgado|saude|-37.638026|-9.114652
+Escola José Fonseca Lins|escola|-37.51684|-9.19156
+Creche Vovó Júlia|escola|-37.51604|-9.191587
+Igreja do Carié|igreja|-37.512482|-9.191044
+Posto de Saúde Nossa Senhora Aparecida|saude|-37.516194|-9.191261
+Assembleia de Deus do Carié|capela|-37.514484|-9.191695
+Assembleia de Deus Belém do Carié|capela|-37.514102|-9.19108
+Mercado de Carne|mercado|-37.515394|-9.191885
+Comercial Carié|loja|-37.513383|-9.192193
+Churrascaria do Baiano|comida|-37.511208|-9.191994
+Lanchonete Carié|comida|-37.513556|-9.19259
+Padaria do Carié|comida|-37.516931|-9.191442
+Pai e Filho Materiais de Construção|loja|-37.513774|-9.1909
+JKL Mercadinho|loja|-37.513856|-9.191533
+Mercadinho Pereira|loja|-37.514284|-9.191578
+JF Móveis e Variedades|loja|-37.512355|-9.19193
+Farmácia São Rafael|farmacia|-37.516385|-9.192428
+Hortifruti Sacola Cheia|loja|-37.516049|-9.192889
+Academia do Carié|academia|-37.514156|-9.190981
+Borracharia do Carié|oficina|-37.512246|-9.192364
+Oficina do Carié|oficina|-37.516185|-9.192482
+Posto do Carié|posto|-37.519096|-9.189652
+Posto Kelly Bezerra Carié|posto|-37.520216|-9.194797
+Escola Divina Pastora|escola|-37.423958|-9.159896
+Creche Divina Pastora|escola|-37.425568|-9.161316
+Igreja Divina Pastora|igreja|-37.423339|-9.160393
+Igreja Batista do Capiá|capela|-37.423867|-9.159842
+Assembleia de Deus do Capiá|capela|-37.424659|-9.161451
+Mercado Público do Capiá|mercado|-37.423085|-9.160276
+Posto de Saúde do Capiá|saude|-37.424932|-9.162021
+Tiago Supermercado|loja|-37.424213|-9.160854
+Mercadinho Central|loja|-37.423903|-9.159878
+Avícola Iris|loja|-37.424095|-9.160692
+JH Construções|loja|-37.424932|-9.162129
+Discoclub Capiá|bar|-37.424477|-9.161343
+Silvânio Motos|oficina|-37.423285|-9.159905
+Escola Ananete Cavalcante Gomes|escola|-37.502902|-8.995475
+Creche de Forquilha|escola|-37.4998|-8.992798
+Igreja de Forquilha|igreja|-37.501656|-8.993558
+Igreja Brasil para Cristo Forquilha|capela|-37.501983|-8.99354
+Posto de Saúde Pedro Alves de Melo|saude|-37.501847|-8.992455
+Ginásio de Forquilha|ginasio|-37.499508|-8.992608
+Mercadinho Padre Cícero|loja|-37.502247|-8.993974
+Padaria de Forquilha|comida|-37.502456|-8.993621
+Borracharia de Forquilha|oficina|-37.502793|-8.993558
+Escola Alto de Negras|escola|-37.48527|-8.995918
+Igreja Batista de Negras|capela|-37.484879|-8.99533
+Escola João Paulo II|escola|-37.527185|-9.032319
+Igreja Católica da Fumaça|igreja|-37.526939|-9.031885
+O Brasil para Cristo Fumaça|capela|-37.526693|-9.032202
+Posto de Saúde da Fumaça|saude|-37.527012|-9.031822
+Capela Santa Rita|capela|-37.440717|-9.035475
+Associação Comunitária|saude|-37.440799|-9.035357
+Posto de Saúde da Queimada Redonda|saude|-37.442827|-9.040529
+Igreja São Sebastião|capela|-37.433538|-9.029507
+Escola Jaburu|escola|-37.583638|-9.059742
+Igreja Católica do Jaburu|igreja|-37.583847|-9.059326
+Assembleia de Deus do Jaburu|capela|-37.584384|-9.059842
+Quadra do Jaburu|ginasio|-37.583766|-9.059652
+Padaria Santa Clara|comida|-37.583766|-9.059733
+Escola João Batista Figueiredo|escola|-37.557554|-9.065891
+Igreja Santo Antônio|capela|-37.559938|-9.066252
+Capela Nossa Senhora Aparecida|capela|-37.558482|-9.063802
+Posto de Saúde das Areias|saude|-37.557436|-9.065873
+Escola Santa Cruz|escola|-37.50837|-9.111822
+Igreja Católica do Barro Branco|igreja|-37.508515|-9.111478
+Posto de Saúde Quixabeira|saude|-37.508324|-9.111632
+Creche Tia Toinha|escola|-37.509016|-9.110023
+Escola Municipal São José|escola|-37.504922|-9.140077
+Capela da Queimada dos Birotas|capela|-37.504649|-9.139833
+Posto de Saúde dos Birotas|saude|-37.504485|-9.140059
+Mercadinho Ferreira|loja|-37.504294|-9.139751
+Escola Lamenha Filho|escola|-37.618256|-9.160954
+Posto de Saúde de Cachoeira Velha|saude|-37.630329|-9.179824
+Escola Almirante Benjamin Sodré|escola|-37.658051|-9.162455
+Igreja Padre Cícero|capela|-37.658006|-9.162355
+Escola Médici Lagoa do Couro|escola|-37.634342|-9.125791
+Escola Padre Cícero|escola|-37.624079|-9.185312
+Igreja do Mulungu|capela|-37.623733|-9.185375
+Escola José Justino Alves|escola|-37.660244|-9.184561
+Escola do Campo Grande|escola|-37.588633|-9.186099
+Igreja do Campo Grande|capela|-37.588487|-9.186216
+Escola do Viveiro|escola|-37.593173|-9.084137
+Igreja Perpétuo Socorro|capela|-37.596385|-9.086641
+Escola do Riacho do Maurício|escola|-37.530542|-8.994155
+Congregação Cristã do Riacho do Maurício|capela|-37.530442|-8.995258
+Posto de Saúde Lucinda|saude|-37.530305|-8.994417
+Escola Dom João XXIII|escola|-37.519642|-9.110059
+Escola Luiz Leôncio|escola|-37.492621|-9.077392
+Posto de Saúde do Miró|saude|-37.492667|-9.077301
+Escola Marina Duarte|escola|-37.449396|-9.149489
+Escola Marcos Fernandes da Costa|escola|-37.576933|-9.103929
+Escola Poço do Boi|escola|-37.464918|-9.125782
+Escola Aurélio Buarque de Holanda|escola|-37.448295|-9.112446
+Escola Cecília Meireles|escola|-37.517868|-8.988259
+Igreja Santa Terezinha do Albino|capela|-37.519579|-8.988042
+Escola Jaime de Altavila|escola|-37.542442|-9.123657
+Posto de Saúde da Impoeira|saude|-37.549111|-9.129751
+Igreja da Impoeira|capela|-37.549329|-9.129715
+Escola José Divo Alves|escola|-37.553396|-9.114245
+Capela do Riacho do Olho d'Água|capela|-37.562149|-9.114941
+Escola Maria Eleuza da Costa|escola|-37.530378|-9.053965
+Igreja São Sebastião da Cachoeira Grande|capela|-37.531961|-9.059616
+Posto de Saúde da Cachoeira Grande|saude|-37.528959|-9.047428
+Escola São Judas Tadeu|escola|-37.462916|-9.079914
+Igreja São Sebastião da Capoeira|capela|-37.46328|-9.080529
+Posto de Saúde da Capoeira|saude|-37.463289|-9.080674
+Creche da Samambaia|escola|-37.490165|-9.150131
+Capela da Samambaia|capela|-37.489127|-9.152147
+UBS da Samambaia|saude|-37.485279|-9.156279
+Escola da Várzea Vermelha|escola|-37.494004|-9.029335
+Capela de São João|capela|-37.4886|-9.034218
+Capela da Várzea do Anjo|capela|-37.490656|-9.042382
+Igreja Santa Terezinha|capela|-37.55144|-9.089724
+Posto de Saúde do Topete|saude|-37.64667|-9.130014
+Igreja do Topete|capela|-37.648034|-9.129896
+Igreja da Cacimba das Cabras|capela|-37.617383|-9.120972
+Posto de Saúde de Lajes|saude|-37.475799|-9.134127
+Escola do Castanho|escola|-37.613798|-9.245909
+Capela do Castanho|capela|-37.584248|-9.285927
+Igreja do Chico Preto|capela|-37.570018|-9.18203
+Parque de Vaquejada|local|-37.660999|-9.167084
 Posto BR (BR-316)|posto|-37.5362|-9.1690
-Igrejinha do Capiá|igreja|-37.4246|-9.1606
+Polícia Rodoviária Federal|prf|-37.5146|-9.1928
+Restaurante do Baiano|comida|-37.5114|-9.1917
+Posto Timóteo|posto|-37.5203|-9.1949
+Posto Kelly Bezerra (BR-316)|posto|-37.5519|-9.1502
 Pousada Três Amores|hotel|-37.4252|-9.1614
 Rancho Capiá / Parque Divina Pastora|local|-37.4241|-9.1590
-Escola Ananete Cavalcante Gomes|escola|-37.5032|-8.9956
-Igreja de Promissão|capela|-37.6868|-9.1805
-Capela da Queimada dos Birotas|capela|-37.5045|-9.1399
-Capela de Pé de Pedra|capela|-37.5946|-9.0180
-Capela de Tanquinho|capela|-37.5856|-9.2152
-Capela da Volta|capela|-37.6074|-9.2247
-Posto São Paulo|posto|-37.5985|-9.1185
-Buffet Júnior Leôncio|comida|-37.6036|-9.1181
-Gráfica Mania|loja|-37.6056|-9.1165
-Zona Red Fitness|academia|-37.6070|-9.1169
-Sindscan|saude|-37.6071|-9.1168
-Jocum Ymbu|capela|-37.6107|-9.1158
-Instituto Alagoano de Primeiros Socorros|saude|-37.5991|-9.1170
-Unidade de Saúde do Mutirão|saude|-37.5970|-9.1208
-Ginásio de Esportes|ginasio|-37.61362|-9.11482
-Quadra Coberta da Avenida|ginasio|-37.60090|-9.11839|30|18|12
-Posto de Saúde Quixabeira|saude|-37.5617|-9.1543
-Posto Kelly Bezerra (BR-316)|posto|-37.5519|-9.1502
-Posto Timóteo|posto|-37.5203|-9.1949
-Posto Kelly Bezerra Carié|posto|-37.5192|-9.1901
-Escola João Paulo II|escola|-37.5272|-9.0322
-Escola Manoel Rodrigues Gomes|escola|-37.4425|-9.0414
-Escola Divina Pastora|escola|-37.4239|-9.1606
-Escola Afrânio Salgado Lages|escola|-37.6557|-9.1024
-Escola Joaquim Vieira Ramos|escola|-37.6487|-9.2588
-Escola Pé de Ladeira|escola|-37.6866|-9.1470
-Escola Senador Rui Palmeira|escola|-37.6896|-9.1837
-Posto de Saúde do Trapiche|saude|-37.3950|-9.0466
-Igreja de Forquilha|capela|-37.5015|-8.9938
 Igreja de Nossa Senhora da Conceição (Negras)|igreja|-37.4875|-8.9886
 Escola Frei João Pereira de Souza|escola|-37.4830|-8.9840
 Escola Major Antônio Inácio|escola|-37.4865|-8.9864
 Lojas LW|loja|-37.4876|-8.9884
-Thanco's Bar|bar|-37.4875|-8.9941
 Restaurante da Julhy|comida|-37.4838|-8.9856
+Thanco's Bar|bar|-37.4875|-8.9941
+Escola Joaquim Vieira Ramos|escola|-37.6487|-9.2588
+Escola Pé de Ladeira|escola|-37.6866|-9.1470
+Escola Senador Rui Palmeira|escola|-37.6896|-9.1837
+Escola Doutor Manoel Cândido Carneiro da Silva|escola|-37.696554|-9.15325
+Educação Infantil Horácio Ferreira Gomes|escola|-37.686201|-9.179941
+Mercado Pai & Filho|loja|-37.685291|-9.179896
+Igreja de Promissão|capela|-37.6868|-9.1805
+Posto de Saúde do Trapiche|saude|-37.3950|-9.0466
+Capela de Pé de Pedra|capela|-37.5946|-9.0180
+Capela de Tanquinho|capela|-37.5856|-9.2152
+Escola Afrânio Salgado Lages|escola|-37.6557|-9.1024
+Escola Presidente Médici|escola|-37.6101|-9.1164
+Escola Manoel Rodrigues Gomes|escola|-37.4425|-9.0414
+Zona Red Fitness|academia|-37.6070|-9.1169
+Gráfica Mania|loja|-37.6056|-9.1165
+Ótica Brasil|loja|-37.5125|-9.1908
