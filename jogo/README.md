@@ -32,7 +32,7 @@ Em **Opções → Direção**, com a escolha guardada no aparelho:
   corre, direcional ◄ ► liga as setas e ▼ o pisca-alerta, RB atira, Start abre o menu, que também anda pelo controle.
 - **Volante, pedais ou joystick**: um assistente pede para mexer cada eixo e botão e guarda o mapa daquele aparelho.
 - **Celular**: analógico, setas, flick (deslizar), volante na tela ou inclinar o aparelho.
-- Sensibilidade da direção e setas automáticas pela rota do mapa.
+- Sensibilidade da direção e setas automáticas pela rota do mapa (vêm desligadas: as setas só ligam quando você toca nelas).
 
 ## Hora e clima reais
 

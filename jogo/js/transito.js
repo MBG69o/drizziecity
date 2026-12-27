@@ -102,7 +102,7 @@ let matSeta, matFreio, nCarro = 0; const Seta = {
   },
   tecla(s) { const v = J.v; if (!v || v.d.bicho || v.d.aviao) return; if (s === 2) { v.pisca = !v.pisca; v.ts = 0; } else { v.pisca = 0; this.liga(v, v.seta === s ? 0 : s); } v.auto = 0; v.sv = 0; Som.fx('clique'); },
   rota(v, dt) { // opção: liga sozinha pela rota marcada no mapa
-    if (!Pilotar.o.autoSeta || !J.rota || v.pisca || (v.tr = (v.tr || 0) - dt) > 0) return; v.tr = .25; const R = J.rota; let D = 0, x = v.x, z = v.z; const lim = Math.max(28, Math.abs(v.vel) * 3); for (let k = 1; k < R.length - 1 && k < 30; k++) { D += hyp(R[k][0] - x, R[k][1] - z); x = R[k][0]; z = R[k][1]; if (D > lim) break; if (hyp(R[k][0] - v.x, R[k][1] - v.z) < 4) continue; const a = angDif(Math.atan2(R[k + 1][0] - x, R[k + 1][1] - z), Math.atan2(x - R[k - 1][0], z - R[k - 1][1])); if (Math.abs(a) > .6) { this.liga(v, Math.sign(a)); v.auto = 1; v.tsa = 2.5; break; } }
+    if (!Pilotar.o.setaRota || !J.rota || v.pisca || (v.tr = (v.tr || 0) - dt) > 0) return; v.tr = .25; const R = J.rota; let D = 0, x = v.x, z = v.z; const lim = Math.max(28, Math.abs(v.vel) * 3); for (let k = 1; k < R.length - 1 && k < 30; k++) { D += hyp(R[k][0] - x, R[k][1] - z); x = R[k][0]; z = R[k][1]; if (D > lim) break; if (hyp(R[k][0] - v.x, R[k][1] - v.z) < 4) continue; const a = angDif(Math.atan2(R[k + 1][0] - x, R[k + 1][1] - z), Math.atan2(x - R[k - 1][0], z - R[k - 1][1])); if (Math.abs(a) > .6) { this.liga(v, Math.sign(a)); v.auto = 1; v.tsa = 2.5; break; } }
   }
 };
 

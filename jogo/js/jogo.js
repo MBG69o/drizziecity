@@ -55,7 +55,8 @@ const FALAS = {
   policia: ['Parado! Mãos na cabeça!', 'Polícia! Encosta o veículo!', 'Se entrega!'],
   capanga: ['O senhor Krause mandou um recado!', 'Peguem ele!', 'Você foi avisado!']
 };
-const falaNpc = (p, t) => { if (hyp(p.x - J.p.x, p.z - J.p.z) < 26) UI.balao(p, t); };
+let tFala = 0; const falaNpc = (p, t) => { // conversa de rua: uma de cada vez, com pausa entre elas, e ninguém cumprimenta quem está dirigindo
+  if (hyp(p.x - J.p.x, p.z - J.p.z) > 26) return; const oi = FALAS.oi.includes(t); if (oi || FALAS.transito.includes(t) || FALAS.medo.includes(t)) { if (oi && J.v || J.t < tFala && J.t > tFala - 9) return; tFala = J.t + (oi ? 7 : 3.5); } UI.balao(p, t); };
 function novoNpc(x, z, tipo) { const p = new Pessoa(tipo === undefined ? Math.random() * 36 | 0 : tipo, x, z, rnd(TAU)); p.ia = { modo: 'parado' }; J.gente.push(p); return p; }
 function novoCarro(t, x, z, ry, c) { const v = new Veiculo(t, x, z, ry, c); v.id2 = nCarro++; J.carros.push(v); return v; }
 const _pt = {}, _p2 = {};
