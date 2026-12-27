@@ -128,6 +128,8 @@ const Som = {
       case 'boom': this.chi(t, 1.8, 160, .5, 2.6 * v, 0, 'lowpass'); this.chi(t, .5, 700, .5, 1 * v, 0, 'lowpass'); break;
       case 'buzina': this.nota(392, t, .35, 'square', .07 * v); this.nota(494, t, .35, 'square', .07 * v); break;
       case 'moeda': this.nota(988, t, .08, 'square', .06); this.nota(1319, t + .08, .25, 'square', .06); break;
+      case 'seta1': this.chi(t, .018, 2600, 3, .5); this.nota(1250, t, .012, 'square', .02); break;
+      case 'seta0': this.chi(t, .018, 1700, 3, .4); break;
       case 'clique': this.nota(700, t, .04, 'square', .04); break;
       case 'missao': [392, 494, 587, 784].forEach((f, i) => this.nota(f, t + i * .12, .3, 'sawtooth', .06)); break;
       case 'vitoria': [392, 440, 494, 587, 494, 587, 784].forEach((f, i) => this.nota(f, t + i * .13, .28, 'sawtooth', .07)); break;

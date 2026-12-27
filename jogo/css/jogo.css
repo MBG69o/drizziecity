@@ -63,3 +63,12 @@ body.deitado{--vw:1vh;--vh:1vw;position:fixed;left:0;top:0;transform-origin:0 0;
 .toque #menu{padding:14px 18px 10px;width:min(560px,100%)}.toque #menu h2{font-size:28px}.toque #menuS{margin:2px 0 8px}
 @keyframes some{0%{opacity:1;transform:translateY(8px)}70%{opacity:1}100%{opacity:0;transform:none}}@keyframes entra{from{opacity:0;transform:translateX(-20px)}}@keyframes pisca{50%{opacity:.3}}@keyframes faixa{0%{opacity:0;transform:scale(1.12)}8%,86%{opacity:1;transform:none}100%{opacity:0}}@keyframes grande{0%{transform:scale(1.8);opacity:0}25%,75%{transform:none;opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}#faixa,#mais,#grande{animation:none!important}}
+
+#hora .ic{width:1.05em;height:1.05em;vertical-align:-.14em}
+#setas{height:30px}#setas i{display:inline-block;opacity:.22;margin-left:14px}#setas i.on{opacity:1;color:#5dff7a;filter:drop-shadow(0 0 5px #2be04e)}#setas .ic{width:30px;height:30px}.toque #setas{display:none}
+#volM{position:absolute;left:50%;bottom:26px;width:240px;height:8px;margin-left:-120px;border-radius:4px;background:rgba(20,14,10,.55);border:1px solid rgba(255,255,255,.4)}#volM[hidden]{display:none}#volM i{position:absolute;top:-6px;width:10px;height:18px;margin-left:-5px;border-radius:3px;background:var(--ouro)}
+#volT{display:none;position:absolute;left:18px;bottom:12px;width:176px;height:176px;pointer-events:none;opacity:.82}#volT circle{fill:none;stroke:#1b1612;stroke-width:12}#volT path{fill:#1b1612}#volT .m{fill:#1b1612;stroke:rgba(255,255,255,.45);stroke-width:1.5}#volT .t{fill:var(--ouro)}
+[data-modo=carro][data-dir=volante] #volT{display:block}[data-modo=carro][data-dir=volante] #joy,[data-modo=carro][data-dir=setas] #joy,[data-modo=carro][data-dir=sensor] #joy,[data-modo=carro][data-dir=flick] #joy{display:none}
+[data-modo=carro][data-dir=setas] #toque .dset{display:grid}#toque .dset{--t:88px;bottom:22px;border-radius:20px}#toque #tEsq{left:18px}#toque #tDir{left:118px}
+[data-modo=carro][data-dir=flick] #toque::before{content:"◄  deslize  ►";position:absolute;left:28px;bottom:58px;width:190px;padding:16px 0;text-align:center;border:2px dashed rgba(255,255,255,.4);border-radius:18px;opacity:.7}
+#toque #tSetaE,#toque #tPisca,#toque #tSetaD{--t:44px;top:8px;border-radius:12px}#toque #tSetaE{left:134px}#toque #tPisca{left:184px}#toque #tSetaD{left:234px}#toque #tSetaE.on,#toque #tSetaD.on{background:#1f9a3c;border-color:#8dffa6}#toque #tPisca.on{background:#c0261c}

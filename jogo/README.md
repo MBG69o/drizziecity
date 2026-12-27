@@ -15,12 +15,38 @@ Jogo 3D de mundo aberto no navegador, passado no município de Canapi (AL) em es
 | E | falar, comprar, interagir |
 | Q ou roda | trocar arma |
 | R / H | rádio / buzina |
+| Z / X / C | seta para a esquerda / para a direita / pisca-alerta |
 | T ou Tab | celular (mototáxi, missões, segredos, salvar, opções) |
 | M | mapa; clique marca o destino |
 | V | distância da câmera |
 
 No celular os botões são só ícones e mudam com a situação (a pé, armado, dirigindo, montado, voando, conversando). Empurrar a
 alavanca até o fim corre; arrastar o dedo no botão de atacar vira a câmera; tocar no minimapa abre o mapa. O jogo fica sempre na horizontal: com o aparelho em pé, a imagem gira sozinha.
+
+### Jeitos de dirigir
+
+Em **Opções → Direção**, com a escolha guardada no aparelho:
+
+- **Computador**: teclado, ou mouse como volante (mover vira, clique acelera, botão direito freia, G atira).
+- **Controle**: funciona ao conectar. RT acelera, LT freia, A freio de mão ou pulo, Y entra e sai, X interage, B buzina ou
+  corre, direcional ◄ ► liga as setas e ▼ o pisca-alerta, RB atira, Start abre o menu, que também anda pelo controle.
+- **Volante, pedais ou joystick**: um assistente pede para mexer cada eixo e botão e guarda o mapa daquele aparelho.
+- **Celular**: analógico, setas, flick (deslizar), volante na tela ou inclinar o aparelho.
+- Sensibilidade da direção e setas automáticas pela rota do mapa.
+
+## Hora e clima reais
+
+O relógio segue a hora de Canapi (UTC−3) e o céu segue o tempo que está fazendo lá: chuva, nuvens, neblina, vento, trovoada e
+temperatura, consultados a cada 12 minutos no [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). A consulta leva só a posição
+da cidade, nada do jogador. Sem internet, o jogo estima o tempo pelo mês e pela hora e avisa em **Opções → Clima**. Missões
+e o hotel podem adiantar a hora por um tempo. As duas coisas podem ser desligadas em **Opções**.
+
+## Trânsito
+
+`js/transito.js`: cada carro traça uns 90 m de caminho pela faixa da direita, com a curva de cada cruzamento já desenhada, e o
+eixo de trás segue o da frente. Respeita mão única, gira no anti-horário nas rotatórias, dá a vez a quem está dentro dela, a
+quem vem na via principal e a quem vem da direita, sinaliza antes de virar e só faz retorno em rua sem saída. O sentido das
+ruas fica em `data/sentidos.js`, gerado por `ferramentas/sentidos.py`; a rota do mapa também o respeita.
 
 ## Qualidade gráfica
 
@@ -60,7 +86,7 @@ O que não aparece também não é desenhado (`js/visao.js`):
 - 12 missões principais, 14 secundárias e 3 bicos (mototáxi, carro-pipa, ambulância).
 - 16 eventos aleatórios: queda de avião, meteoro, boiada, apagão, assalto, incêndio, disco voador e outros.
 - 12 segredos, 20 cartões-postais colecionáveis e códigos digitados durante o jogo.
-- 20 tipos de veículo e montaria, trânsito, pedestres, animais, polícia, lojas, dia e noite, chuva e poeira.
+- 32 tipos de veículo e montaria, trânsito, pedestres, animais, polícia, lojas, dia e noite, chuva e poeira.
 
 ## O que é real e o que é inventado
 

@@ -88,9 +88,9 @@ Object.defineProperty(Veiculo.prototype, 'In', { get() { return this._in || (thi
 
 function choquesCarros(dt) {
   const C = J.carros; for (let a = 0; a < C.length; a++) for (let b = a + 1; b < C.length; b++) {
-    const u = C[a], w = C[b], R = (u.d.L + w.d.L + u.d.W + w.d.W) / 2; if (Math.abs(u.x - w.x) > R || Math.abs(u.z - w.z) > R || Math.abs(u.y - w.y) > 1.8 || u.sumiu || w.sumiu) continue; const r = sat(u.caixa(), w.caixa(), u.vx - w.vx, u.vz - w.vz, dt); if (!r) continue;
+    const u = C[a], w = C[b], R = (u.d.L + w.d.L + u.d.W + w.d.W) / 2; if (Math.abs(u.x - w.x) > R || Math.abs(u.z - w.z) > R || Math.abs(u.y - w.y) > 1.8 || u.sumiu || w.sumiu || u !== J.v && w !== J.v && u.ia && w.ia && (u.ia.ign > 0 || w.ia.ign > 0)) continue; const r = sat(u.caixa(), w.caixa(), u.vx - w.vx, u.vz - w.vz, dt); if (!r) continue;
     const { nx, nz, p, x, z } = r, mu = u.d.m, mw = w.d.m, T = mu + mw; u.x += nx * p * mw / T; u.z += nz * p * mw / T; w.x -= nx * p * mu / T; w.z -= nz * p * mu / T; const rv = -((u.vx - w.vx) * nx + (u.vz - w.vz) * nz), j = impulso(u, w, x, z, nx, nz, .16, .3); if (!j) continue;
-    const du = danoBatida(j / mu), dw = danoBatida(j / mw); if (du) u.dano(du, w === J.v ? J.p : null, 1); if (dw) w.dano(dw, u === J.v ? J.p : null, 1);
+    if (u === J.v || w === J.v) Pilotar.tremer(j / (u === J.v ? mu : mw) / 7); const du = danoBatida(j / mu), dw = danoBatida(j / mw); if (du) u.dano(du, w === J.v ? J.p : null, 1); if (dw) w.dano(dw, u === J.v ? J.p : null, 1);
     for (const [y, dv] of [[u, j / mu], [w, j / mw]]) if (y !== J.v && y.ia && y.ia.modo === 'anda') { if (dv > 1.2) { y.solto = Math.max(y.solto || 0, 1.1); if (rv > 3 && y.occ[0] && (u === J.v || w === J.v)) { falaNpc(y.occ[0], pick(FALAS.transito)); if (rv > 9) { y.ia.pressa = 7; crime(.25); } } } else y.sp = Math.max(0, Math.min(y.sp || 0, y.vel)); }
   }
 }

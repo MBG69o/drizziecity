@@ -21,7 +21,8 @@
   <div id="noticia" hidden><b>Rádio Canapi</b><span id="nt"></span></div>
   <div id="avisos" aria-live="polite"></div>
   <div id="obj" hidden></div>
-  <div id="vel" hidden><div><b id="kmh">0</b> km/h</div><span id="vnome"></span><div class="bar"><i id="lata"></i></div><small id="radio"></small></div>
+  <div id="volM" hidden><i></i></div>
+  <div id="vel" hidden><div id="setas"></div><div><b id="kmh">0</b> km/h</div><span id="vnome"></span><div class="bar"><i id="lata"></i></div><small id="radio"></small></div>
   <div id="mira" hidden></div>
   <div id="acao" hidden></div>
   <div id="barra" hidden><span id="bt"></span><div class="bar"><i id="bi"></i></div></div>
@@ -32,13 +33,18 @@
   <div id="danca" hidden><div id="dP"></div><div id="dT"></div></div>
   <div id="cordel" hidden><b id="cN"></b><p id="cV"></p></div>
   <div id="toque">
-    <div id="zJoy"></div><div id="zCam"></div><div id="joy"><i id="joyB"><svg class="ic"></svg></i></div>
+    <div id="zJoy"></div><svg id="volT" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><path d="M8 46Q30 40 40 46L40 58Q26 60 11 60ZM92 46Q70 40 60 46L60 58Q74 60 89 60ZM42 60H58L55 93H45Z"/><circle class="m" cx="50" cy="51" r="12"/><path class="t" d="M47 3H53V12H47Z"/></svg><div id="zCam"></div><div id="joy"><i id="joyB"><svg class="ic"></svg></i></div>
     <button id="tFogo" data-b="atirar" class="pe carro aviao bicho" aria-label="Atacar"><svg class="ic" data-i="soco"></svg></button>
     <button id="tMirar" class="pe carro aviao bicho" aria-label="Mirar"><svg class="ic" data-i="mira"></svg></button>
     <button id="tPular" data-b="pular" class="pe" aria-label="Pular"><svg class="ic" data-i="pular"></svg></button>
     <button id="tCorrer" class="pe" aria-label="Correr"><svg class="ic" data-i="correr"></svg></button>
     <button id="tGas" data-b="gas" class="carro aviao bicho" aria-label="Acelerar"><svg class="ic" data-i="gas"></svg></button>
     <button id="tFreio" data-b="freio" class="carro aviao bicho" aria-label="Frear e dar ré"><svg class="ic" data-i="re"></svg></button>
+    <button id="tEsq" data-b="esq" class="dset" aria-label="Virar à esquerda"><svg class="ic" data-i="setaE"></svg></button>
+    <button id="tDir" data-b="dir" class="dset" aria-label="Virar à direita"><svg class="ic" data-i="setaD"></svg></button>
+    <button id="tSetaE" class="carro" aria-label="Seta para a esquerda"><svg class="ic" data-i="setaE"></svg></button>
+    <button id="tPisca" class="carro" aria-label="Pisca-alerta"><svg class="ic" data-i="alerta"></svg></button>
+    <button id="tSetaD" class="carro" aria-label="Seta para a direita"><svg class="ic" data-i="setaD"></svg></button>
     <button id="tMaoF" data-b="pular" class="carro" aria-label="Freio de mão"><svg class="ic" data-i="maoFreio"></svg></button>
     <button id="tBuz" data-b="buzina" class="carro" aria-label="Buzina"><svg class="ic" data-i="buzina"></svg></button>
     <button id="tRad" class="carro" aria-label="Trocar rádio"><svg class="ic" data-i="radio"></svg></button>
@@ -71,7 +77,7 @@
 
 <div id="cred" hidden><div><h2>Canapi: Mundo Aberto</h2>
   <p>O açude está em recuperação. Obrigado por jogar.</p>
-  <p>Ruas, construções e povoados: Overture Maps Foundation e © colaboradores do OpenStreetMap (ODbL). Relevo: Terrain Tiles, Mapzen/AWS. Motor 3D: three.js (MIT). Gente: MakeHuman (CC0) e autores da comunidade MakeHuman. Texturas de chão, pedra e casca: Poly Haven (CC0). Ícones: Material Design Icons, Pictogrammers (Apache 2.0).</p>
+  <p>Ruas, construções e povoados: Overture Maps Foundation e © colaboradores do OpenStreetMap (ODbL). Relevo: Terrain Tiles, Mapzen/AWS. Motor 3D: three.js (MIT). Gente: MakeHuman (CC0) e autores da comunidade MakeHuman. Texturas de chão, pedra e casca: Poly Haven (CC0). Tempo ao vivo: Open-Meteo.com (CC BY 4.0). Ícones: Material Design Icons, Pictogrammers (Apache 2.0).</p>
   <p>Obra de ficção. O Grupo Krause e todos os personagens são inventados, sem relação com pessoas ou empresas reais. Fachadas são aproximadas.</p>
   <button id="credX">Voltar para Canapi</button></div></div>
 
@@ -80,6 +86,7 @@
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="data/mapa.js"></script>
+<script src="data/sentidos.js"></script>
 <script src="data/gente.js"></script>
 <script src="data/peles.js"></script>
 <script src="data/texturas.js"></script>
@@ -96,11 +103,14 @@
 <script src="js/veiculos.js"></script>
 <script src="js/fisica.js"></script>
 <script src="js/jogo.js"></script>
+<script src="js/transito.js"></script>
+<script src="js/tempo.js"></script>
 <script src="js/movimento.js"></script>
 <script src="js/visao.js"></script>
 <script src="js/missoes.js"></script>
 <script src="js/eventos.js"></script>
 <script src="js/controles.js"></script>
+<script src="js/pilotagem.js"></script>
 <script src="js/interface.js"></script>
 <script src="js/principal.js"></script>
 </body>
