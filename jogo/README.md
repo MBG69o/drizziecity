@@ -80,7 +80,9 @@ Em **Opções**:
   O computador começa em HD+ e o celular em Leve, que desenha direto na tela, sem os efeitos pesados.
 - **Limite de quadros**: 30, 60, 90 ou 120 por segundo. 120 só aparece em tela de 120 Hz ou mais.
 - **Resolução automática**: quando o aparelho não acompanha, a imagem perde um pouco de nitidez em vez de travar. Se ainda
-  não bastar, o jogo baixa a qualidade sozinho e avisa.
+  não bastar, o jogo baixa a qualidade sozinho e avisa. Ele guarda a nitidez que o aparelho aguentou e já começa nela na
+  próxima vez; abaixo do máximo, a imagem é ampliada com um filtro que mantém os contornos. Se foi você quem escolheu a
+  qualidade, ela só cai abaixo de 22 fps.
 - **Mostrar fps**.
 - **Efeitos visuais**: liga e desliga, um a um, o capim procedural, os reflexos planares, a luz volumétrica e o brilho, e
   escolhe o estilo de cor. Reflexos e luz volumétrica só existem de HD+ para cima e pausam sozinhos quando o fps cai.
@@ -97,6 +99,14 @@ O que não aparece também não é desenhado (`js/visao.js`):
   carros e pessoas) não é desenhado.
 - **LOD**: casa completa, casa sem miudezas e caixa colorida, conforme a distância; carros, pessoas e plantas também têm
   versões simples para longe. As distâncias crescem com a qualidade gráfica.
+- **Sombras leves**: gente e carros entram no mapa de sombra com o modelo simples, e a relva só é montada onde a câmera vê.
+
+## Movimento
+
+- O relógio do jogo acompanha o tempo real até 10 fps, sem câmera lenta, e os quadros saem sempre com o mesmo intervalo.
+- Todo mundo à vista usa o mesmo sistema de passada, com o pé preso ao chão. De longe, os ossos são refeitos em quadros
+  alternados. Quem conversa faz um gesto de cada vez, e os bichos dão passos do tamanho da própria perna.
+- A câmera desliza ao entrar e sair de veículos, ao mirar e quando uma parede sai de trás do jogador.
 
 ## Trocar o herói por um modelo seu
 

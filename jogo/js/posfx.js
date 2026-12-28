@@ -19,13 +19,14 @@ void main(){gl_FragColor=vec4(E(u)*.5+(E(u+px)+E(u-px)+E(u+vec2(px.x,-px.y))+E(u
 void main(){vec3 c=texture2D(t,u).rgb*.5+(texture2D(t,u+px).rgb+texture2D(t,u-px).rgb+texture2D(t,u+vec2(px.x,-px.y)).rgb+texture2D(t,u+vec2(-px.x,px.y)).rgb)*.125;gl_FragColor=vec4(c,1.);}
 #endif`, { t: t(), px: t(new THREE.Vector2()), lim: t(0) }); this.mEm = this.mDn.clone(); this.mEm.defines = { EMI: 1 };
     this.mUp = mk('uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=texture2D(t,u).rgb*.25;for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 o=vec2(cos(a),sin(a));c+=texture2D(t,u+o*px).rgb*.125+texture2D(t,u+(o+vec2(-o.y,o.x))*px).rgb*.0625;}gl_FragColor=vec4(c*.62+texture2D(b,u).rgb*.55,1.);}', { t: t(), b: t(), px: t(new THREE.Vector2()) });
-    this.mFim = mk(`uniform sampler2D t,ao,b;uniform vec2 px;uniform float ex,noite,nit;
+    this.mFim = mk(`uniform sampler2D t,ao,b;uniform vec2 px;uniform float ex,noite,nit,up;
+vec4 amplia(vec2 q){vec2 p=q/px,a=floor(p-.5)+.5,f=p-a,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,o=(a+w2/w)*px,m=(a-1.)*px,n=(a+2.)*px;vec4 A=texture2D(t,vec2(o.x,m.y)),B=texture2D(t,vec2(m.x,o.y)),C=texture2D(t,o),D=texture2D(t,vec2(n.x,o.y)),E=texture2D(t,vec2(o.x,n.y));float a1=w.x*w0.y,b1=w0.x*w.y,c1=w.x*w.y,d1=w3.x*w.y,e1=w.x*w3.y;return clamp((A*a1+B*b1+C*c1+D*d1+E*e1)/(a1+b1+c1+d1+e1),min(min(A,B),min(C,min(D,E))),max(max(A,B),max(C,max(D,E))));}
 #ifdef VO
 uniform sampler2D vo;
 #endif
 uniform mediump sampler3D lut;float lz(vec3 c){float l=dot(c,vec3(.25,.65,.10))*ex*2.2;return l/(l+.8);}
       vec3 tom(vec3 v){v*=ex*1.55;const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);v=A*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081);return clamp(B*v,0.,1.);}
-      void main(){vec4 c4=texture2D(t,u);vec3 c=c4.rgb;float m=lz(c);
+      void main(){vec4 c4=up>.5?amplia(u):texture2D(t,u);vec3 c=c4.rgb;float m=lz(c);
 #ifdef AO
 c*=mix(1.,texture2D(ao,u).r,.85*min(c4.a,1.));
 #endif
@@ -36,7 +37,7 @@ c*=mix(1.,texture2D(ao,u).r,.85*min(c4.a,1.));
 c+=texture2D(b,u).rgb*(.22+.16*noite);
 #endif
 c=tom(c);float v=(lz(texture2D(t,u+vec2(px.x,0.)).rgb)+lz(texture2D(t,u-vec2(px.x,0.)).rgb)+lz(texture2D(t,u+vec2(0.,px.y)).rgb)+lz(texture2D(t,u-vec2(0.,px.y)).rgb))*.25;c+=clamp((m-v)*nit,-.06,.06);
-      vec2 q=u-.5;c*=1.-dot(q,q)*.34;c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c=texture(lut,clamp(c,0.,1.)*(23./24.)+.5/24.).rgb;c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;gl_FragColor=vec4(c,1.);}`, { t: t(), ao: t(), b: t(), px: t(new THREE.Vector2()), ex: t(1), noite: t(0), nit: t(.4), vo: t(), lut: t() });
+      vec2 q=u-.5;c*=1.-dot(q,q)*.34;c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c=texture(lut,clamp(c,0.,1.)*(23./24.)+.5/24.).rgb;c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;gl_FragColor=vec4(c,1.);}`, { t: t(), ao: t(), b: t(), px: t(new THREE.Vector2()), ex: t(1), noite: t(0), nit: t(.4), up: t(0), vo: t(), lut: t() });
     // luz do sol espalhada no ar (com as sombras de casas e árvores), cones dos postes e do farol
     this.mVo = mk(`#include <packing>
 uniform sampler2D d,sm;uniform mat4 iv,ms;uniform vec3 eu,sd,sc,fp,fd,amb;uniform vec4 lp[8];uniform float den,dl,ff,y0,rs;
@@ -65,7 +66,7 @@ uniform sampler2D d,sm;uniform mat4 iv,ms;uniform vec3 eu,sd,sc,fp,fd,amb;unifor
       this.B.forEach((b, i) => { u = (i ? this.mDn : this.mEm).uniforms; u.t.value = ant.texture; u.px.value.set(1 / ant.width, 1 / ant.height); this.passa(i ? this.mDn : this.mEm, b); ant = b; });
       u = this.mUp.uniforms; for (let i = this.B.length - 2; i >= 0; i--) { u.t.value = ant.texture; u.b.value = this.B[i].texture; u.px.value.set(1 / ant.width, 1 / ant.height); this.passa(this.mUp, this.U[i]); ant = this.U[i]; }
     }
-    u = this.mFim.uniforms; u.t.value = this.al.texture; u.ao.value = this.ao ? this.a2.texture : null; u.b.value = this.br ? ant.texture : null; u.px.value.set(1 / w, 1 / h); u.ex.value = rend.toneMappingExposure; u.noite.value = Mundo.noite; u.vo.value = this.vo ? this.v2.texture : null; u.lut.value = LUT.att(); u.nit.value = this.k < .95 ? .6 : .42; this.passa(this.mFim, null);
+    u = this.mFim.uniforms; u.t.value = this.al.texture; u.ao.value = this.ao ? this.a2.texture : null; u.b.value = this.br ? ant.texture : null; u.px.value.set(1 / w, 1 / h); u.ex.value = rend.toneMappingExposure; u.noite.value = Mundo.noite; u.vo.value = this.vo ? this.v2.texture : null; u.lut.value = LUT.att(); u.nit.value = this.k < .95 ? .7 : .42; u.up.value = this.k < .97 ? 1 : 0; this.passa(this.mFim, null);
   },
   volume(cam, w, h) {
     const u = this.mVo.uniforms, M = Mundo, n = M.noite, s = M.sol, d = _v.copy(s.position).sub(s.target.position).normalize(), sy = Math.abs(Math.sin((M.hora - 6) / 12 * PI)), po = smooth(.55, .05, sy); u.d.value = this.al.depthTexture; u.iv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse); u.ms.value.copy(s.shadow.matrix); const mp = s.castShadow && s.shadow.map; u.sm.value = mp ? mp.texture : null; u.rs.value = mp ? 1 : 0; u.eu.value.copy(cam.position); u.sd.value.copy(d);

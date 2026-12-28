@@ -48,12 +48,28 @@ const Visao = {
       if (oc && b.pl) for (const p of b.pl) if (this.tapada(p.lx[0], p.lx[1], p.lx[2], p.lx[3], p.lx[4])) some(p);
     }
     vegLonge();
-    for (const v of J.carros) { const d = hyp(v.x - x, v.z - z); if (v.cm && v.gl) { const l = this.lod && !v.explodiu && d > (v.longe ? .9 : 1) * [38, 60, 85][q] ? 1 : 0; if (l !== (v.longe || 0)) { v.longe = l; v.cm.geometry = l ? v.gl() : v.gc; } } if (oc && v !== J.v && d > som && d > 18 && v.g.visible && !v.d.voa && v.y - H(v.x, v.z) < 2) { const r = v.d.L * .5 + .8; if (this.tapada(v.x - r, v.y + 4, v.z - r, v.x + r, v.z + r)) { some(v.g); n.tapados++; } } }
+    for (const v of J.carros) { const d = hyp(v.x - x, v.z - z); if (v.cm && v.gl) { const l = this.lod && !v.explodiu && d > (v.longe ? .9 : 1) * [38, cel0 ? 45 : 60, cel0 ? 55 : 85][q] ? 1 : 0; if (l !== (v.longe || 0)) { v.longe = l; v.cm.geometry = l ? inteiro(v) : v.gc; if (!v.fr) for (const r of v.rodas) r.visible = !l; } const rl = this.lod && d > (v.rlonge ? .9 : 1) * [16, 22, 28][q] ? 1 : 0; if (rl !== (v.rlonge || 0)) { v.rlonge = rl; for (const r of v.rodas) { r.gc = r.gc || r.geometry; r.geometry = rl ? rodaLeve(r.gc) : r.gc; } } } if (oc && v !== J.v && d > som && d > 18 && v.g.visible && !v.d.voa && v.y - H(v.x, v.z) < 2) { const r = v.d.L * .5 + .8; if (this.tapada(v.x - r, v.y + 4, v.z - r, v.x + r, v.z + r)) { some(v.g); n.tapados++; } } }
     if (oc) for (const p of J.gente) if (p !== J.p && p.m.visible && !p.veic && p.y - H(p.x, p.z) < 2) { const d = hyp(p.x - x, p.z - z); if (d > som && d > 16 && this.tapada(p.x - .9, p.y + 2.3, p.z - .9, p.x + .9, p.z + .9)) { some(p.m); n.tapados++; } }
     caixasLonge();
   },
   depois() { for (const o of this.escondidos) o.visible = true; }
 };
+const _rl = new Map(), rodaLeve = g => { let l = _rl.get(g); if (!l) { g.computeBoundingBox(); _rl.set(g, l = simplificar(g, g.boundingBox.max.y * .2)); } return l; };
+/* Carro leve com as rodas já grudadas: uma peça só no lugar de cinco. */
+function inteiro(v) {
+  const l = v.gl(); if (v.fr) return l; if (l.inteiro) return l.inteiro; const P = [[l, 0, 0, 0], ...v.rodas.map(r => [rodaLeve(r.gc || (r.gc = r.geometry)), r.position.x, r.raio || r.position.y, r.position.z])], g = new THREE.BufferGeometry(), nv = P.reduce((a, p) => a + p[0].attributes.position.count, 0), ix = []; let b = 0;
+  for (const k in l.attributes) { const A = l.attributes[k], q = A.itemSize, d = new A.array.constructor(nv * q); let o = 0; for (const [e, x, y, z] of P) { const a = e.attributes[k], n = e.attributes.position.count; if (a) { d.set(a.array.subarray(0, n * q), o * q); if (k === 'position') for (let i = 0; i < n; i++) { d[(o + i) * 3] += x; d[(o + i) * 3 + 1] += y; d[(o + i) * 3 + 2] += z; } } o += n; } g.setAttribute(k, new THREE.BufferAttribute(d, q, A.normalized)); }
+  for (const [e] of P) { for (const i of e.index.array) ix.push(i + b); b += e.attributes.position.count; } g.setIndex(ix); g.computeBoundingSphere(); return l.inteiro = g;
+}
+/* A sombra de gente e de carro é feita com o modelo leve: no chão a silhueta é a mesma e a conta cai para um quinto. */
+function sombraLeve() {
+  const S = rend.shadowMap, R0 = S.render; S.render = (luzes, cena, c) => {
+    if (!S.needsUpdate && !S.autoUpdate || !luzes.length || !J.p) return R0.call(S, luzes, cena, c); const V = [], tr = (o, g) => { if (o && g && o.geometry !== g) { V.push(o, o.geometry); o.geometry = g; } }, x = cam.position.x, z = cam.position.z, H = [];
+    for (const p of J.gente) if (p.m.visible && !p.glb) { tr(p.m, p.G.b); if (p.ch && p !== J.p && p.ch.castShadow && hyp(p.x - x, p.z - z) > 14) { p.ch.castShadow = false; H.push(p.ch); } }
+    for (const v of J.carros) if (v.g.visible && v.cm && v.gl && !v.explodiu) { tr(v.cm, inteiro(v)); for (const r of v.rodas) if (!v.fr) { if (r.castShadow) { r.castShadow = false; H.push(r); } } else tr(r, rodaLeve(r.gc || (r.gc = r.geometry))); }
+    R0.call(S, luzes, cena, c); for (let i = 0; i < V.length; i += 2) V[i].geometry = V[i + 1]; for (const h of H) h.castShadow = true;
+  };
+}
 /* Caixas coloridas do horizonte: a que já tem casa de verdade no lugar sai da lista. */
 let cxT = 0; function caixasLonge() {
   const t = performance.now(); if (t < cxT) return; let m = null; for (const d of distantes) if (d.sujo) { m = d; break; } if (!m) return; m.sujo = 0; cxT = t + 60;

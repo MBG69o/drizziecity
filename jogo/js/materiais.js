@@ -44,6 +44,9 @@ vec2 sP=shadowCoord.xy*shadowMapSize-.5,sF=fract(sP),sT=1./shadowMapSize,sB=(flo
 shadow=mix(mix(texture2DCompare(shadowMap,sB,shadowCoord.z),texture2DCompare(shadowMap,sB+vec2(sT.x,0.),shadowCoord.z),sF.x),mix(texture2DCompare(shadowMap,sB+vec2(0.,sT.y),shadowCoord.z),texture2DCompare(shadowMap,sB+sT,shadowCoord.z),sF.x),sF.y);
 ` + s.slice(b);
 }
+{ // lâmpada apagada ou fora do alcance não entra na conta do ponto
+  const C = THREE.ShaderChunk, k = 'lights_fragment_begin'; C[k] = C[k].replace(/(getPointLightInfo\([\s\S]*?)\n(\s*)RE_Direct\(/, '$1\n$2if ( directLight.visible ) RE_Direct(').replace(/(getSpotLightInfo\([\s\S]*?)\n(\s*)RE_Direct\(/, '$1\n$2if ( directLight.visible ) RE_Direct(');
+}
 { // sem o reflexo do céu (modo Leve), o brilho especular também não é calculado: a conta por ponto cai para menos da metade
   const C = THREE.ShaderChunk, k = 'lights_physical_pars_fragment', a = 'reflectedLight.directSpecular += irradiance * BRDF_GGX'; if (C[k].split(a).length === 2) C[k] = C[k].replace(/(reflectedLight\.directSpecular \+= irradiance \* BRDF_GGX[^;]*;)/, '\n#if defined(USE_ENVMAP)||defined(USE_CLEARCOAT)\n$1\n#endif\n');
 }
