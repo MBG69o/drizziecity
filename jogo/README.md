@@ -12,11 +12,12 @@ Jogo 3D de mundo aberto no navegador, passado no município de Canapi (AL) em es
 | Mouse | câmera; clique ataca, botão direito mira |
 | Shift / Espaço | correr / pular (freio de mão no carro) |
 | F | entrar, sair ou montar; no avião em voo, salta de paraquedas |
-| E | falar, comprar, interagir |
+| E | falar, comprar, interagir, pegar ou largar um objeto (com ele na mão, atacar arremessa) |
 | Q ou roda | trocar arma |
 | R / H | rádio / buzina |
 | Z / X / C | seta para a esquerda / para a direita / pisca-alerta |
 | T ou Tab | celular (mototáxi, missões, segredos, salvar, opções) |
+| I / J | mochila / diário de pedidos |
 | M | mapa; clique marca o destino |
 | V | distância da câmera |
 
@@ -87,6 +88,10 @@ Em **Opções**:
 - **Efeitos visuais**: liga e desliga, um a um, o capim procedural, os reflexos planares, a luz volumétrica e o brilho, e
   escolhe o estilo de cor. Reflexos e luz volumétrica só existem de HD+ para cima e pausam sozinhos quando o fps cai.
 
+Desde a 2.0 o acabamento inclui céu HDR com nuvens volumétricas, água com refração e cáustica, sombras de borda macia, oclusão de
+ambiente, profundidade de campo nas conversas, desfoque de movimento, partículas iluminadas, lâmpadas nas fachadas e grão de filme.
+Cada um tem a sua chave em **Efeitos visuais**; no modo Leve quase todos ficam desligados.
+
 Os reflexos aparecem nos açudes e no chão molhado. Capim e pedras são criados na própria placa de vídeo, em volta da câmera.
 
 O mundo é montado em blocos de 240 m só para onde a câmera olha. O bloco fora da vista some na hora; o que passa 15 segundos
@@ -108,6 +113,28 @@ O que não aparece também não é desenhado (`js/visao.js`):
   alternados. Quem conversa faz um gesto de cada vez, e os bichos dão passos do tamanho da própria perna.
 - A câmera desliza ao entrar e sair de veículos, ao mirar e quando uma parede sai de trás do jogador.
 
+## Física
+
+- **Corpos rígidos** (`js/corpos.js`): cadeiras, lixeiras, botijões, bicicletas, bancos, vasos, caixotes, cones e bolas têm
+  massa, giro, atrito e quique. Carro, pessoa, tiro e explosão movem tudo; vaso e pote quebram, botijão estoura com fogo ou
+  tiro. O que para de se mexer dorme e não custa nada. O cálculo roda a 120 passos por segundo.
+- **Colisão contínua**: se um corpo anda mais que o próprio tamanho num passo, um raio acha a hora exata da batida. Dois
+  veículos em alta são testados ao longo de todo o trecho andado no quadro.
+- **Veículos**: cada roda mede o chão com a sua mola e o seu amortecedor; roda aliviada perde aderência. A lataria amassa onde bateu e
+  volta ao normal na oficina ou com o kit de reparo.
+- **Raios** (`Raio`): o mesmo raio serve a tiro, câmera, visão das pessoas e da polícia, e à escolha do objeto à frente.
+
+## Pessoas, mochila e pedidos
+
+- **Máquina de estados** (`js/maquina.js`): cada comportamento tem entrada, ação e saída, e as passagens ficam numa tabela.
+  Além de andar, fugir e brigar, as pessoas conversam ao se cruzar, sentam nas cadeiras da calçada, correm para o beiral
+  quando chove e param para olhar batida. A polícia precisa enxergar: dá para se esconder atrás das casas.
+- **Mochila** (`js/mochila.js`): até 20 kg, com usar, equipar e largar. Itens vêm das lojas e das calçadas.
+- **Pedidos da vizinhança**: tarefas sorteadas (entrega, recolher, compra, carregar caixas), até cinco ao mesmo tempo, com
+  diário, ponto no mapa e progresso salvo. Pontos brancos com `?` no minimapa são gente pedindo ajuda.
+- **Fachadas modulares** (`js/modulos.js`): onze peças (toldo, ar-condicionado, padrão de luz, calha, varal, lenha,
+  galinheiro…) que se encaixam em cada casa por regra e sorteio fixo. São enfeites inventados, não cópia da fachada real.
+
 ## Trocar o herói por um modelo seu
 
 1. Exporte o boneco em **GLB**, em pé, de braços abertos ou soltos, sem compressão Draco/Meshopt, com até 100 mil faces.
@@ -118,6 +145,7 @@ O que não aparece também não é desenhado (`js/visao.js`):
 ## O que tem
 
 - 12 missões principais, 14 secundárias e 3 bicos (mototáxi, carro-pipa, ambulância).
+- Pedidos da vizinhança sorteados sem fim, em quatro tipos.
 - 16 eventos aleatórios: queda de avião, meteoro, boiada, apagão, assalto, incêndio, disco voador e outros.
 - 12 segredos, 20 cartões-postais colecionáveis e códigos digitados durante o jogo.
 - 32 tipos de veículo e montaria, trânsito, pedestres, animais, polícia, lojas, dia e noite, chuva e poeira.
@@ -137,7 +165,7 @@ personagens, crimes e empresas da trama são fictícios.
 ## Arquivos
 
 - `js/nucleo.js` utilitários, entrada e som · `materiais.js` texturas e materiais · `mundo.js` mapa e clima ·
-  `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `fisica.js` (pneus, marchas e colisões) · `movimento.js` (passada, equilíbrio e quedas das pessoas) · `visao.js` (frustum culling, occlusion culling e LOD) · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
+  `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `fisica.js` (pneus, marchas e colisões) · `movimento.js` (passada, equilíbrio e quedas das pessoas) · `visao.js` (frustum culling, occlusion culling e LOD) · `corpos.js` (corpos rígidos, raios e suspensão) · `maquina.js` (estados das pessoas) · `mochila.js` · `modulos.js` · `cinema.js` (céu, água, partículas, objetos e lente) · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
   `icones.js` · `controles.js` (toque) · `interface.js` · `principal.js`
 - `serras.js` relevo distante e nomes dos cumes; `data/serras.js` e a altura dos morros em `data/mapa.js` vêm de `python3 serras.py <pasta com osm/> mapa.js serras.js`, depois do `gerar_mapa.py`.
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,

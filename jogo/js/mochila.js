@@ -1,0 +1,89 @@
+// Mochila (itens com peso, usar, equipar e largar) e pedidos da vizinhança: tarefas sorteadas, várias ao mesmo tempo, com diário.
+'use strict';
+const cura = n => () => { if (J.vida >= 100) return 'Você já está com a vida cheia'; J.vida = Math.min(100, J.vida + n); };
+const ITENS = { // n: nome; ic: ícone; kg: peso; v: valor de venda; usa: o que faz (se devolver texto, não gastou); f: modelo quando está no chão
+  agua: { n: 'Garrafa de água', d: '+10 de vida e fôlego cheio', ic: 'agua', kg: .5, usa: () => { if (J.vida >= 100 && J.folego > 95) return 'Sem sede agora'; J.vida = Math.min(100, J.vida + 10); J.folego = 100; }, f: g => g.cil(0, 0, 0, .05, .05, .2, 10, '#8fc4e0').cil(0, .2, 0, .05, .018, .05, 10, '#8fc4e0').cil(0, .25, 0, .02, .02, .025, 8, '#2f63a8') },
+  fruta: { n: 'Fruta', d: '+12 de vida', ic: 'fruta', kg: .3, usa: cura(12), f: g => g.bola(0, .1, 0, .1, .1, .1, '#d8902a', 12).cil(0, .19, 0, .008, .006, .05, 5, '#5a3a20') },
+  marmita: { n: 'Marmita', d: '+45 de vida', ic: 'comida', kg: .7, usa: cura(45), f: g => g.box(0, 0, 0, .24, .08, .18, '#c4c8ca').box(0, .08, 0, .25, .012, .19, '#e8e8e4') },
+  remedio: { n: 'Remédio', d: '+60 de vida', ic: 'remedio', kg: .1, usa: cura(60), f: g => g.box(0, 0, 0, .18, .10, .06, '#f4f4f0').box(0, .03, .001, .185, .03, .061, '#c8322a') },
+  soro: { n: 'Soro', d: '+30 de vida', ic: 'soro', kg: .4, usa: cura(30), f: g => g.cil(0, 0, 0, .05, .05, .16, 10, '#eef4f4').cil(0, .16, 0, .02, .02, .04, 8, '#2f8f7a') },
+  kit: { n: 'Kit de reparo', d: 'conserta metade do veículo', ic: 'kit', kg: 3, usa: () => { const v = J.v || carroPerto(5); if (!v || v.d.bicho || v.explodiu) return 'Chegue perto de um veículo'; if (v.vida >= v.d.vida * .98 && !v.gam) return 'Esse veículo está inteiro'; v.vida = Math.min(v.d.vida, v.vida + v.d.vida * .5); v.desamassa(); Som.fx('moeda'); }, f: g => g.box(0, 0, 0, .36, .16, .18, '#c8322a').box(0, .16, 0, .30, .03, .12, '#3a3a3c').box(0, .19, 0, .14, .04, .03, '#3a3a3c') },
+  bola: { n: 'Bola', d: 'põe no chão para chutar', ic: 'bola', kg: .5, usa: () => { const x = J.p.x + Math.sin(J.p.ry) * .9, z = J.p.z + Math.cos(J.p.ry) * .9; if (J.v) return 'Saia do veículo primeiro'; Corpos.solta('bola', x, Corpos.piso(x, z) + .05, z, 0, '#fff'); }, f: g => Objetos.modelos.bola(g) },
+  garrafa: { n: 'Garrafa vazia', d: 'reciclável: vende no mercado', ic: 'garrafa', kg: .1, v: 2, f: g => g.cil(0, 0, 0, .045, .045, .18, 9, '#3f7a4a').cil(0, .18, 0, .045, .016, .07, 9, '#3f7a4a').cil(0, .25, 0, .016, .016, .04, 7, '#3f7a4a') },
+  lata: { n: 'Lata', d: 'reciclável: vende no mercado', ic: 'lata', kg: .05, v: 1, f: g => g.cil(0, 0, 0, .04, .04, .13, 10, '#c4c8cc').cil(0, .02, 0, .042, .042, .09, 10, '#b5322a') },
+  muda: { n: 'Muda de planta', d: 'para os quintais da região', ic: 'muda', kg: .8, v: 3, f: g => { g.cil(0, 0, 0, .06, .08, .12, 9, '#2a2a2c').cil(0, .12, 0, .01, .008, .14, 5, '#6a4a2a'); for (let i = 0; i < 5; i++) g.bola(Math.sin(i * 1.3) * .06, .22 + i * .02, Math.cos(i * 1.3) * .06, .055, .02, .055, '#4f8a3a', 6); } },
+  pacote: { n: 'Encomenda', d: 'entregar a quem pediu', ic: 'pacote', kg: 2, preso: 1, f: g => g.box(0, 0, 0, .3, .2, .24, '#c79a62', REG.casca).box(0, .001, 0, .06, .202, .242, '#e8dcc0') }
+};
+const leva = (id, p) => [`[[i:${ITENS[id].ic}]] Levar: ${ITENS[id].n}`, p, () => Mochila.poe(id, 1) ? 'Guardado na mochila' : 'Nenhum espaço: a mochila está pesada demais'];
+const digitando = () => { for (const k in CODIGOS) for (let n = 3; n <= k.length; n++) if (bufCod.endsWith(k.slice(0, n))) return true; return false; }; // no meio de um código secreto, a letra I não abre a mochila
+J.mochila = {};
+const kg = n => n.toFixed(1).replace('.', ',');
+const Mochila = {
+  MAX: 20, pegos: {}, soltos: 0,
+  peso() { let t = 0; for (const k in J.mochila) t += (ITENS[k] ? ITENS[k].kg : 0) * J.mochila[k]; return t; }, tem(id) { return J.mochila[id] || 0; },
+  poe(id, n = 1, quieto) { if (this.peso() + ITENS[id].kg * n > this.MAX + .001) { if (!(this.ta > J.t)) { this.ta = J.t + 3; UI.aviso('A mochila está pesada demais'); } return false; } J.mochila[id] = this.tem(id) + n; if (!quieto) { Som.fx('clique'); UI.aviso(`[[i:${ITENS[id].ic}]] ${ITENS[id].n} na mochila`); } Pedidos.confere(id); return true; },
+  tira(id, n = 1) { if (this.tem(id) < n) return false; if (!(J.mochila[id] -= n)) delete J.mochila[id]; return true; },
+  vende() { let t = 0; for (const k of Object.keys(J.mochila)) if (ITENS[k].v && !Pedidos.L.some(q => q.t === 'junta' && q.item === k)) { t += ITENS[k].v * J.mochila[k]; delete J.mochila[k]; } if (!t) return 'Nenhum reciclável livre para vender'; J.ganhar(t); return `Vendeu por R$ ${t}`; },
+  abre() {
+    if (J.estado !== 'jogo' || J.cena) return; const L = ORD.filter(a => a !== 'punho' && J.armas[a] > 0).map(a => [`[[i:${ICARMA[a]}]] ${ARMAS[a].n}`, a === J.arma ? 'na mão' : ARMAS[a].al > 5 ? `${J.armas[a]} tiros` : 'equipar', () => { J.arma = a === J.arma ? 'punho' : a; if (!J.v) J.p.arma(J.arma); UI.arma(); this.abre(); }]);
+    const K = Object.keys(J.mochila).map(k => [`[[i:${ITENS[k].ic}]] ${ITENS[k].n}`, `× ${J.mochila[k]} · ${kg(ITENS[k].kg * J.mochila[k])} kg`, () => this.item(k)]);
+    UI.menu('Mochila', [...K, ...L, ['[[i:diario]] Diário', `${Pedidos.L.length} pedidos`, () => Pedidos.diario()], ['[[i:voltar]] Fechar', '', () => UI.fechar()]], `${kg(this.peso())} de ${this.MAX} kg · R$ ${J.dinheiro | 0}` + (K.length ? '' : ' · compre em lojas ou recolha pela rua')); $('menuL').className = 'grade';
+  },
+  item(k) {
+    const I = ITENS[k]; if (!this.tem(k)) return this.abre(); UI.menu(I.n, [...(I.usa ? [['[[i:mao]] Usar', I.d, () => { const r = I.usa(); if (r) { UI.aviso(r); return; } this.tira(k); Som.fx('clique'); if (k === 'bola') return UI.fechar(); this.tem(k) ? this.item(k) : this.abre(); }]] : []), ...(I.preso ? [] : [['[[i:baixo]] Largar um', 'fica no chão', () => { if (J.v) { UI.aviso('Saia do veículo primeiro'); return; } this.tira(k); colide(J.p.x + Math.sin(J.p.ry) * 1.9, J.p.z + Math.cos(J.p.ry) * 1.9, .2); const i = novoItem('obj', _co.x, _co.z, k); i.y = Corpos.piso(_co.x, _co.z); J.itens.push(i); this.tem(k) ? this.item(k) : this.abre(); }]]), ['[[i:voltar]] Voltar', '', () => this.abre()]], `${I.d} · você tem ${this.tem(k)} · ${kg(I.kg)} kg cada`);
+  },
+  // coisas para recolher aparecem nas calçadas por sorteio fixo do dia: o mesmo lugar tem a mesma coisa até alguém pegar
+  espalha() {
+    if (J.v && Math.abs(J.v.vel) > 14 || J.itens.filter(i => i.t === 'obj').length > 14) return; const x = J.p.x, z = J.p.z; for (let i = celX(x - 60); i <= celX(x + 60); i++) for (let j = celZ(z - 60); j <= celZ(z + 60); j++) for (const c of gradeCasa.get(chave(i, j)) || []) { const r = hash2(c.i, Mundo.dia % 97 + 3); if (r > .10 || this.pegos[c.i] === Mundo.dia || J.itens.some(q => q.casa === c.i)) continue; const o = praFora(c, 1 + r * 6, (hash2(c.i, 8) - .5) * c.w * .7), d = hyp(o.x - x, o.z - z); if (d > 60 || d < 14) continue; const v = viaPerto(o.x, o.z, 8); if (v && v.d < v.e.w / 2) continue; colide(o.x, o.z, .25); if (_co.n) continue; const id = r < .042 ? 'garrafa' : r < .078 ? 'lata' : r < .09 ? 'fruta' : 'muda', q = novoItem('obj', o.x, o.z, id); q.y = Corpos.piso(o.x, o.z); q.casa = c.i; q.f = () => { this.pegos[c.i] = Mundo.dia; }; J.itens.push(q); return; }
+  }
+};
+
+/* ---------- pedidos: sorteados perto do jogador; dá para ter cinco ao mesmo tempo ---------- */
+const PED = {
+  leva: { n: 'Entrega', s: 'E', pede: q => `Pode levar esta encomenda até ${Pedidos.onde(q.b)}?`, falta: q => 'Entregue a encomenda', fim: 'Chegou direitinho. Obrigado!' },
+  junta: { n: 'Recolher', s: 'R', pede: q => `Preciso de ${q.n} ${PLU[q.item]}. Tem espalhado pela rua; me ajuda a juntar?`, falta: q => Mochila.tem(q.item) >= q.n ? 'Leve de volta a quem pediu' : `Recolha ${PLU[q.item]} (${Mochila.tem(q.item)}/${q.n})`, fim: 'Era isso mesmo. Muito obrigado!' },
+  compra: { n: 'Compra', s: 'C', pede: q => `Você compra ${q.n} × ${ITENS[q.item].n.toLowerCase()} e traz para mim? Eu pago e deixo um troco.`, falta: q => Mochila.tem(q.item) >= q.n ? 'Leve a quem pediu' : `Compre ${ITENS[q.item].n.toLowerCase()} (${Mochila.tem(q.item)}/${q.n}) ${VEM[q.item][1]}`, fim: 'Salvou o meu dia!' },
+  carga: { n: 'Carregar caixas', s: 'X', pede: q => `Deixaram ${q.n} caixotes lá na frente. Traz para perto da minha porta?`, falta: q => `Leve os caixotes até a marca (${q.ok || 0}/${q.n})`, fim: 'Que força! Obrigado pela ajuda.' }
+}, PLU = { garrafa: 'garrafas vazias', lata: 'latas', muda: 'mudas de planta', fruta: 'frutas' }, VEM = { remedio: ['farmacia', 'numa farmácia', 20], marmita: ['comida', 'num restaurante', 10], fruta: ['mercado', 'no Mercado Público', 2], agua: ['loja', 'numa loja, bar ou posto', 3], kit: ['oficina', 'numa oficina', 35] };
+const Pedidos = {
+  L: [], of: [], n: 1, gente: {}, feitos: 0,
+  guarda() { return { L: this.L.map(({ m, bs, ok, ...q }) => q), n: this.n, f: this.feitos }; }, abre(s) { for (const k in this.gente) this.some(+k); this.of = []; this.L = s && s.L ? s.L.filter(q => PED[q.t] && casas[q.a] && (q.b === undefined || casas[q.b])) : []; this.n = s && s.n || 1; this.feitos = s && s.f || 0; },
+  porta(i, f = 1.1) { const c = casas[i]; return praFora(c, f, Math.min(1.2, c.w * .22)); },
+  onde(i) { const c = casas[i], v = viaPerto(c.x, c.z, 40); let q = null, m = 1e9; for (const o of povoados) if (o.t !== 'serra') { const d = hyp(o.x - c.x, o.z - c.z); if (d < m) { m = d; q = o; } } return (v && v.e.n ? v.e.n : 'a casa marcada no mapa') + (q ? ` (${q.n})` : ''); },
+  sorteia() { // regra: casa com frente livre para a rua, tarefa que faça sentido no lugar, paga pela distância e pelo trabalho
+    const x = J.p.x, z = J.p.z, C = []; for (let i = celX(x - 260); i <= celX(x + 260); i++) for (let j = celZ(z - 260); j <= celZ(z + 260); j++) for (const c of gradeCasa.get(chave(i, j)) || []) { const d = hyp(c.x - x, c.z - z); if (d > 45 && d < 260 && !noZona(c.x, c.z) && c.w > 3) C.push(c); } if (C.length < 4) return null;
+    for (let k = 0; k < 12; k++) { const c = pick(C); if (this.of.concat(this.L).some(q => q.a === c.i || q.b === c.i)) continue; const p = this.porta(c.i), v = viaPerto(p.x, p.z, 30); colide(p.x, p.z, .35); if (_co.n || !v || v.d < v.e.w / 2 + .2) continue; const t = pick(['leva', 'leva', 'junta', 'compra', 'carga']), q = { id: this.n++, t, a: c.i, q: Math.random() * 36 | 0 };
+      if (t === 'leva') { const D = casas.filter(o => o.i !== c.i && o.w > 3 && !noZona(o.x, o.z) && Math.abs(o.x - c.x) < 1500 && Math.abs(o.z - c.z) < 1500 && hyp(o.x - c.x, o.z - c.z) > 180), o = pick(D); if (!o) continue; const w = this.porta(o.i); colide(w.x, w.z, .35); if (_co.n) continue; q.b = o.i; q.q2 = Math.random() * 36 | 0; q.g = 20 + hyp(o.x - c.x, o.z - c.z) / 16 | 0; }
+      else if (t === 'junta') { q.item = pick(['garrafa', 'garrafa', 'lata']); q.n = 3 + (Math.random() * 3 | 0); q.g = 14 + q.n * 8; }
+      else if (t === 'compra') { q.item = pick(Object.keys(VEM)); q.n = q.item === 'fruta' ? 4 : q.item === 'agua' ? 3 : 1; q.g = VEM[q.item][2] * q.n + 22 + (Math.random() * 18 | 0); }
+      else { const w = this.lugarCarga(q); if (!w) continue; q.cx = w.x; q.cz = w.z; q.n = 3; q.g = 45; } if (q.item && this.of.concat(this.L).some(o => o.item === q.item)) continue; return q; } return null;
+  },
+  lugarCarga(q) { const p = this.porta(q.a, 2), v = viaPerto(p.x, p.z, 30); if (!v) return null; for (const s of Math.random() < .5 ? [1, -1] : [-1, 1]) for (const D of [15, 12]) { const x = p.x + v.dx * D * s, z = p.z + v.dz * D * s, w = viaPerto(x, z, 20); if (w && w.d < w.e.w / 2 + .5) continue; colide(x, z, .9); if (!_co.n && Math.abs(H(x, z) - H(p.x, p.z)) < 1.6) return { x, z }; } return null; },
+  alvo(q) { if (q.t === 'leva') return this.porta(q.b); if (q.t === 'compra' && Mochila.tem(q.item) < q.n) { const T = q.item === 'agua' ? ['loja', 'bar', 'posto', 'mercado'] : [VEM[q.item][0]]; let m = 1e9, r = null; for (const l of lugares) if (T.includes(l.t)) { const d = hyp(l.x - J.p.x, l.z - J.p.z); if (d < m) { m = d; r = l; } } if (r) return praFora(r, 1.6); } if (q.t === 'carga' && !q.pronto) return { x: q.cx, z: q.cz }; return this.porta(q.a); },
+  pontos() { const P = []; for (const q of this.L) { const a = this.alvo(q); P.push({ x: a.x, z: a.z, c: '#6fe08a', s: PED[q.t].s }); } if (!M.ativa) for (const q of this.of) { const a = this.porta(q.a); P.push({ x: a.x, z: a.z, c: '#ffffff', s: '?' }); } return P; },
+  quem(i, tipo, oferta) { // a pessoa que espera na porta só existe quando o jogador está por perto
+    const p = this.porta(i), D = hyp(p.x - J.p.x, p.z - J.p.z), g = this.gente[i]; if (g) { g.uso = J.t; if (g.sumiu || g.morto || D > 170) this.some(i); return; } if (D > 130) return; const n = new Pessoa(tipo, p.x, p.z, casas[i].ry); n.ia = { modo: 'parado', fixo: 1, fala: oferta ? 'Ei, pode me dar uma ajuda?' : 'Estava te esperando!' }; n.fixo = 1; n.imortal = 1; n.uso = J.t; J.gente.push(n); this.gente[i] = n; },
+  some(i) { const g = this.gente[i]; delete this.gente[i]; if (g && !g.sumiu) { g.remover(); J.limpar(); } },
+  att(dt) {
+    if (J.estado !== 'jogo') return; this.of = this.of.filter(q => { const a = casas[q.a]; return hyp(a.x - J.p.x, a.z - J.p.z) < 420; }); if (!M.ativa && this.of.length < 3 && (this.tn = (this.tn || 0) - dt) < 0) { this.tn = 5; const q = this.sorteia(); if (q) this.of.push(q); }
+    if (!M.ativa) for (const q of this.of) this.quem(q.a, q.q, 1); for (const q of this.L) { this.quem(q.a, q.q); if (q.t === 'leva') this.quem(q.b, q.q2); if (q.t === 'carga') this.carga(q); } for (const k in this.gente) if (J.t - this.gente[k].uso > 3) this.some(+k);
+  },
+  carga(q) {
+    const p = this.porta(q.a, 2.2), D = hyp(p.x - J.p.x, p.z - J.p.z); if (D > 120 || q.pronto) { if (q.m) { q.m.tirar(); q.m = null; } if (q.bs && D > 120) { for (const b of q.bs) Corpos.tira(b); q.bs = null; } return; } if (!q.m) q.m = marcador(p.x, p.z, 0x6fe08a, 1.7, .5); if (!q.bs) { q.bs = []; for (let i = 0; i < q.n; i++) { const x = q.cx + (i - 1) * .8, b = Corpos.solta('caixote', x, Corpos.piso(x, q.cz) + .02, q.cz, i * .3, '#fff'); b.fixo = 1; q.bs.push(b); } }
+    q.ok = q.bs.filter(b => b !== Corpos.mao && hyp(b.x - p.x, b.z - p.z) < 1.9).length; for (const b of q.bs) if (!Corpos.L.includes(b)) { q.bs = null; return; } if (q.ok >= q.n) { q.pronto = 1; q.m.tirar(); q.m = null; for (const b of q.bs) b.fixo = 0; Som.fx('moeda'); UI.aviso('Caixotes no lugar: fale com quem pediu'); }
+  },
+  confere(id) { for (const q of this.L) if (q.item === id && J.mochila[id] === q.n) UI.aviso(`${PED[q.t].n}: já tem tudo, leve a quem pediu`); },
+  pronto(q, i) { return q.t === 'leva' ? i === q.b : i === q.a && (q.t === 'carga' ? !!q.pronto : Mochila.tem(q.item) >= q.n); },
+  acao() { // conversa com quem pediu ou com quem recebe
+    for (const k in this.gente) { const g = this.gente[k], i = +k; if (hyp(g.x - J.p.x, g.z - J.p.z) > 2.4 || Math.abs(g.y - J.p.y) > 2) continue; const q = this.L.find(q => this.pronto(q, i)); if (q) return { i: 'pacote', n: q.t === 'leva' ? 'Entregar encomenda' : 'Concluir pedido', f: () => this.conclui(q, g) }; const o = !M.ativa && this.of.find(q => q.a === i); if (o) return { i: 'missao', n: `Pedido: ${PED[o.t].n}`, f: () => this.oferece(o, g) }; const a = this.L.find(q => q.a === i || q.b === i); if (a) return { i: 'conversa', n: 'Conversar', f: () => falaNpc(g, PED[a.t].falta(a) + '.') }; } return null;
+  },
+  oferece(q, g) { g.pose = 'fala'; UI.menu(PED[q.t].n, [['[[i:missao]] Aceitar', `R$ ${q.g}`, () => { g.pose = 'normal'; if (this.L.length >= 5) { UI.aviso('Você já tem cinco pedidos: termine algum antes'); return; } if (q.t === 'leva' && !Mochila.poe('pacote', 1)) return; this.of.splice(this.of.indexOf(q), 1); this.L.push(q); UI.fechar(); this.segue(q); Som.fx('missao'); UI.faixa(PED[q.t].n, PED[q.t].falta(q), 'local'); salvar(); }], ['[[i:voltar]] Agora não', '', () => { g.pose = 'normal'; UI.fechar(); }]], PED[q.t].pede(q)); },
+  conclui(q, g) { if (q.item && !Mochila.tira(q.item, q.n)) return; if (q.t === 'leva') Mochila.tira('pacote', 1); this.L.splice(this.L.indexOf(q), 1); this.feitos++; if (q.m) q.m.tirar(); J.marcaGps = null; J.rota = null; falaNpc(g, PED[q.t].fim); g.pose = 'acena'; setTimeout(() => { if (!g.sumiu) g.pose = 'normal'; }, 2500); UI.passou(PED[q.t].n, q.g); J.ganhar(q.g); Som.fx('vitoria'); salvar(); },
+  segue(q) { const a = this.alvo(q); J.marcaGps = { x: a.x, z: a.z }; J.rota = null; },
+  larga(q) { this.L.splice(this.L.indexOf(q), 1); if (q.t === 'leva') Mochila.tira('pacote', 1); if (q.m) q.m.tirar(); if (q.bs) for (const b of q.bs) b.fixo = 0; },
+  diario() {
+    if (J.estado !== 'jogo' || J.cena) return; const perto = q => { const a = this.alvo(q); return `${Math.round(hyp(a.x - J.p.x, a.z - J.p.z) / 10) * 10} m · R$ ${q.g}`; }, p = MISSOES.find(m => m.t === 'P' && !J.feitas[m.id]);
+    UI.menu('Diário', [...(p ? [[`[[i:missao]] ★ ${M.ativa ? M.ativa.nome : p.nome}`, M.ativa ? 'em andamento' : 'história', listaMissoes]] : []), ...this.L.map(q => [`[[i:diario]] ${PED[q.t].n}: ${PED[q.t].falta(q)}`, perto(q), () => this.um(q)]), ...(M.ativa ? [] : this.of.map(q => [`[[i:conversa]] Alguém precisa de ajuda: ${PED[q.t].n}`, perto({ ...q, t: 'junta', item: 'lata', n: 0 }), () => { const a = this.porta(q.a); J.marcaGps = { x: a.x, z: a.z }; J.rota = null; UI.fechar(); UI.aviso('Rota marcada'); }])), ['[[i:mochila]] Mochila', `${kg(Mochila.peso())} kg`, () => Mochila.abre()], ['[[i:voltar]] Fechar', '', () => UI.fechar()]], `${this.L.length} de 5 pedidos em andamento · ${this.feitos} concluídos`);
+  },
+  um(q) { UI.menu(PED[q.t].n, [['[[i:mapa]] Marcar no mapa', '', () => { this.segue(q); UI.fechar(); UI.aviso('Rota marcada'); }], ['[[i:desistir]] Desistir do pedido', '', () => { this.larga(q); this.diario(); }], ['[[i:voltar]] Voltar', '', () => this.diario()]], PED[q.t].falta(q)); }
+};

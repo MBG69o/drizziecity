@@ -2,15 +2,15 @@
 'use strict';
 const ESTILOS = { sertao: 'Quente', cinema: 'Cinema', natural: 'Natural', antigo: 'Filme antigo' };
 const Fx = {
-  relva: true, espelho: true, volume: true, brilho: true, estilo: 'sertao', eco: 0,
-  ler() { try { const s = JSON.parse(localStorage.getItem('canapi_fx') || '{}'); for (const k of ['relva', 'espelho', 'volume', 'brilho']) if (typeof s[k] === 'boolean') this[k] = s[k]; if (ESTILOS[s.estilo]) this.estilo = s.estilo; } catch (e) { } },
-  guardar() { try { const { relva, espelho, volume, brilho, estilo } = this; localStorage.setItem('canapi_fx', JSON.stringify({ relva, espelho, volume, brilho, estilo })); } catch (e) { } },
-  aplicar() { const q = Mundo.q; Pos.br = this.brilho; Pos.vo = this.volume && q > 0 && !this.eco; Relva.nivel(this.relva && (q || !cel0) ? q : -1); Espelho.pode = this.espelho && q > 0 && !this.eco; if (!Espelho.pode) Espelho.soltar(); LUT.chave = ''; },
+  relva: true, espelho: true, volume: true, brilho: true, foco: true, rastro: true, sombra: true, refracao: true, particulas: true, objetos: true, filme: true, estilo: 'cinema', eco: 0, K: ['relva', 'espelho', 'volume', 'brilho', 'foco', 'rastro', 'sombra', 'refracao', 'particulas', 'objetos', 'filme'],
+  ler() { try { const s = JSON.parse(localStorage.getItem('canapi_fx') || '{}'); for (const k of this.K) if (typeof s[k] === 'boolean') this[k] = s[k]; if (s.v2 && ESTILOS[s.estilo]) this.estilo = s.estilo; } catch (e) { } },
+  guardar() { try { const o = { v2: 1, estilo: this.estilo }; for (const k of this.K) o[k] = this[k]; localStorage.setItem('canapi_fx', JSON.stringify(o)); } catch (e) { } },
+  aplicar() { const q = Mundo.q; Pos.br = this.brilho; Pos.vo = this.volume && q > 0 && !this.eco; Relva.nivel(this.relva && (q || !cel0) ? q : -1); Espelho.pode = this.espelho && q > 0 && !this.eco; if (!Espelho.pode) Espelho.soltar(); Pos.le = (this.foco || this.rastro) && q > 0 && !this.eco; if (Mundo.sol) Mundo.sol.shadow.radius = this.sombra && !this.eco && q > (cel0 ? 1 : 0) ? 3 : 1.1; Objetos.on = this.objetos; Objetos.x = 1e9; LUT.chave = ''; },
   trocar(k) { this[k] = !this[k]; this.eco = 0; this.guardar(); this.aplicar(); }
 };
 function menuEfeitos() {
-  const s = (k, min) => Mundo.q < min ? 'a partir de HD+' : Fx[k] ? (Fx.eco && min ? 'Pausado: poupando fps' : 'Ligado') : 'Desligado', E = Object.keys(ESTILOS), l = (i, n, k, min = 0) => [`[[i:${i}]] ${n}`, s(k, min), () => { Fx.trocar(k); menuEfeitos(); }];
-  UI.menu('Efeitos visuais', [['[[i:qualidade]] Cor da imagem', ESTILOS[Fx.estilo], () => { Fx.estilo = E[(E.indexOf(Fx.estilo) + 1) % E.length]; Fx.guardar(); LUT.chave = ''; LUT.att(); menuEfeitos(); }], l('mapa', 'Relva e pedrinhas', 'relva'), l('gas', 'Brilho das luzes', 'brilho'), l('tela', 'Reflexos na água', 'espelho', 1), l('camera', 'Luz volumétrica', 'volume', 1), ['[[i:voltar]] Voltar', '', opcoes]]);
+  const s = (k, min) => Mundo.q < min ? (min > 1 ? 'só em Full HD' : 'a partir de HD+') : Fx[k] ? (Fx.eco && min ? 'Pausado: poupando fps' : 'Ligado') : 'Desligado', E = Object.keys(ESTILOS), l = (i, n, k, min = 0) => [`[[i:${i}]] ${n}`, s(k, min), () => { Fx.trocar(k); menuEfeitos(); }];
+  UI.menu('Efeitos visuais', [['[[i:qualidade]] Cor da imagem', ESTILOS[Fx.estilo], () => { Fx.estilo = E[(E.indexOf(Fx.estilo) + 1) % E.length]; Fx.guardar(); LUT.chave = ''; LUT.att(); menuEfeitos(); }], l('mapa', 'Relva e pedrinhas', 'relva'), l('gas', 'Brilho das luzes', 'brilho'), l('tela', 'Reflexos na água', 'espelho', 1), l('refracao', 'Refração da água', 'refracao', 1), l('raios', 'Luz volumétrica', 'volume', 1), l('sombra', 'Sombras suaves', 'sombra', cel0 ? 2 : 1), l('foco', 'Profundidade de campo', 'foco', 1), l('rastro', 'Desfoque de movimento', 'rastro', 1), l('filme', 'Película: grão e dispersão da lente', 'filme', 1), l('particulas', 'Partículas no ar', 'particulas'), l('objetos', 'Objetos nas calçadas', 'objetos', 1), ['[[i:voltar]] Voltar', '', opcoes]]);
 }
 
 /* ---------- instanciamento procedural: a placa de vídeo decide lugar, giro e tamanho de cada planta a partir de um sorteio fixo por ponto do mapa ---------- */
