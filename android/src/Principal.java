@@ -29,9 +29,9 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Abre o jogo, que fica inteiro em assets/, numa WebView em tela cheia. A única consulta à internet é a do tempo em Canapi. */
+/** Abre o jogo, que fica inteiro em assets/, numa WebView em tela cheia. A internet só serve ao tempo em Canapi e, com a chave do jogador, ao trânsito medido. */
 public class Principal extends Activity {
-    private static final String HOST = "canapi.app.invalid", CLIMA = "api.open-meteo.com", INICIO = "https://" + HOST + "/index.html";
+    private static final String HOST = "canapi.app.invalid", CLIMA = "api.open-meteo.com", RUAS = "api.tomtom.com", INICIO = "https://" + HOST + "/index.html";
     private static final int ARQUIVO = 7;
     private WebView web;
     private FrameLayout caixa;
@@ -129,7 +129,7 @@ public class Principal extends Activity {
             Uri u = r.getUrl();
             String e = u.getScheme();
             if (!"https".equals(e) && !"http".equals(e)) return null; // blob: e data: são internos
-            if ("https".equals(e) && CLIMA.equals(u.getHost())) return null; // tempo ao vivo; sem rede, o jogo estima
+            if ("https".equals(e) && (CLIMA.equals(u.getHost()) || RUAS.equals(u.getHost()))) return null; // tempo e trânsito ao vivo; sem rede, o jogo estima
             String c = u.getPath() == null ? "" : u.getPath().replaceFirst("^/", "");
             if (HOST.equals(u.getHost()) && !c.contains("..")) try {
                 InputStream f = getAssets().open("jogo/" + c);

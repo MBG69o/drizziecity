@@ -72,3 +72,5 @@ body.deitado{--vw:1vh;--vh:1vw;position:fixed;left:0;top:0;transform-origin:0 0;
 [data-modo=carro][data-dir=setas] #toque .dset{display:grid}#toque .dset{--t:88px;bottom:22px;border-radius:20px}#toque #tEsq{left:18px}#toque #tDir{left:118px}
 [data-modo=carro][data-dir=flick] #toque::before{content:"◄  deslize  ►";position:absolute;left:28px;bottom:58px;width:190px;padding:16px 0;text-align:center;border:2px dashed rgba(255,255,255,.4);border-radius:18px;opacity:.7}
 #toque #tSetaE,#toque #tPisca,#toque #tSetaD{--t:44px;top:8px;border-radius:12px}#toque #tSetaE{left:134px}#toque #tPisca{left:184px}#toque #tSetaD{left:234px}#toque #tSetaE.on,#toque #tSetaD.on{background:#1f9a3c;border-color:#8dffa6}#toque #tPisca.on{background:#c0261c}
+
+.campo{font:600 18px var(--fv);padding:12px 14px;margin:0 0 8px;border:0;border-radius:6px;background:var(--papel);color:var(--tinta);width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}

@@ -47,6 +47,19 @@ e o hotel podem adiantar a hora por um tempo. As duas coisas podem ser desligada
 eixo de trás segue o da frente. Respeita mão única, gira no anti-horário nas rotatórias, dá a vez a quem está dentro dela, a
 quem vem na via principal e a quem vem da direita, sinaliza antes de virar e só faz retorno em rua sem saída. O sentido das
 ruas fica em `data/sentidos.js`, gerado por `ferramentas/sentidos.py`; a rota do mapa também o respeita.
+O movimento muda com a hora e o dia da semana (`js/fluxo.js`), uma estimativa.
+
+**Trânsito ao vivo (opcional).** Em **Opções → Trânsito**, com uma chave da TomTom criada pelo jogador, o jogo consulta a cada
+15 minutos a velocidade medida em até 24 pontos (BR-316, centro e povoados) e ajusta a velocidade e a quantidade de carros, com
+as cores no mapa. A chave fica só no aparelho; a consulta leva a chave e a posição fixa do ponto, não a do jogador. Vias sem
+medição, sem chave ou sem internet ficam no movimento típico.
+
+## Satélite e alturas
+
+O chão usa a foto do Copernicus Sentinel-2 de dezembro de 2026 (mediana das passagens de 15, 17 e 25), com 10 m por ponto na
+origem e 20 m no jogo, já sem os telhados; ela também aparece nos mapas. Da mesma imagem vêm a mata, os açudes e a cor provável
+de cada telhado. A altura das casas e as construções sem contorno vêm do Google Open Buildings 2.5D (2023). Nessa resolução não
+dá para ver fachadas, portas nem cores de parede: isso continua aproximado.
 
 ## Serras e vegetação
 
@@ -119,7 +132,7 @@ personagens, crimes e empresas da trama são fictícios.
 - `serras.js` relevo distante e nomes dos cumes; `data/serras.js` e a altura dos morros em `data/mapa.js` vêm de `python3 serras.py <pasta com osm/> mapa.js serras.js`, depois do `gerar_mapa.py`.
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
   os blocos de relevo (zoom 12, formato terrarium) em `osm/dem/{x}_{y}.png`, e depois
-  `python3 satelite.py` e `python3 gerar_mapa.py <pasta com osm/> mapa.js`. `lugares.txt` tem os pontos com nome.
+  `python3 satelite.py`, `python3 alturas.py` e `python3 gerar_mapa.py <pasta com osm/> mapa.js`. `lugares.txt` tem os pontos com nome.
 
 - `data/gente.js` e `data/peles.js` (pessoas): `ferramentas/gente/`. `data/texturas.js`: `ferramentas/mundo/`.
 

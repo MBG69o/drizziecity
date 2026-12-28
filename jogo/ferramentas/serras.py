@@ -41,7 +41,7 @@ for _ in range(D['nVias']):
         for t in range(1,s+1): marca(u[0]+(q[0]-u[0])*t/s,u[1]+(q[1]-u[1])*t/s)
         u=q
 h=base64.b64decode(D['casas'])
-for i in range(D['nCasas']): x,z=struct.unpack_from('<ii',h,i*15); marca(x/10,z/10)
+for i in range(D['nCasas']): x,z=struct.unpack_from('<ii',h,i*17); marca(x/10,z/10)
 for l in D['lugares']:
     marca(l[2],l[3])
     if l[1] in('pista','arrancada','fazenda','galpao'): i=round((l[2]-BX)/C);j=round((l[3]-BZ)/C); oc[max(0,j-8):j+9,max(0,i-8):i+9]=1

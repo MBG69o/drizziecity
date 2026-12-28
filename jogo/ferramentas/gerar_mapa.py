@@ -1,6 +1,7 @@
 """Gera jogo/data/mapa.js a partir dos dados abertos baixados.
 Uso: python3 baixar_dados.py <tema> (building, segment, place, address, division, division_area, land_use, land, water, infrastructure)
      python3 satelite.py  (cor do chao, agua e mata; grava osm/sat.npz)
+     python3 alturas.py   (altura dos predios; grava osm/alt.npz)
      python3 gerar_mapa.py <pasta com osm/*.json e osm/dem/*.png>
 Sistema local: metros, x = leste, z = sul, origem na Av. Joaquim Tete, centro de Canapi."""
 import json,math,sys,base64,struct,os,re,unicodedata,collections as C_
@@ -55,7 +56,7 @@ for r in J('water'):
         s=s.intersection(zone)
         for q in getattr(s,'geoms',[s]):
             if q.geom_type=='LineString' and q.length>30: streams.append([nm(r) or '',{'canal':2,'river':1}.get(r['class'],0)]+[round(v) for c in q.simplify(2).coords for v in c])
-S_=np.load(R+'sat.npz'); f_=lambda k:S_[k].astype(float); w_=((f_('07B03')-f_('07B11'))/(f_('07B03')+f_('07B11'))>.02)|((f_('11B03')-f_('11B11'))/(f_('11B03')+f_('11B11'))>.02)
+S_=np.load(R+'sat.npz'); f_=lambda k:S_[k].astype(float); w_=((f_('07B03')-f_('07B11'))/(f_('07B03')+f_('07B11'))>.02)|((f_('11B03')-f_('11B11'))/(f_('11B03')+f_('11B11'))>.02)|((f_('12B03')-f_('12B11'))/(f_('12B03')+f_('12B11'))>.02)
 w_&=(f_('07B08')<2300); PO=[g.Polygon(list(zip(q[2::2],q[3::2]))) for q in ponds]; pt_=STRtree(PO); lb,_=ndimage.label(w_); ns=0
 for i,sl in enumerate(ndimage.find_objects(lb)):
     m=lb[sl]==i+1; n=int(m.sum())
@@ -237,7 +238,7 @@ for (st,p) in ADR:
 print('casas novas por endereco',len(nov)); blds+=nov
 # telhados claros grandes vistos do satelite e sem contorno
 SAT=np.load(R+'sat.npz'); SX,SZ=-11070,-20670; sb={k:SAT[k].astype(float) for k in SAT.files}
-cl=(sb['11B02']>2700)&(sb['11B02']/sb['11B04']>.78); lb,nlb=ndimage.label(cl); gal=[]; bx=STRtree([R_(b) for b in blds])
+cl=(sb['12B02']>2700)&(sb['12B02']/sb['12B04']>.78); lb,nlb=ndimage.label(cl); gal=[]; bx=STRtree([R_(b) for b in blds])
 for i,sl in enumerate(ndimage.find_objects(lb)):
     m=lb[sl]==i+1; n=int(m.sum())
     if not 5<=n<=60: continue
@@ -247,6 +248,17 @@ for i,sl in enumerate(ndimage.find_objects(lb)):
     b=casa(rect(cx,cz,l,wi,a),l*wi)
     if solta(b): gal.append(b)
 print('galpoes do satelite',len(gal)); blds+=gal
+# construcoes que o Open Buildings 2.5D ve e que nao tem contorno nem endereco
+AL=np.load(R+'alt.npz'); PR,AT=AL['P'],AL['A']; lb,_=ndimage.label(PR>128); bx=STRtree([R_(b) for b in blds]); no3=[]
+for i,sl in enumerate(ndimage.find_objects(lb)):
+    m=lb[sl]==i+1; n=int(m.sum())
+    if not 9<=n<=400: continue
+    zz,xx=np.nonzero(m); X=SX+(sl[1].start+xx+.5)*2; Z=SZ+(sl[0].start+zz+.5)*2; p=g.Point(X.mean(),Z.mean())
+    if not zone.contains(p) or bx.query(g.MultiPoint(np.c_[X,Z]).buffer(2.5),predicate='intersects').size: continue
+    if not len(at.query(p,predicate='dwithin',distance=400)): continue # longe de qualquer endereco: pedra, tanque, sombra
+    b=casa(unary_union([g.box(a-1,c-1,a+1,c+1) for a,c in zip(X,Z)]).minimum_rotated_rectangle,n*4*.85)
+    if solta(b) and b[2]>3.5 and b[3]>3.5: no3.append(b)
+print('construcoes novas do Open Buildings',len(no3)); blds+=no3
 # fileiras geminadas viram casas individuais
 cen=np.array([(b[0],b[1]) for b in blds]); tr=STRtree([g.Point(c) for c in cen]); out2=[]
 for b in blds:
@@ -407,14 +419,19 @@ for nome,tipo,x,zz,w,d in [('Chácara da Helena','sitio',-250,-1150,44,40),('Sed
     places.append([nome,tipo,round(X,1),round(Z_,1),round(fa,3),w,d]); print(places[-1],best[0])
 # ---------- cor do chao (60 m) e mata (30 m) por satelite ----------
 blk=lambda a,n:a[:a.shape[0]//n*n,:a.shape[1]//n*n].reshape(a.shape[0]//n,n,a.shape[1]//n,n).mean((1,3))
-cor_=np.dstack([blk(sb['11'+b]*.6+sb['07'+b]*.4,6) for b in('B04','B03','B02')])/1e4; cor_=cor_[:Hh,:W] # celula centrada no vertice do relevo
+cor_=np.dstack([blk(sb['12'+b],6) for b in('B04','B03','B02')])/1e4; cor_=cor_[:Hh,:W] # celula centrada no vertice do relevo
 cor_=np.pad(cor_,((0,Hh-cor_.shape[0]),(0,W-cor_.shape[1]),(0,0)),'edge'); fl=np.sqrt(cor_.reshape(-1,3)); rng=np.random.default_rng(3); ce=fl[rng.choice(len(fl),64,False)]
 for _ in range(25):
     k=np.concatenate([((p[:,None]-ce[None])**2).sum(2).argmin(1) for p in np.array_split(fl,40)]); ce=np.array([fl[k==i].mean(0) if (k==i).any() else ce[i] for i in range(64)])
 o_=np.argsort(ce.sum(1)); inv=np.argsort(o_); ce=ce[o_]; k=inv[k]
-nv_=lambda m:(sb[m+'B08']-sb[m+'B04'])/(sb[m+'B08']+sb[m+'B04']); v_=blk(nv_('11'),3); v7=blk(nv_('07'),3); mt=(v_>.23).astype(int)+(v_>.31)+(v_>.42); mt=np.maximum(mt,(v7>.74).astype(int)); mh,mw_=mt.shape; mt=np.pad(mt.ravel(),(0,-mt.size%4)); mp=(mt[::4]|mt[1::4]<<2|mt[2::4]<<4|mt[3::4]<<6).astype(np.uint8)
+nv_=lambda m:(sb[m+'B08']-sb[m+'B04'])/(sb[m+'B08']+sb[m+'B04']); v_=blk(nv_('12'),3); v7=blk(nv_('07'),3); mt=(v_>.23).astype(int)+(v_>.31)+(v_>.42); mt=np.maximum(mt,(v7>.74).astype(int)); mh,mw_=mt.shape; mt=np.pad(mt.ravel(),(0,-mt.size%4)); mp=(mt[::4]|mt[1::4]<<2|mt[2::4]<<4|mt[3::4]<<6).astype(np.uint8)
 print('mata',np.bincount(mt)/len(mt))
 n_=len(blds); blds=[b for b in blds if b[5]>1 or solta(b)]; blds=separa(blds); print('ultima conferencia: tiradas',n_-len(blds))
+# ---------- foto de satelite do chao (20 m), sem os telhados ----------
+fo=np.dstack([blk(sb['12'+b],2) for b in('B04','B03','B02')])/1e4; cv=blk((PR>70).astype(float),10); cv=cv[:fo.shape[0],:fo.shape[1]]; pe=np.clip(1-cv*4,.002,1)
+gf=lambda a:ndimage.gaussian_filter(a,2.2); den=gf(pe); vi=np.dstack([gf(fo[...,k]*pe)/den for k in range(3)]); fo=fo*pe[...,None]+vi*(1-pe[...,None])
+md=fo.reshape(-1,3).mean(0); L_=md.sum(); l=fo.sum(2)/L_; gg=np.clip(l**.75,.5,1.75); al=np.array([.375,.262,.142]); ft_=al*gg[...,None]*np.clip((fo/md/l[...,None])**2.2,.5,1.7); ft_=np.clip(ft_,0,1); ka=np.clip(gf(cv)*4,0,.85)[...,None]; ft_=ft_*(1-ka)+al*ka*np.clip(ft_.sum(2,keepdims=True)/al.sum(),.8,1.15) # na cidade, telhado e rua se misturam ao chao: fica o tom da terra
+ft_=np.where(ft_<.0031308,ft_*12.92,1.055*ft_**(1/2.4)-.055); import io; o_=io.BytesIO(); Image.fromarray((ft_*255+.5).astype(np.uint8)).save(o_,'JPEG',quality=82); FOTO=dict(x=SX,z=SZ,c=20,w=fo.shape[1],h=fo.shape[0],b=b64(o_.getvalue())); print('foto',fo.shape,len(o_.getvalue()))
 # ---------- saida ----------
 q=np.round((E-200)*10).astype(int); out=bytearray()
 for row in q:
@@ -425,7 +442,18 @@ for row in q:
         else: out+=struct.pack('<bh',-128,int(v))
 
 bb=bytearray()
-for x,zz,w,d,fa,f in blds: bb+=struct.pack('<iiHHhB',round(x*10),round(zz*10),int(w*20),int(d*20),round(((fa+math.pi)%(2*math.pi)-math.pi)*10000),f)
+HM=[];CO=[]
+for b in blds: # altura medida e cor do telhado de cada construcao
+    x,zz,w,d=b[:4]; n=max(1,int(min(w,d)/4)); i,j=int((x-SX)/2),int((zz-SZ)/2); s=(slice(max(0,j-n),j+n+1),slice(max(0,i-n),i+n+1)); m=PR[s]>90
+    HM.append(float(np.percentile(AT[s][m],75))/10 if m.any() else 0); i,j=int((x-SX)/10),int((zz-SZ)/10); CO.append([sb['12'+k][j,i] for k in('B02','B03','B04','B11')])
+CO=np.array(CO); cz=CO[:,0]/CO[:,2]; br=CO[:,0]; ur=np.array([b[5]>0 for b in blds]); ar_=np.array([b[2]*b[3] for b in blds]); q_=[np.percentile(v[ur],[10,50,75,85,95]).round(3).tolist() for v in(cz,br)]; print('cor dos telhados',q_)
+TE=np.where(ur&(cz>q_[0][2])&(br>q_[1][1]),2,np.where(cz<q_[0][1],1,3)) # 1 telha de barro viva, 2 laje ou telha clara, 3 barro velho
+def beiral(h,f):
+    if not h: return 0
+    if f and h>=5.9: return round((3*(3 if h>=8.6 else 2)+.2)*10)
+    return round(max(2.6,min(3.9 if f else 3.2,h*.7))*10)
+AF=[beiral(h,b[5]) for h,b in zip(HM,blds)]; print('alturas: medidas %.2f'%np.mean(np.array(HM)>0),'dois pisos',sum(a>50 for a in AF),'tres',sum(a>80 for a in AF),'lajes',int((TE==2).sum()))
+for (x,zz,w,d,fa,f),a,t in zip(blds,AF,TE): bb+=struct.pack('<iiHHhBBB',round(x*10),round(zz*10),int(w*20),int(d*20),round(((fa+math.pi)%(2*math.pi)-math.pi)*10000),f,a,int(t))
 eb=bytearray();
 for a,b,c,nn,pts,w in edges:
     eb+=struct.pack('<HHBBHH',a,b,c,round(w*10),nn,len(pts)); px_,pz_=round(pts[0][0]*5),round(pts[0][1]*5); eb+=struct.pack('<ii',px_,pz_)
@@ -435,7 +463,7 @@ for a,b,c,nn,pts,w in edges:
         if abs(dx)>32000 or abs(dz)>32000: raise SystemExit('delta grande')
         eb+=struct.pack('<hh',dx,dz); px_,pz_=X,Zz
 bd=[round(v) for c in muni.simplify(20).exterior.coords for v in c]
-D=dict(relevo=dict(x=BX,z=BZ,w=W,h=Hh,c=C,b=b64(out)),casas=b64(bb),nCasas=len(blds),vias=b64(eb),nVias=len(edges),nNos=len(nl),nomes=names,lugares=places,povoados=towns,acudes=ponds,riachos=streams,limite=bd,torres=torres,antenas=antenas,chao=dict(p=[[round(float(v*v),4) for v in c] for c in ce],i=b64(k.astype(np.uint8).tobytes())),mata=dict(x=-11070,z=-20670,c=30,w=mw_,h=mh,b=b64(mp.tobytes())))
-open(sys.argv[2],'w',encoding='utf8').write('// Gerado por ferramentas/gerar_mapa.py. Dados: Overture Maps / © colaboradores do OpenStreetMap (ODbL), endereços OpenAddresses, relevo AWS Terrain Tiles, contém dados Copernicus Sentinel de 2026 modificados.\nwindow.MAPA='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n')
+D=dict(relevo=dict(x=BX,z=BZ,w=W,h=Hh,c=C,b=b64(out)),casas=b64(bb),nCasas=len(blds),vias=b64(eb),nVias=len(edges),nNos=len(nl),nomes=names,lugares=places,povoados=towns,acudes=ponds,riachos=streams,limite=bd,torres=torres,antenas=antenas,chao=dict(p=[[round(float(v*v),4) for v in c] for c in ce],i=b64(k.astype(np.uint8).tobytes())),foto=FOTO,mata=dict(x=-11070,z=-20670,c=30,w=mw_,h=mh,b=b64(mp.tobytes())))
+open(sys.argv[2],'w',encoding='utf8').write('// Gerado por ferramentas/gerar_mapa.py. Dados: Overture Maps / © colaboradores do OpenStreetMap (ODbL), endereços OpenAddresses, relevo AWS Terrain Tiles, contém dados Copernicus Sentinel de 2026 modificados, alturas Google Open Buildings 2.5D (CC BY 4.0).\nwindow.MAPA='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n')
 print('casas',len(blds),'vias',len(edges),'nos',len(nl),'povoados',len(towns),'lugares',len(places),'acudes',len(ponds),'riachos',len(streams),'relevo',E.min(),E.max(),el(0,0))
 print([(t[0],t[2],t[3]) for t in towns]); print([(p[0],float(p[2]),float(p[3])) for p in places if p[1] in('escola','campo','cemiterio','praca','oficina','armas','bar')])
