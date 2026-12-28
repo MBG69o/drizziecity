@@ -61,6 +61,7 @@ func _go() -> void:
 				var ip: String = a[1] if a.size() > 1 else m.net.servers.keys()[0]; m.net.join(ip); await secs(2)
 			"net":
 				print("NET ativo=", m.net.active(), " jogadores=", m.net.players, " remotos=", m.net.remotes.size())
+				for r in m.net.remotes.values(): print("NET carreta solta=", r.lk, " pos=", (r.lr.global_position + W.origin) if r.lr else "-", " minha=", (m.loose.global_position + W.origin) if is_instance_valid(m.loose) else "-", " pernas=", r.lr.legs_down if r.lr else "-", " solida=", r.lb.collision_layer if r.lb else "-")
 				for r in m.net.remotes.values(): print("NET remoto pos=", r.global_position + W.origin, " eu=", m.truck.abs_pos(), " dist=", r.global_position.distance_to(m.truck.global_position), " rig=", r.rig.kind if r.rig else "-", " carreta=", r.tr != null if "tr" in r else "?")
 			"near":
 				var bd := 1e9; for c in m.traffic.cars: var d: float = c.pos.distance_to(m.truck.abs_pos()); if d < bd: bd = d; m.set_meta("nc", c)

@@ -6,6 +6,7 @@ signal chat(who: String, msg: String)
 const PORT := 27115
 const DPORT := 27116
 const VER := 1
+const TK := ["t_bau", "t_frigo", "t_graneleiro", "t_tanque", "t_container", "t_cacamba"]
 var peer: ENetMultiplayerPeer
 var disc := PacketPeerUDP.new()
 var scan := PacketPeerUDP.new()
@@ -17,6 +18,11 @@ var hosting := false
 var st := 0.0
 var tick := 0.0
 var world: Node       # main.gd
+var lz: Truck         # carreta solta ja anunciada ao comboio
+var has_lz := false
+var idle_n := 0
+var lz_t := 0.0
+var lz_p := Transform3D()
 var status := ""
 
 func active() -> bool: return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
@@ -51,7 +57,7 @@ func stop() -> void:
 	if peer: peer.close()
 	peer = null; multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); hosting = false; disc.close(); status = ""
 	for r in remotes.values(): r.queue_free()
-	remotes.clear(); players.clear()
+	remotes.clear(); players.clear(); has_lz = false; lz = null
 	if world and world.sky: world.sky.remote = false
 	roster.emit()
 
@@ -75,6 +81,15 @@ func _process(dt: float) -> void:
 			var d = JSON.parse_string(scan.get_packet().get_string_from_utf8())
 			if d is Dictionary and d.get("g") == "rota": servers[scan.get_packet_ip()] = {nome = str(d.nome).left(20), n = int(d.n), ok = int(d.v) == VER}; servers_changed.emit()
 	if not active() or not world or not world.truck: return
+	# carreta solta: avisa na hora ao soltar ou engatar, 10x/s enquanto se move e 1x/s parada (para quem entra depois)
+	var l: Truck = world.loose if is_instance_valid(world.loose) else null; lz_t -= dt; var ch: bool = (l != null) != has_lz or (l != null and l != lz)
+	if ch: tick = 0.0; lz_t = 0.0
+	if l and lz_t <= 0:
+		var g := Transform3D(l.global_basis, l.global_position + W.origin); var mv := not g.origin.is_equal_approx(lz_p.origin) or not g.basis.is_equal_approx(lz_p.basis); idle_n = 0 if ch or mv else idle_n + 1; lz_t = 0.1
+		if idle_n % 10 == 0: state_loose.rpc([l.rig.kind, l.global_position.x + W.origin.x, l.global_position.y, l.global_position.z + W.origin.z, Quaternion(l.global_basis.orthonormalized())])
+		lz_p = g
+	elif ch: state_loose.rpc([])
+	lz = l; has_lz = l != null
 	tick -= dt
 	if tick <= 0:
 		tick = 1.0 / 15.0; var t: Truck = world.truck; var p = t.global_position; var tr = t.trailer; var fl: int = t.rig.lights | (int(world.horn) << 2) | ((t.rig.blink + 1) << 3) | (int(t.brake > 0.05) << 5) | (int(t.dir < 0) << 6)
@@ -90,9 +105,18 @@ func _process(dt: float) -> void:
 	if w in ["LIMPO", "NUBLADO", "CHUVA", "TEMPESTADE", "NEBLINA"]: world.sky.fs.go(StringName(w))
 @rpc("any_peer", "unreliable_ordered") func state(s: Array) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if s.size() != 13 or not Rig.STATS.has(s[10]) or not (s[11] == "" or s[11] in ["t_bau", "t_frigo", "t_graneleiro", "t_tanque", "t_container", "t_cacamba"]): return
+	if s.size() != 13 or not Rig.STATS.has(s[10]) or not (s[11] == "" or s[11] in TK): return
+	_remote(id).push(s, players.get(id, {nome = "?"}).nome)
+func _remote(id: int) -> RemoteTruck:
 	if not remotes.has(id): var r := RemoteTruck.new(); world.dyn.add_child(r); remotes[id] = r
-	remotes[id].push(s, players.get(id, {nome = "?"}).nome)
+	return remotes[id]
+# o nome precisa continuar por ultimo em ordem alfabetica: assim versoes antigas ainda entram no comboio
+@rpc("any_peer", "reliable") func state_loose(s: Array) -> void:
+	if not world or not world.truck: return
+	var id := multiplayer.get_remote_sender_id()
+	if s.is_empty():
+		if remotes.has(id): remotes[id].loose([])
+	elif s.size() == 5 and s[0] in TK and s[1] is float and s[2] is float and s[3] is float and s[4] is Quaternion and s[4].is_normalized(): _remote(id).loose(s)
 @rpc("any_peer", "reliable", "call_local") func say(m: String) -> void:
 	var id := multiplayer.get_remote_sender_id(); var who: String = G.set_.name if id == multiplayer.get_unique_id() else players.get(id, {nome = "?"}).nome; chat.emit(who, m.left(80))
 
@@ -111,13 +135,35 @@ class RemoteTruck extends Node3D:
 			trk = s[11]
 			if tr: tr.queue_free(); tr = null; tbody = null
 			if trk != "": tr = Rig.new().setup(trk); add_child(tr); tr.top_level = true; tbody = _bd(Vector3(2.5, 3.4, 12.6), Vector3(0, 2.3, 5.3), tr)
+	# carreta que o dono deixou solta: fica onde esta, com os pes de apoio baixados
+	var lr: Rig; var lk := ""; var ls := []; var lb: AnimatableBody3D; var lsol := true
+	func _lt() -> Transform3D: return Transform3D(Basis(ls[4]), Vector3(ls[1] - W.origin.x, ls[2], ls[3] - W.origin.z))
+	func loose(s: Array) -> void:
+		ls = s; var k: String = s[0] if s.size() > 0 else ""
+		if k == lk: return
+		lk = k
+		if lr: lr.queue_free(); lr = null; lb = null
+		if k == "": return
+		lr = Rig.new().setup(k); add_child(lr); lr.top_level = true; lr.legs_down = 1.0; lr.global_transform = _lt(); lb = _bd(Vector3(2.5, 3.4, 12.6), Vector3(0, 2.3, 5.3), lr)
+		lsol = (solid and fresh <= 0) or _gap(lr.global_transform * Vector3(0, 0, 5.3)) > 11.0
+	func _loose(d: float) -> void:
+		if not lr: return
+		var g := _lt(); lr.global_transform = g if lr.global_position.distance_to(g.origin) > 4.0 else lr.global_transform.interpolate_with(g, minf(1, d * 10))
+		if not lsol and _gap(lr.global_transform * Vector3(0, 0, 5.3)) > 14.0: lsol = true
+		lb.collision_layer = 2 if lsol else 0
 	func _bd(sz: Vector3, p: Vector3, par: Node3D = self) -> AnimatableBody3D: var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 2; b.collision_mask = 0; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = sz; c.shape = x; c.position = p; b.add_child(c); par.add_child(b); return b
 	var solid := true
+	# distancia ate o meu caminhao, a carreta engatada e a solta
+	func _gap(p: Vector3) -> float:
+		var pl: Node3D = get_tree().get_first_node_in_group("me"); var d := pl.global_position.distance_to(p) if pl else 1e9
+		for n in get_tree().get_nodes_in_group("dyn"): if n is Truck and n.is_trailer: d = minf(d, (n.global_transform * Vector3(0, 0, 5.3)).distance_to(p) - 2.5)
+		return d
 	# so fica solido quando ha espaco: evita empurrar quem nasce no mesmo posto
 	func _solidity() -> void:
 		var pl: Truck = get_tree().get_first_node_in_group("me")
 		if pl == null: return
-		var d := pl.global_position.distance_to(global_position); var dt := d if not tr else minf(d, pl.global_position.distance_to(tr.global_transform * Vector3(0, 0, 6)))
+		if solid and fresh <= 0: return   # depois de solido, assim fica
+		var d := _gap(global_position); var dt := d if not tr else minf(d, _gap(tr.global_transform * Vector3(0, 0, 6)))
 		if dt < 9.0 and fresh > 0: solid = false
 		elif dt > 14.0: solid = true
 		fresh -= 1
@@ -125,6 +171,7 @@ class RemoteTruck extends Node3D:
 		if tbody: tbody.collision_layer = 2 if solid else 0
 	var fresh := 120
 	func _process(_d: float) -> void:
+		_loose(_d)
 		if buf.size() < 2: return
 		_solidity()
 		var t := Time.get_ticks_msec() - off - 140.0; var i := buf.size() - 2
