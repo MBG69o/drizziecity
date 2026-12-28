@@ -65,22 +65,86 @@ def build(k,s):
     for o in(shell,):
         for i,m in enumerate(o.data.materials):
             if m and m.name=='interior': pass
-    # interior
-    di=W/2-.12; dt=ws-.02
-    body+=[prism([(dash_y+.02,z0+.15),(dash_y-.02,dt-.18),(dash_y-.06,dt-.02),(dash_y+.12,dt+.0),((-.1 if s['kind']=='cabover' else -.09),dt-.03),(-.1,z0+.15)],2*di-.02,'interior',.97,.03,3)]
-    sx,sy,sz=seat
-    clu=dash_y-.03; body+=[prism([(clu-.02,dt-.2),(clu-.07,dt+.0),(clu-.02,dt+.09),(clu+.2,dt+.06),(clu+.2,dt-.2)],.62,'black',.95,.02,2,x=sx),quad([(sx-.25,clu-.052,dt-.16),(sx+.25,clu-.052,dt-.16),(sx+.25,clu-.062,dt+.045),(sx-.25,clu-.062,dt+.045)],'cluster'),
-      box((.0,dash_y-.05,dt-.13),(.34,.05,.22),'black',.02),box((.45,dash_y-.04,dt-.1),(.3,.04,.1),'black',.02)]
-    for x in(sx,-sx): 
-        zb=sz-.72; body+=[box((x,sy,zb),(.52,.52,.14),'fabric',.05,3),box((x,sy-.3,zb+.42),(.5,.14,.78),'fabric',.06,3,('X',.14)),box((x,sy-.36,zb+.88),(.28,.1,.2),'fabric',.04,3),box((x,sy,(zb+z0)/2),(.35,.35,zb-z0),'black',.02)]
-    body.append(tube([(.0+sx*.35,sy+.25,z0+.1),(sx*.35,sy+.3,dt-.35)],.014,'black',8)); body.append(lathe([(0,-.04),(.035,-.02),(.04,.02),(0,.045)],'black',12,'Z',(sx*.35,sy+.3,dt-.32)))
-    if L>1.9: body+=[box((0,-L+.4,z0+.75),(2*di,.62,.16),'fabric',.05,3)]
-    # volante
-    sc=Vector((sx,dash_y-.2,dt-.02)); R=.23; st=[tube([(R*math.cos(a),R*math.sin(a),0) for a in [2*math.pi*i/28 for i in range(28)]],.016,'black',10,closed=True),lathe([(0,-.03),(.07,-.025),(.075,.0),(0,.012)],'black',16,'Z')]
-    for a in(-.25,math.pi+.25,-math.pi/2): st.append(tube([(0,0,-.01),(R*math.cos(a),R*math.sin(a),0)],.013,'metal',6))
-    steer=join(st,'Steer'); tilt=math.radians(58 if s['kind']=='bonnet' else 48); steer.rotation_euler=(tilt,0,0); steer.location=sc
-    body.append(tube([sc+Vector((0,.02,-.03)),(sx,dash_y+.05,dt-.3)],.035,'black',10))
-    meta.update(steer_tilt=tilt,eye=[sx,sy+.1,sz+.36],seat=[sx,sy-.05,sz-.62],hip=[sx,sy,sz-.6])
+    # ---------------- interior detalhado (no proprio "Cab", some a distancia)
+    di=W/2-.12; dt=ws-.02; sx,sy,sz=seat; bon=s['kind']=='bonnet'; US=s['pais']=='US'; old=k in('jacare','muricoca'); cab=[]; trim='trim' if US or old else 'metal'; bz='chrome' if US or old else 'metal'
+    def xf(o,M): 
+        for q in(o if isinstance(o,list) else [o]): q.data.transform(M)
+        return o
+    TR_=lambda x,y,z:Matrix.Translation((x,y,z)); RX=lambda a:Matrix.Rotation(a,4,'X'); RZ=lambda a:Matrix.Rotation(a,4,'Z')
+    cab+=[prism([(dash_y+.02,z0+.15),(dash_y-.02,dt-.2),(dash_y-.075,dt-.03),(dash_y-.05,dt+.0),(dash_y+.12,dt+.004),((-.1 if not bon else -.09),dt-.03),(-.1,z0+.15)],2*di-.02,'dash',.97,.018,4)]
+    # moldura do quadro de instrumentos, inclinada para o motorista
+    c=dash_y-.07; yb,zb,yt,zt=c-.03,dt-.085,c+.06,dt+.115; hw_=.265
+    cab.append(prism([(yb-.03,zb-.035),(yb+.004,zb-.006),(yt+.004,zt+.004),(yt-.07,zt+.047),(yt-.06,zt+.06),(yt+.03,zt+.045),(yt+.17,dt-.01),(yt+.17,dt-.2),(yb+.02,dt-.2)],.6,'dash',1,.007,3,x=sx,ang=20))
+    for sg in(-1,1): cab.append(prism([(yb-.035,zb-.035),(yt-.072,zt+.047),(yt-.06,zt+.06),(yt+.03,zt+.045),(yb+.05,zb-.035)],.03,'dash',1,.008,3,x=sx+sg*.292))
+    cab.append(quad([(sx-hw_,yb,zb),(sx+hw_,yb,zb),(sx+hw_,yt,zt),(sx-hw_,yt,zt)],'cluster')); up=Vector((0,yt-yb,zt-zb)); hu=up.length; up/=hu; nn=Vector((0,-up.z,up.y))
+    for u in(.21,.79):
+        o=Vector((sx-hw_+2*hw_*u,yb,zb))+up*hu*.5+nn*.003; cab.append(tube([o+Vector((1,0,0))*math.cos(a)*hu*.475+up*math.sin(a)*hu*.475 for a in [2*math.pi*i/48 for i in range(48)]],.0042,bz,8,closed=True))
+    meta['clu']=[sx,yb,zb,yt,zt]
+    # console central voltado ao motorista
+    kx=sx+.53; pan=[]; ph=.33; pan+=[box((0,.03,-ph/2),(.36,.1,ph),'dash',.02,3),box((0,-.022,-ph/2),(.335,.012,ph-.03),trim,.008,2)]
+    pan+=[box((0,-.03,-.075),(.27,.02,.075),'black',.006,2),quad([(-.085,-.0412,-.1),(.085,-.0412,-.1),(.085,-.0412,-.052),(-.085,-.0412,-.052)],'lcd')]
+    for x in(-.113,.113): pan+=[cyl((x,-.05,-.075),.017,.03,'black','Y',20,bev=.003),cyl((x,-.0665,-.075),.0125,.003,bz,'Y',20)]
+    for i in range(6): pan.append(box((-.0625+.025*i,-.043,-.1065),(.02,.008,.008),'sw',.002,1))
+    for i in range(6): x=-.125+.05*i; pan+=[box((x,-.031,-.155),(.041,.012,.05),'black',.004,2),box((x,-.039,-.155),(.031,.012,.04),'dash',.004,2,('X',.16*(-1)**i)),box((x,-.0455,-.143),(.012,.004,.004),'swl' if i%3 else 'swr',.001,1)]
+    for i in range(3): x=-.1+.1*i; pan+=[lathe([(0,-.034),(.036,-.034),(.036,-.03),(0,-.026)],'black',26,'Y',(x,0,-.235)),lathe([(0,-.064),(.021,-.062),(.0235,-.034),(0,-.034)],'black',22,'Y',(x,0,-.235)),box((x,-.0645,-.223),(.004,.004,.018),'swl',.001,1),tube([(x+.0375*math.cos(a),-.0325,-.235+.0375*math.sin(a)) for a in [2*math.pi*j/26 for j in range(26)]],.0022,bz,6,closed=True)]
+    pan+=[box((0,-.036,-.29),(.25,.03,.012),'black',.003,1),box((-.06,-.034,-.29),(.022,.05,.02),'black',.004,1)]
+    MP=TR_(kx,dash_y-.075,dt-.02)@RZ(-.30)@RX(-.16); cab+=xf(pan,MP); r_=MP@Vector((0,-.0425,-.076)); meta['radio']=list(r_); meta['radio_r']=[-.16,-.30]
+    # valvulas de ar (amarela e vermelha)
+    for i,m_ in enumerate(('valvy','valvr')): cab+=xf([cyl((0,-.02,0),.008,.05,'metal','Y',12),lathe([(0,-.062),(.02,-.06),(.024,-.05),(.02,-.04),(0,-.038)],m_,8 if i else 4,'Y')],TR_(sx+.325,dash_y-.062,dt-.07-.075*i))
+    # difusores de ar
+    def vent(x,y,z,w,h): 
+        o=[box((x,y,z),(w,.03,h),'black',.008,2),tube([(x+w/2*a,y-.016,z+h/2*b) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))],.0035,bz,6,closed=True)]; return o+[box((x,y-.014,z-h/2+h*(i+.5)/5),(w-.014,.022,.003),'metal',.001,1,('X',.5)) for i in range(5)]+[box((x,y-.024,z),(.01,.012,.016),'black',.002,1)]
+    for x in(sx-.36 if sx-.36>-di+.07 else -di+.08,di-.13,di-.36): cab+=vent(x,dash_y-.066,dt-.075,.13,.07)
+    # lado do passageiro: friso, porta-luvas, alca
+    gx=(kx+.2+di)/2; gw=di-kx-.24; cab+=[box((gx,dash_y-.052,dt-.145),(gw,.02,.03),trim,.006,2),box((gx,dash_y-.036,dt-.25),(gw,.03,.15),'dash',.012,3),box((gx,dash_y-.056,dt-.2),(.09,.014,.018),bz,.005,2)]
+    # GPS no suporte
+    gp=[box((0,.008,0),(.2,.014,.125),'black',.006,3),quad([(-.092,-.0002,-.054),(.092,-.0002,-.054),(.092,-.0002,.054),(-.092,-.0002,.054)],'gps')]; MG=TR_(sx+.415,dash_y-.02,dt+.105)@RZ(-.42)@RX(-.28); cab+=xf(gp,MG); cab+=[tube([(sx+.415,dash_y-.0,dt+.09),(sx+.42,dash_y+.045,dt+.03),(sx+.42,dash_y+.05,dt-.01)],.008,'black',8),lathe([(0,.0),(.035,0),(.03,.012),(0,.014)],'black',18,'Z',(sx+.42,dash_y+.05,dt+.0))]
+    # copo, prancheta e bone sobre o painel
+    cx_=di-.2; cab+=[lathe([(0,0),(.028,0),(.038,.1),(.04,.103),(.036,.106),(.034,.1),(0,.098)],'paint2',20,'Z',(kx+.24,dash_y+.05,dt)),lathe([(.0315,.03),(.0365,.03),(.039,.07),(.034,.07)],'trim',20,'Z',(kx+.24,dash_y+.05,dt))]; cab+=xf([box((0,0,.006),(.22,.31,.006),'trim',.003,1),box((0,-.005,.0105),(.2,.28,.003),'paint2',.001,1),box((0,.14,.016),(.09,.03,.012),'chrome',.004,1)],TR_(cx_-.02,dash_y+.12 if not bon else dash_y+.08,dt+.004)@RZ(.35)@Matrix.Scale(.72,4))
+    # coluna, chaves de seta e volante
+    WY,WZ=dash_y-.2,dt-.09; sc=Vector((sx,WY,WZ)); tilt=math.radians(58 if bon else 50); CM=TR_(sx,WY,WZ)@RX(tilt); cab+=xf([cyl((0,0,-.15),.036,.24,'black','Z',18),box((0,0,-.085),(.13,.12,.075),'dash',.022,4),tube([(-.05,.0,-.075),(-.12,.01,-.07),(-.185,.012,-.062)],[.008,.0065,.009],'black',10),tube([(.05,.0,-.075),(.12,.01,-.07),(.185,.012,-.062)],[.008,.0065,.009],'black',10),cyl((-.19,.012,-.061),.0105,.022,'swg','X',12)],CM)
+    R=.23; st=[tube([(R*math.cos(a),R*math.sin(a),0) for a in [2*math.pi*i/48 for i in range(48)]],.0165,'trim' if US else 'rimm',12,closed=True)]
+    def spoke(a,m_,w0=.034,w1=.024): return xf(prism([(.03,-.026),(.03,-.012),(.16,-.004),(R-.006,.004),(R-.006,-.008),(.15,-.018)],w0,m_,1,.004,2),Matrix.Rotation(a-math.pi/2,4,'Z'))
+    for a in((-.22,math.pi+.22,-math.pi/2) if bon else (-.1,math.pi+.1,-math.pi/2+.42,-math.pi/2-.42)): st.append(spoke(a,'metal' if bon else 'rimm'))
+    st+=[lathe([(0,-.034),(.07,-.032),(.078,-.012),(.07,.006),(.045,.014),(0,.016)],'rimm',30,'Z'),tube([(.069*math.cos(a),.069*math.sin(a),.0065) for a in [2*math.pi*i/36 for i in range(36)]],.0024,'chrome',6,closed=True)]
+    st+=[lathe([(0,.015),(.021,.016),(.023,.019),(.019,.021),(0,.02)],'chrome',24,'Z')]
+    if not bon:
+        for sg in(-1,1): st+=[box((sg*.108,.004+.016*j,.0035),(.024,.012,.008),'sw',.003,1) for j in(-1,0,1)]
+    for a in(math.pi/2,): st.append(tube([(R*math.cos(a+b),R*math.sin(a+b),0) for b in(-.05,0,.05)],.0172,'valvr',12))
+    steer=join(st,'Steer'); steer.rotation_euler=(tilt,0,0); steer.location=sc
+    # pedais (nos proprios, giram pela dobradica) e alavanca
+    for nm,x,w_,h_ in(('PedG',.17,.07,.2),('PedB',.02,.09,.075),('PedC',-.15,.085,.075)): join([tube([(0,.03,.3),(0,.02,.12),(0,-.02,.03)],.009,'metal',8),box((0,-.03,.0),(w_,.016,h_),'rubber',.006,2,('X',-.5))]+[box((0,-.04+.005*j,-h_*.35+h_*.7*j/3+.0),(w_*.85,.006,.006),'metal',.001,1,('X',-.5)) for j in range(4)],nm).location=(sx+x,dash_y-.02,z0+.16)
+    lx=sx+.40 if bon else sx+.38; ly=sy+.27; lz=z0+.1; kn=Vector((lx,WY+.0,WZ-.10)) if bon else Vector((lx,ly+.05,sz-.42)); L_=kn-Vector((lx,ly,lz)); sh=[tube([(0,0,0),L_*.5+Vector((0,.015,0)),L_*.93],[.011,.0095,.008],'chrome' if bon else 'black',10),lathe([(0,-.036),(.013,-.034),(.024,-.008),(.0245,.008),(.015,.024),(0,.027)],'rimm' if not US else 'trim',18,'Z',L_),lathe([(0,.0262),(.011,.0255),(0,.028)],'chrome',14,'Z',L_)]; join(sh,'Shift').location=(lx,ly,lz); meta['shift']=[lx,ly,lz]; meta['knob']=list(kn)
+    cab.append(lathe([(.085,-.04),(.07,.0),(.05,.03),(.055,.04),(.032,.06),(.036,.07),(.014,.1),(0,.1)],'rubber',18,'Z',(lx,ly,lz)))
+    # bancos com abas, gomos e cinto
+    for x in(sx,-sx):
+        zb_=sz-.72; q=[box((x,sy,zb_),(.44,.52,.13),'seat',.045,4)]+[box((x+sg*.235,sy+.01,zb_+.025),(.09,.5,.15),'seat2',.04,4) for sg in(-1,1)]+[box((x,sy-.16+.115*i,zb_+.062),(.4,.105,.03),'seat',.014,3) for i in range(4)]
+        bk=[box((0,0,.4),(.4,.13,.74),'seat',.05,4)]+[box((sg*.215,.045,.36),(.085,.16,.62),'seat2',.038,4) for sg in(-1,1)]+[box((0,.066,.13+.125*i),(.34,.03,.112),'seat',.014,3) for i in range(5)]+[box((0,.0,.9),(.3,.1,.2),'seat',.042,4)]+[cyl((sg*.07,0,.79),.008,.08,'chrome','Z',8) for sg in(-1,1)]
+        q+=xf(bk,TR_(x,sy-.29,zb_+.02)@RX(.14)); q+=[box((x,sy,(zb_+z0)/2),(.34,.34,zb_-z0),'black',.02),box((x+sg_*.27 if (sg_:=1 if x<0 else -1) else x,sy-.12,zb_+.16),(.055,.3,.05),'seat',.02,3)]
+        so=-1 if x<0 else 1; q+=[tube([(so*(di-.03),sy-.36,sz+.42),(so*(di-.05),sy-.36,zb_-.1)],.012,'black',6),box((so*(di-.03),sy-.36,sz+.44),(.03,.05,.08),'black',.008,2)]; cab+=q
+    if L>1.9: cab+=[box((0,-L+.4,z0+.75),(2*di,.62,.16),'seat',.05,3),box((0,-L+.38,z0+.85),(2*di-.2,.5,.05),'seat2',.022,2)]
+    # cortina ondulada nas laterais traseiras
+    for sg in(-1,1): cab.append(tube([(sg*(di-.05),yB-.03,w1+.06),(sg*(di-.05),-L+.12,w1+.06)],.008,'chrome',6)) if L>1.5 else None
+    for sg in(-1,1):
+        y0c=yB-.05; n=22; a_=[(sg*(di-.055)+.018*math.sin(i*1.35),y0c-.2*i/n) for i in range(n+1)]; me=bpy.data.meshes.new('cort'); me.from_pydata([(x,y,z) for z in(w0-.25,w1+.05) for x,y in a_],[],[(i,i+1,n+2+i,n+1+i) for i in range(n)]+[(n+1+i,n+2+i,i+1,i) for i in range(n)]); me.materials.append(mat('seat2')); o=bpy.data.objects.new('cort',me); bpy.context.scene.collection.objects.link(o); cab.append(o)
+    # teto: luz de cortesia, quebra-sois, console, alcas e radio PX
+    zr=H-.085; yr=-1.0; cab+=[box((0,yr,zr-.012),(.3,.13,.035),'dash',.012,3),box((0,yr,zr-.032),(.2,.08,.018),'dome',.008,3)]+[box((x,yr,zr-.032),(.022,.03,.014),'black',.003,1) for x in(-.123,.123)]
+    yv=(-.46 if bon else -.02-s['slope']*(w1-zw)/(H-zw)-.13)
+    for x in(sx,-sx): cab.append(box((x,yv-.02,w1+.035),(.5,.018,.15),'seat2' if old else 'dash',.008,2,('X',-.35)))
+    px=[box((0,0,0),(.2,.15,.055),'black',.006,2),quad([(-.03,-.0756,-.012),(.045,-.0756,-.012),(.045,-.0756,.014),(-.03,-.0756,.014)],'lcd')]+[cyl((x,-.082,-.002),.012,.018,'metal','Y',16) for x in(-.07,.075)]; cab+=xf(px,TR_(.0,yv-.02,w1+.05)@RX(.12))
+    hel=[(.115+.008*math.cos(i*.9),yv-.075+.008*math.sin(i*.9),w1+.03-.0021*i*(1-i/170)) for i in range(86)]; cab+=[tube(hel,.0022,'black',5),box((.115,yv-.075,w1-.09),(.05,.028,.07),'black',.01,3)]
+    for sg in(-1,1): cab.append(tube([(sg*(di-.02),-.40 if bon else -.36,w0+.1),(sg*(di-.075),-.42 if bon else -.38,w0+.14),(sg*(di-.09),-.46 if bon else -.42,w0+.32),(sg*(di-.045),-.48 if bon else -.44,w0+.37)],.011,'dash',8))
+    cab.append(box((0,(dash_y-.05-L)/2,z0+.09),(2*di,L+dash_y,.02),'rubber',.004,1))
+    # pingente do para-brisa: terco nos brasileiros, dados nos americanos, arvorezinha nos europeus
+    if US: sw=[tube([(0,0,0),(.0,0,-.1)],.0016,'paint2',5),tube([(0,0,0),(.03,.01,-.13)],.0016,'paint2',5)]+[box((x,y,z),(.045,.045,.045),'valvr',.007,3,('Z',r_)) for x,y,z,r_ in((0,0,-.12,.4),(.032,.012,-.152,1.0))]+[box((x,y-.0235,z),(.008,.002,.008),'paint2',.001,1,('Z',0)) for x,y,z in((0,-.004,-.12),(.032,.008,-.152))]
+    elif s['pais']=='BR': pt=[(.026*math.sin(2*math.pi*i/26),0,-.075+.075*math.cos(2*math.pi*i/26)*(1 if i else 1)) for i in range(26)]; sw=[tube(pt,.0012,'metal',4,closed=True)]+[lathe([(0,-.0045),(.0045,0),(0,.0045)],'trim',8,'Z',p) for p in pt]+[tube([(0,0,-.15),(0,0,-.172)],.0012,'metal',4),box((0,0,-.195),(.007,.006,.05),'trim',.002,1),box((0,0,-.187),(.03,.006,.007),'trim',.002,1)]
+    else: sw=[tube([(0,0,0),(0,0,-.09)],.0013,'paint2',5),xf(prism([(0,-.09),(.024,-.125),(.012,-.125),(.032,-.16),(.007,-.16),(.007,-.178),(-.007,-.178),(-.007,-.16),(-.032,-.16),(-.012,-.125),(-.024,-.125)],.004,'tree',1),RZ(math.pi/2))]
+    join(sw,'Swing').location=(sx+.40,yv+.02,w1-.03); meta['swing']=1; meta['dome']=[0,yr,zr-.06]
+    for nm in doors:
+        ex,o_=doors[nm]; sg=-1 if nm=='DoorL' else 1; X=sg*(W/2*.985-.142); ym=(dA+dB)/2; ex+=[lathe([(0,-sg*.004),(.07,-sg*.004),(.078,0),(.078,sg*.02)] if sg<0 else [(.078,.02),(.078,0),(.07,-.004),(0,-.004)],'black',24,'X',(X,ym+.2,ws-.42))]+[box((X-sg*.004,ym+.2,ws-.42+.018*i),(.004,.12*math.cos(i*.32),.004),'metal',.001,1) for i in range(-3,4)]
+        ex+=[box((X-sg*.012,ym-.04,ws-.115),(.03,.72,.03),trim,.008,2),box((X-sg*.02,ym+.24,ws-.2),(.02,.11,.028),'chrome',.008,3)]+([cyl((X-sg*.016,ym-.22,ws-.29),.02,.02,'chrome','X',14),tube([(X-sg*.024,ym-.22,ws-.29),(X-sg*.03,ym-.13,ws-.27)],.006,'chrome',8),cyl((X-sg*.05,ym-.13,ws-.27),.011,.036,'black','X',12)] if bon else [box((X-sg*.05,ym+.02,ws-.128),(.05,.13,.012),'black',.004,1)]+[box((X-sg*.05,ym-.02+.035*i,ws-.12),(.026,.024,.01),'sw',.003,1) for i in range(3)])
+    meta.update(steer_tilt=tilt,eye=[sx,sy+.1,dt+.41],seat=[sx,sy-.05,sz-.62],hip=[sx,sy,sz-.6])
+    join([o for o in cab if o],'Cab')
     # limpadores
     wy=.02 if s['kind']=='bonnet' else .05; wp=[]
     for i,x in enumerate((-.75,-.0)):

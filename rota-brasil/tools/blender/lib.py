@@ -1,7 +1,7 @@
 import bpy, bmesh, math, json, sys, os
 from mathutils import Vector, Matrix
 from shapely.geometry import Polygon
-COL={'paint':(.8,.05,.03,1),'paint2':(.9,.9,.9,1),'chrome':(.9,.9,.92,1),'metal':(.45,.46,.48,1),'black':(.02,.02,.022,1),'rubber':(.015,.015,.015,1),'glass':(.1,.13,.14,.3),'interior':(.12,.11,.1,1),'fabric':(.2,.17,.14,1),'head':(1,1,.95,1),'tail':(.6,.01,.01,1),'blink_l':(1,.4,0,1),'blink_r':(1,.4,0,1),'marker':(1,.5,.05,1),'cluster':(0,0,0,1),'plate':(.9,.9,.9,1),'reverse':(.9,.9,.9,1),'wood':(.45,.28,.16,1),'tarp':(.1,.25,.18,1)}
+COL={'paint':(.8,.05,.03,1),'paint2':(.9,.9,.9,1),'chrome':(.9,.9,.92,1),'metal':(.45,.46,.48,1),'black':(.02,.02,.022,1),'rubber':(.015,.015,.015,1),'glass':(.1,.13,.14,.3),'interior':(.12,.11,.1,1),'fabric':(.2,.17,.14,1),'head':(1,1,.95,1),'tail':(.6,.01,.01,1),'blink_l':(1,.4,0,1),'blink_r':(1,.4,0,1),'marker':(1,.5,.05,1),'cluster':(0,0,0,1),'plate':(.9,.9,.9,1),'reverse':(.9,.9,.9,1),'wood':(.45,.28,.16,1),'tarp':(.1,.25,.18,1),'skin':(.55,.36,.26,1),'nail':(.75,.55,.48,1)}
 def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def mat(n):
     m=bpy.data.materials.get(n)

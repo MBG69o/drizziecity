@@ -1,13 +1,17 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
-uniform float kmh=0.; uniform float rpm=0.; uniform float fuel=1.; uniform float air=1.; uniform int gear=0; uniform float blinkl=0.; uniform float blinkr=0.; uniform float lights=0.; uniform float park=0.;
-const float PI2=6.28318;
-float seg(vec2 p,vec2 a,vec2 b,float w){ vec2 d=b-a; float t=clamp(dot(p-a,d)/dot(d,d),0.,1.); return smoothstep(w+.006,w,length(p-a-d*t)); }
-vec3 gauge(vec2 p,float v,float n,float red){ float r=length(p); float a=atan(p.x,-p.y); a=(a+PI2*.5)/PI2; a=1.-a; float s=(a-.12)/.76; vec3 c=vec3(.012)*step(r,1.); c+=vec3(.25,.27,.3)*smoothstep(.02,.0,abs(r-.98)); float k=s*n; float tk=step(0.,s)*step(s,1.0); float big=smoothstep(.06,.03,abs(fract(k+.5)-.5))*step(.78,r)*step(r,.94); float sm=smoothstep(.10,.05,abs(fract(k*5.+.5)-.5))*step(.87,r)*step(r,.94); c+=mix(vec3(.85,.92,1.),vec3(1.,.12,.06),step(red,s))*max(big,sm*.6)*tk; c+=vec3(.05,.22,.3)*smoothstep(.0,.9,r)*step(r,.76)*step(s,v)*tk*.8; float an=(.12+clamp(v,0.,1.02)*.76)*PI2; vec2 d=vec2(-sin(an),-cos(an)); c+=vec3(1.,.22,.08)*seg(p,-d*.12,d*.8,.022); c=mix(c,vec3(.06),smoothstep(.13,.11,r)); return c; }
-float dig(vec2 p,int n){ if(abs(p.x)>.5||abs(p.y)>.9) return 0.; int m[11]=int[](119,36,93,109,46,107,123,37,127,111,8); int b=m[clamp(n,0,10)]; float s=0.; vec2 q=p*vec2(1.,1.); float w=.09;
-	if((b&1)!=0) s=max(s,seg(q,vec2(-.3,.75),vec2(.3,.75),w)); if((b&2)!=0) s=max(s,seg(q,vec2(-.36,.68),vec2(-.36,.07),w)); if((b&4)!=0) s=max(s,seg(q,vec2(.36,.68),vec2(.36,.07),w)); if((b&8)!=0) s=max(s,seg(q,vec2(-.3,.0),vec2(.3,.0),w)); if((b&16)!=0) s=max(s,seg(q,vec2(-.36,-.07),vec2(-.36,-.68),w)); if((b&32)!=0) s=max(s,seg(q,vec2(.36,-.07),vec2(.36,-.68),w)); if((b&64)!=0) s=max(s,seg(q,vec2(-.3,-.75),vec2(.3,-.75),w)); return s; }
-void fragment(){ vec2 p=vec2(UV.x*2.-1.,1.-UV.y*2.)*vec2(2.45,1.); vec3 c=vec3(.004,.005,.007); if(length(p+vec2(1.3,0.))<1.02) c=gauge((p+vec2(1.3,0.))/.98,kmh/140.,7.,.857); if(length(p-vec2(1.3,0.))<1.02) c=gauge((p-vec2(1.3,0.))/.98,rpm/3000.,6.,.76);
-	vec2 q=p; int k=int(abs(kmh)+.5); float s=dig((q-vec2(-.13,.38))/.17,(k/100)%10)*step(100.,float(k))+dig((q-vec2(.0,.38))/.17*vec2(1.),(k/10)%10)*step(10.,float(k))+dig((q-vec2(.13,.38))/.17,k%10); c+=vec3(.6,.95,1.)*s;
-	s=gear<0?dig((q-vec2(0.,.05))/.13,10):dig((q-vec2(-.06,.05))/.13,gear/10)*step(10.,float(gear))+dig((q-vec2(.06,.05))/.13,gear%10); c+=vec3(1.,.75,.2)*s;
-	vec2 b=q-vec2(0.,-.3); float bw=step(abs(b.x),.26)*step(abs(b.y),.035); c+=bw*mix(vec3(.05),mix(vec3(1.,.15,.05),vec3(.2,.9,.4),step(.18,fuel)),step((b.x+.26)/.52,fuel)); b.y+=.12; bw=step(abs(b.x),.26)*step(abs(b.y),.025); c+=bw*mix(vec3(.05),vec3(.25,.6,1.),step((b.x+.26)/.52,air));
-	c+=vec3(.1,1.,.2)*blinkl*step(abs(q.x+.2),.07-abs(q.y-.78)*.8)*step(abs(q.y-.78),.07)*step(-.27,q.x)*2.; c+=vec3(.1,1.,.2)*blinkr*step(abs(q.x-.2),.07-abs(q.y-.78)*.8)*step(abs(q.y-.78),.07)*2.; c+=vec3(.2,.4,1.)*lights*smoothstep(.05,.03,length(q-vec2(0.,.78))); c+=vec3(1.,.1,.05)*park*smoothstep(.045,.03,length(q-vec2(0.,-.62))); ALBEDO=c*1.3; }
+// Quadro de instrumentos: arte em textura, ponteiros e luzes-espia calculados aqui
+uniform sampler2D art : source_color, filter_linear_mipmap, repeat_disable; uniform sampler2D ico : filter_linear_mipmap, repeat_disable;
+uniform float kmh=0.; uniform float rpm=0.; uniform float fuel=1.; uniform float air=1.; uniform int mask=0; uniform float glow=.6; uniform vec3 tint : source_color=vec3(1.);
+global uniform float night;
+const vec3 C[8]=vec3[](vec3(.1,1.,.25),vec3(.15,.45,1.),vec3(1.,.09,.05),vec3(.1,1.,.25),vec3(1.,.6,.05),vec3(1.,.6,.05),vec3(.2,1.,.45),vec3(1.,.6,.05));
+float seg(vec2 p,vec2 a,vec2 b,float w0,float w1){ vec2 d=b-a; float t=clamp(dot(p-a,d)/dot(d,d),0.,1.); float w=mix(w0,w1,t); return smoothstep(w+1.6,w,length(p-a-d*t)); }
+vec2 dir(float a){ return vec2(cos(a),-sin(a)); }
+vec3 needle(vec3 c,vec2 p,vec2 o,float a,float r,float w,float hub){ vec2 d=dir(a); c*=1.-.45*seg(p-vec2(4.,7.),o,o+d*r,w+2.,w); c=mix(c,vec3(1.,.16,.05)*1.5,seg(p,o-d*r*.16,o+d*r,w,w*.35)); float h=length(p-o); return mix(c,vec3(.035,.038,.042)+.05*smoothstep(hub*.4,hub,h),smoothstep(hub+1.5,hub,h)); }
+void fragment(){
+	vec2 p=UV*vec2(1220.,500.); vec3 c=texture(art,UV).rgb; c=c*mix(vec3(1.),tint,smoothstep(.2,.5,min(c.r,c.b)));
+	c=needle(c,p,vec2(256.,408.),radians(180.-180.*clamp(fuel,0.,1.)),56.,3.6,9.); c=needle(c,p,vec2(964.,408.),radians(180.-180.*clamp(air,0.,1.)),56.,3.6,9.);
+	c=needle(c,p,vec2(256.,250.),radians(210.-240.*clamp(kmh/140.,0.,1.02)),192.,6.,27.); c=needle(c,p,vec2(964.,250.),radians(210.-240.*clamp(rpm/3000.,0.,1.02)),192.,6.,27.);
+	vec2 q=(p-vec2(500.,149.))/vec2(55.,62.); if(q.x>0.&&q.x<4.&&q.y>0.&&q.y<2.){ int i=int(q.x)+4*int(q.y); float k=texture(ico,UV).r; c=mix(c,(mask>>i&1)==1?C[i]*1.7:vec3(.035,.038,.042),k); }
+	ALBEDO=c*mix(glow,1.15,night);
+}

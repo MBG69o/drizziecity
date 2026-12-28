@@ -63,6 +63,8 @@ func cancel() -> void:
 	_drop(); G.p.job = {}; main.clear_dest(); fs.go(&"LIVRE")
 func _drop() -> void:
 	var t: Truck = main.truck.detach()
+	if t == null and is_instance_valid(main.loose): t = main.loose
+	main.loose = null
 	if t: get_tree().create_timer(25.0).timeout.connect(t.queue_free)
 
 func resume() -> void:
@@ -78,7 +80,7 @@ func _process(dt: float) -> void:
 	if fs.is_(&"COLETA") and _at(j().s) and sp < 0.6: fs.go(&"CARREGANDO")
 	elif fs.is_(&"TRANSITO"):
 		j().left -= hr
-		if _at(j().to) and sp < 0.6: fs.go(&"DESCARREGANDO")
+		if _at(j().to) and sp < 0.6 and main.truck.trailer: fs.go(&"DESCARREGANDO")
 	elif fs.is_(&"ENTREGUE") and fs.t > 4: fs.go(&"LIVRE")
 	# campanha
 	bump -= dt

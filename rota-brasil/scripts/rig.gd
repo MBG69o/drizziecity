@@ -4,6 +4,8 @@ static var _meta := {}
 static var _mesh := {}
 const STATS := {jacare = {hp = 330, v = 98000, lv = 1}, muricoca = {hp = 240, v = 45000, lv = 1}, constelar = {hp = 360, v = 185000, lv = 2}, big379 = {hp = 600, v = 520000, lv = 5}, cascata = {hp = 505, v = 430000, lv = 4}, nordico = {hp = 540, v = 610000, lv = 6}, grifo = {hp = 660, v = 780000, lv = 7}, estrela = {hp = 480, v = 390000, lv = 3}}
 const ORDER := ["muricoca", "jacare", "constelar", "estrela", "cascata", "big379", "nordico", "grifo"]
+const WHEEL := 5.4      # voltas do volante por radiano de roda
+var cab: Cabin
 var kind := ""
 var m := {}
 var trailer := false
@@ -65,18 +67,19 @@ static func dress(s: Node3D, k: String, color, own := {}) -> void:
 
 func setup(k: String, color = null, simple_ := false) -> Rig:
 	kind = k; m = meta(k); trailer = k.begins_with("t_"); simple = simple_
-	mt = {tail = M.std(Color(0.55, 0.01, 0.01), 0.15, 0, 0.1), blink_l = M.std(Color(1, 0.36, 0), 0.2, 0, 0.01), blink_r = M.std(Color(1, 0.36, 0), 0.2, 0, 0.01), reverse = M.std(Color(0.85, 0.85, 0.85), 0.2, 0, 0.01), head = M.std(Color(1, 0.96, 0.86), 0.08, 0.1, 0.1), marker = M.std(Color(1, 0.45, 0.05), 0.3, 0, 0.1), glass = M.smat("glass"), cluster = M.smat("cluster")}
+	mt = {tail = M.std(Color(0.55, 0.01, 0.01), 0.15, 0, 0.1), blink_l = M.std(Color(1, 0.36, 0), 0.2, 0, 0.01), blink_r = M.std(Color(1, 0.36, 0), 0.2, 0, 0.01), reverse = M.std(Color(0.85, 0.85, 0.85), 0.2, 0, 0.01), head = M.std(Color(1, 0.96, 0.86), 0.08, 0.1, 0.1), marker = M.std(Color(1, 0.45, 0.05), 0.3, 0, 0.1), glass = M.smat("glass"), cluster = M.smat("cluster", {art = load("res://assets/textures/cluster.png"), ico = load("res://assets/textures/cluster_i.png"), tint = Cabin.TINT.get(k, Color.WHITE)}), gps = M.screen_mat(), dash = M.leather(Cabin.DASH.get(k, Color(0.085, 0.085, 0.09)), 0.62, 9.0), dome = M.std(Color(0.9, 0.88, 0.8), 0.3, 0, 0.02), seat = M.leather(Cabin.SEAT.get(k, Color(0.12, 0.1, 0.09)), 0.55, 6.0)}
 	var s: Node3D = load("res://assets/models/%s.glb" % k).instantiate(); add_child(s); dress(s, k, color, mt); body = s.get_node("Body")
 	for c in s.get_children():
 		if String(c.name).begins_with("W") and c.name.contains("_"): wheels.append({n = c, s = c.get_node("s"), y = c.position.y, front = c.name.begins_with("W0") and not trailer}); susp.append(0.0)
 	if trailer: legs = s.get_node("Legs"); return self
 	doors = [s.get_node("DoorL"), s.get_node("DoorR")]; steer_n = s.get_node("Steer"); steer_n.set_meta("b", steer_n.basis); wipers = [s.get_node("Wiper0"), s.get_node("Wiper1")]
 	for w in wipers: w.set_meta("b", w.basis)
+	for n in ["Cab", "PedG", "PedB", "PedC", "Shift", "Swing"]: var q: MeshInstance3D = s.get_node(n); q.visibility_range_end = 16.0 if simple else 45.0; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if n != "Cab" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for sd in [-1.0, 1.0]:
 		var l := SpotLight3D.new(); l.position = Vector3(sd * m.headl[0], m.headl[2], -m.headl[1] - 0.25); l.rotation_degrees = Vector3(-5, 0, 0); l.spot_range = 75.0; l.spot_angle = 34.0; l.spot_attenuation = 0.55; l.light_color = Color(1, 0.93, 0.8); l.light_energy = 0.0; l.light_specular = 0.035; l.visible = false; l.shadow_enabled = false; l.light_volumetric_fog_energy = 0.012; l.light_bake_mode = Light3D.BAKE_DISABLED; add_child(l); spots.append(l)
 		var c := CylinderMesh.new(); c.top_radius = 0.12; c.bottom_radius = 3.4; c.height = 13.0; c.cap_top = false; c.cap_bottom = false; c.radial_segments = 24; c.rings = 1; var b := MeshInstance3D.new(); b.mesh = c; b.material_override = M.smat("beam"); b.rotation_degrees = Vector3(87, 0, 0); b.position = Vector3(sd * m.headl[0], m.headl[2] - 0.3, -m.headl[1] - 6.6); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.visible = false; b.layers = 2; add_child(b); beams.append(b)
 	if not simple:
-		driver = Person.new(Color(0.16, 0.3, 0.52), Color(0.12, 0.13, 0.17)); driver.mode = "sit"; driver.position = Vector3(m.hip[0], m.hip[2] - 0.98, -m.hip[1] + 0.02); add_child(driver)
+		driver = Person.new(Color(0.16, 0.3, 0.52), Color(0.12, 0.13, 0.17)); driver.mode = "sit"; driver.position = Vector3(m.hip[0], m.hip[2] - 0.98, -m.hip[1] + 0.02); add_child(driver); cab = Cabin.new().setup(self, s); add_child(cab)
 		p_smoke = _part(Vector3(m.stack[0], m.stack[2], -m.stack[1]), 28, 1.8, 0.22, Vector3(0, 1.6, 0.4), Color(0.25, 0.25, 0.26, 0.35), 3.2); add_child(p_smoke)
 	p_dust = _part(Vector3(0, 0.25, -m.axR[-1]), 46, 2.6, 0.9, Vector3(0, 0.9, 1.5), Color(0.55, 0.33, 0.2, 0.4), 3.6); p_dust.process_material.emission_box_extents = Vector3(1.2, 0.1, 0.8); add_child(p_dust)
 	p_spray = _part(Vector3(0, 0.3, -m.axR[-1]), 40, 1.1, 0.7, Vector3(0, 1.2, 2.0), Color(0.75, 0.8, 0.85, 0.22), 2.6); p_spray.process_material.emission_box_extents = Vector3(1.2, 0.1, 0.6); add_child(p_spray)
@@ -92,7 +95,6 @@ func set_color(c: Color) -> void:
 	for n in body.get_parent().find_children("*", "MeshInstance3D", true): if n.has_meta("over"): n.get_meta("over").paint.set_shader_parameter("color", c)
 func set_dirt(v: float) -> void:
 	body.get_meta("over").paint.set_shader_parameter("dirt", v)
-func hand(sd: float) -> Vector3: return steer_n.global_transform * Vector3(sd * 0.225, 0.045, -0.03)
 func open_door(i: int, v: float) -> void: create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT).tween_method(func(x): door_t[i] = x, door_t[i], v, 0.7)
 
 func _process(dt: float) -> void:
@@ -107,15 +109,13 @@ func _process(dt: float) -> void:
 	for i in 2:
 		doors[i].rotation.y = (-1.0 if i == 0 else 1.0) * door_t[i] * 1.15
 		spots[i].visible = L; spots[i].light_energy = 26.0 if lights == 1 else 48.0; spots[i].spot_range = 60.0 if lights == 1 else 130.0; spots[i].rotation_degrees.x = -5.5 if lights == 1 else -2.0; beams[i].visible = L
-	steer_n.basis = steer_n.get_meta("b") * Basis(Vector3.UP, steer * 7.0)
+	steer_n.basis = steer_n.get_meta("b") * Basis(Vector3.UP, steer * WHEEL)
 	if wiper or wph > 0.02: wph += dt * 4.4; if wph > TAU: wph = 0.0
 	var a := (0.5 - 0.5 * cos(wph)) * 1.55
 	for w in wipers: w.basis = w.get_meta("b") * Basis(Vector3.BACK, a)
 	mt.glass.set_shader_parameter("wiper", 1.0 if wiper else 0.0); mt.glass.set_shader_parameter("cockpit", 1.0 if cockpit else 0.0)
-	var c: ShaderMaterial = mt.cluster
-	if cockpit: c.set_shader_parameter("kmh", absf(speed) * 3.6); c.set_shader_parameter("rpm", rpm if on else 0.0); c.set_shader_parameter("fuel", fuel); c.set_shader_parameter("gear", gear); c.set_shader_parameter("blinkl", bl * float(blink == -1 or blink == 2)); c.set_shader_parameter("blinkr", bl * float(blink >= 1)); c.set_shader_parameter("lights", float(L)); c.set_shader_parameter("park", float(park))
 	# trepidacao do motor em marcha lenta
 	if on and not simple: shake += dt * rpm * 0.1; body.position.y = sin(shake) * 0.0016 * (1.0 + throttle)
-	if driver: driver.visible = on or door_t[0] < 0.01 and driver.get_meta("in", true); driver.look = clampf(steer * -0.0 + (steer * 0.9), -0.6, 0.6); driver.hands = [hand(-1), hand(1)]; driver.visible = driver.get_meta("in", true); driver.hide_head = cockpit
+	if driver: driver.look = clampf(steer * -0.0 + (steer * 0.9), -0.6, 0.6); driver.visible = driver.get_meta("in", true); driver.hide_head = cockpit; driver.position.z = steer_n.position.z + 0.44 if cockpit else -m.hip[1] + 0.02
 	if p_smoke: p_smoke.emitting = on and not cockpit; p_smoke.amount_ratio = clampf(0.2 + throttle * 0.8, 0, 1)
 	var sp := absf(speed); p_dust.emitting = dirt_road and sp > 4.0; p_dust.amount_ratio = clampf(sp / 22.0, 0.1, 1); p_spray.emitting = Sky3D.wet > 0.35 and sp > 9.0; p_spray.amount_ratio = clampf(sp / 25.0, 0.1, 1)

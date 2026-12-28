@@ -130,20 +130,28 @@ def cars():
     p=[(.19,-.09),(.3,-.1),(.335,-.08),(.34,0),(.335,.08),(.3,.1),(.19,.09)]; join([lathe(p,'rubber',26),lathe([(.21,-.08),(.2,.06),(.06,.07),(.05,.1),(0,.1)],'metal',26)]+[box((.075,.12*math.cos(a),.12*math.sin(a)),(.04,.05,.16),'metal',.01,1,('X',a)) for a in [i*1.2566 for i in range(5)]],'cwheel')
 def human():
     P=dict(hips=((0,0,.95),(0,0,1.08)),spine=((0,0,1.08),(0,0,1.45)),head=((0,0,1.48),(0,0,1.78)))
-    for s,n in((-1,'L'),(1,'R')): P.update({'arm'+n:((s*.2,0,1.42),(s*.23,0,1.14)),'fore'+n:((s*.23,0,1.14),(s*.24,0,.88)),'leg'+n:((s*.1,0,.95),(s*.1,0,.5)),'shin'+n:((s*.1,0,.5),(s*.1,0,.08))})
-    par=dict(spine='hips',head='spine',armL='spine',armR='spine',foreL='armL',foreR='armR',legL='hips',legR='hips',shinL='legL',shinR='legR')
+    for s,n in((-1,'L'),(1,'R')): P.update({'arm'+n:((s*.2,0,1.42),(s*.23,0,1.14)),'fore'+n:((s*.23,0,1.14),(s*.24,0,.88)),'hand'+n:((s*.24,0,.88),(s*.24,0,.78)),'leg'+n:((s*.1,0,.95),(s*.1,0,.5)),'shin'+n:((s*.1,0,.5),(s*.1,0,.08))})
+    par=dict(spine='hips',head='spine',armL='spine',armR='spine',foreL='armL',foreR='armR',handL='foreL',handR='foreR',legL='hips',legR='hips',shinL='legL',shinR='legR')
     parts=[]
     def add(o,b): o['b']=b; o.vertex_groups.new(name=b).add(range(len(o.data.vertices)),1,'REPLACE'); parts.append(o); boxuv(o)
     def lim(a,b,r0,r1,m,bn,n=10): 
         a,b=Vector(a),Vector(b); d=(b-a).normalized(); add(tube([a-d*r0*.7,a-d*r0*.3,a,a.lerp(b,.4),b,b+d*r1*.3,b+d*r1*.6],[r0*.4,r0*.85,r0,r0*1.02,r1,r1*.85,r1*.35],m,n),bn)
     def flat(o,ky,c=0): o.data.transform(Matrix.Translation((0,c,0))@Matrix.Scale(ky,4,(0,1,0))@Matrix.Translation((0,-c,0))); return o
+    import hands as HD
+    def addhand(s,n,b):
+        ps,rel,_=HD.hand(.0034,420,False); h=ps[0]
+        for v,c in zip(h.data.vertices,rel): v.co=c
+        # mao esquerda (+Y dedos, -Z palma, +X polegar) para braco caido: dedos para baixo, palma para a coxa
+        h.data.transform(Matrix(((0,0,-1,0),(1,0,0,0),(0,-1,0,0),(0,0,0,1))))
+        if s>0: h.data.transform(Matrix.Scale(-1,4,(1,0,0))); h.data.flip_normals()
+        h.data.transform(Matrix.Translation((b[0],0,b[2]-.01))); add(h,'hand'+n)
     add(flat(tube([(0,0,.86),(0,0,.92),(0,0,1.02),(0,0,1.1)],[.12,.17,.165,.15],'jeans',16),.7),'hips')
     add(flat(tube([(0,0,1.04),(0,0,1.12),(0,0,1.28),(0,0,1.4),(0,0,1.46),(0,0,1.5)],[.155,.16,.185,.2,.13,.06],'shirt',18),.62),'spine')
     lim((0,0,1.46),(0,0,1.55),.055,.05,'skin','head')
     add(lathe([(0,1.53),(.05,1.535),(.078,1.57),(.092,1.63),(.095,1.69),(.082,1.75),(.045,1.785),(0,1.79)],'skin',18,'Z',(0,.01,0)),'head'); add(box((0,.105,1.645),(.028,.04,.045),'skin',.012,2),'head')
     add(lathe([(.1,1.69),(.105,1.71),(.098,1.76),(.06,1.805),(0,1.815)],'hair',18,'Z',(0,-.005,0)),'head'); add(box((0,.1,1.715),(.15,.13,.015),'hair',.007,1),'head')
     for s,n in((-1,'L'),(1,'R')):
-        a,b=P['arm'+n]; lim(a,b,.062,.047,'shirt','arm'+n); a,b=P['fore'+n]; lim(a,b,.042,.032,'skin','fore'+n); add(box((b[0],.01,b[2]-.06),(.035,.08,.13),'skin',.016,2),'fore'+n)
+        a,b=P['arm'+n]; lim(a,b,.062,.047,'shirt','arm'+n); a,b=P['fore'+n]; A,B=Vector(a),Vector(b); add(tube([A-Vector((0,0,-.03)),A,A.lerp(B,.12),A.lerp(B,.3),A.lerp(B,.6),A.lerp(B,.88),B,B-Vector((0,0,.02))],[.03,.041,.045,.046,.038,.029,.027,.024],'skin',16),'fore'+n); add(tube([A-Vector((0,0,.0)),A-Vector((0,0,.055))],[.052,.054],'shirt',16),'fore'+n); addhand(s,n,b)
         a,b=P['leg'+n]; lim(a,b,.092,.062,'jeans','leg'+n,12); a,b=P['shin'+n]; lim(a,b,.062,.048,'jeans','shin'+n,12); add(box((a[0],.05,.045),(.095,.27,.09),'shoe',.035,3),'shin'+n)
     m=join(parts,'Human',smooth=50)
     ad=bpy.data.armatures.new('Rig'); ar=bpy.data.objects.new('Rig',ad); bpy.context.scene.collection.objects.link(ar); bpy.context.view_layer.objects.active=ar; bpy.ops.object.mode_set(mode='EDIT')

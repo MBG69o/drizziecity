@@ -32,6 +32,11 @@ func std(c: Color, r := 0.7, m := 0.0, em := 0.0) -> StandardMaterial3D:
 	if em > 0.0: s.emission_enabled = true; s.emission = c; s.emission_energy_multiplier = em
 	return s
 
+func leather(c: Color, r: float, uv: float) -> StandardMaterial3D:
+	var s := std(c, r); s.normal_enabled = true; s.normal_texture = load("res://assets/textures/leather_n.png"); s.normal_scale = 0.55; s.uv1_scale = Vector3(uv, uv, 1); return s
+func screen_mat() -> StandardMaterial3D: var s := std(Color(0.02, 0.03, 0.03), 0.3); s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; return s
+func wood_mat() -> StandardMaterial3D:
+	var s := std(Color(1, 1, 1), 0.22); s.albedo_texture = load("res://assets/textures/woodtrim.png"); s.uv1_scale = Vector3(2.2, 5, 1); s.clearcoat_enabled = true; s.clearcoat = 0.7; s.clearcoat_roughness = 0.08; return s
 func _ready() -> void:
 	var T := "res://assets/textures/"
 	macro = load(T + "foam_noise.png"); smoke = load(T + "smoke.png"); glow = load(T + "glow.png")
@@ -52,6 +57,7 @@ func _ready() -> void:
 		fur = smat("animal"), fur2 = smat("animal", {c1 = Color(0.36, 0.22, 0.12), c2 = Color(0.3, 0.18, 0.1), legh = 0.24}),
 		chrome = std(Color(0.86, 0.87, 0.9), 0.09, 1.0), metal = std(Color(0.42, 0.43, 0.45), 0.42, 0.9), black = std(Color(0.022, 0.022, 0.025), 0.5), rubber = std(Color(0.02, 0.02, 0.02), 0.88), interior = std(Color(0.15, 0.14, 0.13), 0.82), fabric = std(Color(0.16, 0.13, 0.11), 0.95),
 		glass = smat("glass"), plate = std(Color(0.85, 0.86, 0.88), 0.4), marker = std(Color(1, 0.45, 0.05), 0.3, 0, 0.4), head = std(Color(1, 0.96, 0.86), 0.08, 0.1, 0.25), tail = std(Color(0.55, 0.01, 0.01), 0.15, 0, 0.15), blink_l = std(Color(1, 0.36, 0), 0.2, 0, 0.05), blink_r = std(Color(1, 0.36, 0), 0.2, 0, 0.05), reverse = std(Color(0.85, 0.85, 0.85), 0.2), tarp = std(Color(0.05, 0.16, 0.1), 0.8), cluster = smat("cluster"),
+		dash = leather(Color(0.085, 0.085, 0.09), 0.62, 9.0), seat = leather(Color(0.17, 0.12, 0.09), 0.55, 6.0), seat2 = leather(Color(0.07, 0.065, 0.065), 0.6, 6.0), rimm = leather(Color(0.028, 0.028, 0.03), 0.42, 14.0), trim = wood_mat(), nail = std(Color(0.70, 0.50, 0.43), 0.32), lcd = std(Color(0.05, 0.16, 0.2), 0.2, 0, 0.5), sw = std(Color(0.10, 0.105, 0.11), 0.45), swl = std(Color(0.75, 0.9, 1), 0.4, 0, 0.6), swr = std(Color(1, 0.12, 0.05), 0.4, 0, 0.8), swg = std(Color(0.12, 0.4, 0.18), 0.4, 0, 0.1), dome = std(Color(0.9, 0.88, 0.8), 0.3, 0, 0.02), valvy = std(Color(0.85, 0.6, 0.02), 0.35), valvr = std(Color(0.7, 0.03, 0.03), 0.3), tree = std(Color(0.04, 0.3, 0.1), 0.8), gps = screen_mat(),
 		carpaint = smat("paint", {color = Color(0.6, 0.6, 0.62), macro = macro, drops = nm}), paint = smat("paint", {macro = macro, drops = nm}), paint2 = std(Color(0.78, 0.78, 0.76), 0.4)}
 	for f in ["props", "buildings", "cars", "trees"]:
 		var s: Node = load("res://assets/models/%s.glb" % f).instantiate(); _collect(s); s.free()

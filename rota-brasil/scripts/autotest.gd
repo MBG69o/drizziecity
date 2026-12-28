@@ -82,7 +82,20 @@ func _go() -> void:
 				for b in m.ui.find_children("*", "Button", true, false): if b.is_visible_in_tree() and a[1] in b.text: hitb = b; break
 				if hitb: _touch(0, hitb.get_global_rect().get_center(), true); await secs(0.1); _touch(0, hitb.get_global_rect().get_center(), false); await secs(0.5); print("STAT toque em ", a[1])
 				else: print("STAT botao nao achado: ", a[1])
-			"ts": print("STAT toque gas=%.2f freio=%.2f volante=%.2f esterco=%.2f luz=%d cam=%d hand=%s dir=%d v=%.1f menu=%s fs=%s andando=%s dedos=%s pes=%s" % [m.touch.gas, m.touch.brk, m.touch.wheel_a, m.truck.steer_in, m.truck.rig.lights, m.cam_mode, m.truck.hand, m.truck.dir, m.truck.vf * 3.6, m.menu_open(), m.fs.st, m.walking, m.touch.fing, m.walker.global_position if "walker" in m and m.walker else "-"])
+			"arm": await get_tree().process_frame; var rg = m.truck.rig; var dv = rg.driver; var iv = rg.global_transform.affine_inverse() * dv.sk.global_transform; print("STAT braco ", rg.kind, " ombro=", iv * (dv.G_.spine * (dv.rest.spine.affine_inverse() * dv.rest.armL.origin)), " cotovelo=", iv * dv.G_.foreL.origin, " punho=", rg.cab.hn[0].position, " cam=", rg.global_transform.affine_inverse() * m.cam.global_position)
+			"sl": m.touch.slide = 1.0
+			"dir": m.truck.dir = int(a[1]); m.truck.gear = 1; m.truck.hand = false
+			"back":   # volta de re ate o pino
+				m.bot = true; m.truck.dir = -1; m.truck.gear = 1; m.truck.hand = false; m.truck.steer_in = 0
+				for i in 900:
+					m.truck.throttle = 0.35 if m.truck.vf > -1.4 else 0.0; m.truck.brake = 0.0
+					if is_instance_valid(m.loose):
+						var p: Vector3 = m.truck.global_transform * Vector3(0, 1.2, -m.truck.m.fifth[1]); var q: Vector3 = m.loose.global_transform * Vector3(0, 1.2, 0)
+						if (q - p).dot(m.truck.global_basis.z) < 0.7: print("STAT re encostou em ", i / 60.0, " s"); break
+					await get_tree().physics_frame
+				m.truck.throttle = 0.0; m.truck.brake = 1.0; await secs(1.5)
+			"hs": print("STAT engate preso=", m.truck.trailer != null, " solta=", is_instance_valid(m.loose), " pode=", m.can_hitch(), " acao=", m.action, " v=%.2f" % m.truck.vf, " cam_y=%.2f up=%.3f" % [m.truck.global_position.y, m.truck.global_basis.y.y], (" car: dist=%.2f y=%.2f up=%.3f gelada=%s pernas=%.1f v=%.2f" % [(m.loose.global_position - m.truck.global_position).length(), m.loose.global_position.y, m.loose.global_basis.y.y, m.loose.freeze, m.loose.rig.legs_down, m.loose.linear_velocity.length()]) if is_instance_valid(m.loose) else "")
+			"ts": print("STAT toque dome=%s aberta=%s/%.2f motor=%s diff=%s fm=%s cruz=%.1f carreta=%s pisca=%d gas=%.2f freio=%.2f volante=%.2f esterco=%.2f luz=%d cam=%d hand=%s dir=%d v=%.1f menu=%s fs=%s andando=%s dedos=%s pes=%s" % [m.truck.rig.cab.dome, m.touch.open, m.touch.slide, m.truck.on, m.truck.diff, m.truck.ebrake, m.cruise * 3.6, m.truck.trailer != null, m.truck.rig.blink, m.touch.gas, m.touch.brk, m.touch.wheel_a, m.truck.steer_in, m.truck.rig.lights, m.cam_mode, m.truck.hand, m.truck.dir, m.truck.vf * 3.6, m.menu_open(), m.fs.st, m.walking, m.touch.fing, m.walker.global_position if "walker" in m and m.walker else "-"])
 			"eye": await get_tree().process_frame; var sn: Node3D = m.truck.rig.steer_n; var tr: Transform3D = m.truck.get_global_transform_interpolated(); print("STAT olho ", m.truck.rig.kind, " cam=", tr.affine_inverse() * m.cam.global_position, " volante=", m.truck.global_transform.affine_inverse() * sn.global_position, " rig=", m.truck.rig.position, " fov=", m.cam.fov)
 			"off":
 				var en: Environment = m.sky.env
