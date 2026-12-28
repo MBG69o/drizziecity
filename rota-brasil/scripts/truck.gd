@@ -33,7 +33,7 @@ const NG := 12
 
 func setup(kind: String, color = null, cargo := 0.0) -> Truck:
 	is_trailer = kind.begins_with("t_"); rig = Rig.new().setup(kind, color); add_child(rig); m = rig.m
-	collision_layer = 2; collision_mask = 1 | 2 | 4; continuous_cd = true; contact_monitor = true; max_contacts_reported = 4; can_sleep = false; linear_damp = 0.0; angular_damp = 0.35; center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM
+	collision_layer = 2; collision_mask = 1 | 2 | 4; linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE; linear_damp = 0.0; angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE; angular_damp = 0.12; continuous_cd = true; contact_monitor = true; max_contacts_reported = 4; can_sleep = false; center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM
 	var pm := PhysicsMaterial.new(); pm.friction = 0.35; pm.bounce = 0.05; physics_material_override = pm; add_to_group("dyn"); load_t = cargo
 	if is_trailer:
 		mass = 6500.0 + cargo * 1000.0; center_of_mass = Vector3(0, 1.35, 4.9); _box(Vector3(0, 2.75, 5.3), Vector3(2.5, 2.9, 12.6)); _box(Vector3(0, 1.1, 6.0), Vector3(1.4, 0.5, 11.0)); var k := mass * 9.81 * 0.62 / 6.0 / 0.11
@@ -66,7 +66,7 @@ func attach(t: Truck) -> void:
 	joint.node_a = joint.get_path_to(self); joint.node_b = joint.get_path_to(t); t.rig.legs_down = 0.0; t.linear_velocity = linear_velocity
 func detach() -> Truck:
 	var t := trailer
-	if t: joint.queue_free(); joint = null; trailer = null; t.tractor = null; t.rig.legs_down = 1.0; t.hand = true; get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(t): remove_collision_exception_with(t))
+	if t: joint.queue_free(); joint = null; trailer = null; t.tractor = null; t.rig.legs_down = 1.0; t.hand = true; var w: WeakRef = weakref(t); get_tree().create_timer(4.0).timeout.connect(func(): if w.get_ref(): remove_collision_exception_with(w.get_ref()))
 	return t
 
 func abs_pos() -> Vector3: return global_position + W.origin

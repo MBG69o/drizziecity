@@ -12,6 +12,7 @@ var ui: UI
 var hud: Hud
 var touch: TouchCtl
 var cam := Camera3D.new()
+var cab_l := OmniLight3D.new()   # luz de cortesia da cabine
 var fs := FSM.new()
 var playing := false
 var walking := false
@@ -41,9 +42,10 @@ var toll := {}
 var fatigue := 0.0
 var bot := false
 var saved := 0.0
+var warm := 0
 
 func _ready() -> void:
-	dyn = Node3D.new(); add_child(dyn); stream = Stream.new(); stream.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; add_child(stream); cam.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; cam.far = 9500; cam.near = 0.12; cam.current = true; cam.cull_mask = 0xFFFFF & ~Stream.REFL_LAYER; add_child(cam)
+	dyn = Node3D.new(); add_child(dyn); stream = Stream.new(); stream.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; add_child(stream); cam.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; cam.far = 9500; cam.near = 0.12; cam.current = true; cam.cull_mask = 0xFFFFF & ~Stream.REFL_LAYER; add_child(cam); cab_l.omni_range = 2.6; cab_l.light_energy = 1.1; cab_l.light_color = Color(0.9, 0.94, 1); cab_l.light_specular = 0.2; cab_l.physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; add_child(cab_l)
 	sky = Sky3D.new(); sky.cam = cam; sky.stream = stream; add_child(sky); sky.time = G.p.time; traffic = Traffic.new(); traffic.stream = stream; add_child(traffic); quest = Quest.new(); quest.main = self; sfx = Sfx.new(); sfx.main = self; add_child(sfx); net = Net.new(); net.name = "Net"; net.world = self; add_child(net); sky.thunder = func(d): get_tree().create_timer(d).timeout.connect(func(): sfx.one("thunder", -4, randf_range(0.8, 1.1)))
 	net.chat.connect(func(w, m): G.say("%s: %s" % [w, m], 1); sfx.one("tick"))
 	var cl := CanvasLayer.new(); cl.layer = 2; add_child(cl); hud = Hud.new(); hud.main = self; touch = TouchCtl.new(); touch.main = self; cl.add_child(hud); cl.add_child(touch); touch.pressed.connect(_btn); ui = UI.new(); ui.main = self; add_child(ui)
@@ -66,7 +68,7 @@ func _start_pos() -> void:
 func spawn_truck() -> void:
 	W.origin = Vector3(snappedf(G.p.x, 256), 0, snappedf(G.p.z, 256)); stream.shift()
 	if truck: truck.queue_free()
-	truck = Truck.new().setup(G.p.truck, G.p.color.get(G.p.truck)); dyn.add_child(truck); traffic.player = truck; truck.crashed.connect(_crash); truck.freeze = true; apply_up(); var y: float = W.height_at(G.p.x, G.p.z); var r: Dictionary = W.nearest_road(G.p.x, G.p.z, 60)
+	truck = Truck.new().setup(G.p.truck, G.p.color.get(G.p.truck)); truck.add_to_group("me"); dyn.add_child(truck); traffic.player = truck; truck.crashed.connect(_crash); truck.freeze = true; apply_up(); var y: float = W.height_at(G.p.x, G.p.z); var r: Dictionary = W.nearest_road(G.p.x, G.p.z, 60)
 	if r.has("e") and r.d < 50: y = maxf(y, r.pos.y)
 	truck.place(Vector3(G.p.x - W.origin.x, y + 0.35, G.p.z - W.origin.z), G.p.yaw); stream.focus = truck.abs_pos(); stream.ready_near = false; cam.global_position = truck.global_position + Vector3(0, 6, 14)
 func apply_up() -> void: truck.hp = Rig.STATS[G.p.truck].hp * (1 + 0.12 * G.p.up.get(G.p.truck, 0))
@@ -78,8 +80,11 @@ func spawn_trailer(k: String, tons: float) -> void:
 	t.crashed.connect(_crash)
 
 func _loading(_d: float) -> void:
-	if stream.ready_near and fs.t > 0.5:
-		truck.freeze = false; ui.loading(false); fs.go(&"MENU") if G.autotest == "" else start()
+	get_viewport().disable_3d = not stream.ready_near or G.autotest != ""   # nada de desenhar 3D atras da tela de carregamento
+	if not stream.ready_near: warm = 0
+	else: warm += 1
+	if (warm > 8 or G.autotest != "") and fs.t > 0.5:
+		truck.freeze = false; G.boot_ok(); ui.loading(false); fs.go(&"MENU") if G.autotest == "" else start()
 func start() -> void:
 	ui.clear(); playing = true; walking = false; G.p.started = true; fs.go(&"DIRIGE"); truck.hand = false; quest.resume()
 	if G.p.done == 0 and G.p.job.is_empty(): G.say("Abra o tablet e aceite seu primeiro frete", 1)
@@ -216,6 +221,7 @@ func ferry(c: Dictionary) -> void:
 func teleport(p: Vector3) -> void:
 	var r: Dictionary = W.nearest_road(p.x, p.z, 900, true)
 	if r.has("e"): var rt := Vector3(-r.dir.z, 0, r.dir.x).normalized(); p = r.pos + rt * (2.0 if W.edges[r.e].t != 1 else 5.0); G.p.yaw = atan2(-r.dir.x, -r.dir.z)
+	else: p.y = W.height_at(p.x, p.z)
 	var tk := {}
 	if truck.trailer: tk = {k = truck.trailer.rig.kind, l = truck.trailer.load_t}; truck.detach().queue_free()
 	W.origin = Vector3(snappedf(p.x, 256), 0, snappedf(p.z, 256)); stream.shift(); traffic.reset(); truck.freeze = true; truck.place(Vector3(p.x - W.origin.x, p.y + 0.4, p.z - W.origin.z), G.p.yaw); stream.focus = p; stream.ready_near = false; stream.tick = 0; ui.loading(true)
@@ -253,6 +259,7 @@ func _physics_process(dt: float) -> void:
 		if not bot: truck.throttle = (touch.gas if not menu_open() else 0.0) * float(G.p.fuel > 0) * (1.0 - 0.45 * G.p.dmg); truck.brake = touch.brk if not menu_open() or absf(truck.vf) > 4 else 0.2
 		horn = touch.btn.horn.on or Input.is_physical_key_pressed(KEY_H)
 	else: truck.throttle = 0; truck.brake = 0.6 if absf(truck.vf) > 0.3 else 0.0; horn = false
+	if truck.throttle < 0.02 and absf(truck.vf) < 0.35: truck.brake = maxf(truck.brake, 0.5)   # segura em rampa
 	truck.grip = lerpf(0.72, 1.0, G.p.tire)
 	if walking and walker:
 		var v := touch.stick + Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))); v = v.limit_length(1); var d := Vector3(v.x, 0, v.y).rotated(Vector3.UP, orbit.x) * (4.4 if v.length() > 0.9 else 1.8 * v.length()); walker.velocity = Vector3(lerpf(walker.velocity.x, d.x, 0.2), walker.velocity.y - 9.8 * dt, lerpf(walker.velocity.z, d.z, 0.2)); walker.move_and_slide(); var sp := Vector2(walker.velocity.x, walker.velocity.z).length(); human.speed = sp
@@ -281,11 +288,11 @@ func _autoscale(dt: float) -> void:
 	var tg: float = minf(G.set_.fps, DisplayServer.screen_get_refresh_rate() if DisplayServer.screen_get_refresh_rate() > 20 else 60.0); var o := auto_s
 	if fps_a < tg * 0.82: auto_s = maxf(0.55, auto_s - 0.06)
 	elif fps_a > tg * 0.96: auto_s = minf(1.0, auto_s + 0.03)
-	if o != auto_s: var v := get_viewport(); v.scaling_3d_scale = maxf(0.42, G.q.scale * auto_s); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if v.scaling_3d_scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	if o != auto_s: var v := get_viewport(); v.scaling_3d_scale = maxf(0.42, G.q.scale * auto_s); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if v.scaling_3d_scale < 0.99 and not sky.lite else Viewport.SCALING_3D_MODE_BILINEAR
 	if auto_s <= 0.56 and fps_a < tg * 0.55 and G.set_.q == -1 and G.detect() > 0 and not has_meta("low"): set_meta("low", 1); G.q = G.PRESETS[maxi(0, G.detect() - 1)].duplicate(); G.changed.emit()
 
 func _camera(dt: float) -> void:
-	var T = truck.get_global_transform_interpolated(); var sp := absf(truck.vf); var up := Vector3.UP; var lk := touch.look * 0.0042; touch.look = Vector2.ZERO
+	cab_l.visible = false; var T: Transform3D = truck.get_global_transform_interpolated(); var sp := absf(truck.vf); var up := Vector3.UP; var lk := touch.look * 0.0042; touch.look = Vector2.ZERO
 	if lk.length() > 0: look_t = 3.0
 	look_t -= dt; shake = move_toward(shake, 0, dt * 1.6); dist = clampf(dist * (1 - touch.pinch * 0.002), 5, 40); touch.pinch = 0; var fov := 62.0; var pos: Vector3; var tgt: Vector3; var snap := false; var dofn := false
 	if fs.is_(&"MENU") or not playing:
@@ -299,7 +306,7 @@ func _camera(dt: float) -> void:
 			1, 2:
 				orbit.x = clampf(orbit.x - lk.x, -2.3, 2.3); orbit.y = clampf(orbit.y + lk.y, -0.6, 0.9)
 				if look_t < 0: orbit = orbit.lerp(Vector2(truck.steer * 0.55, 0.0), dt * 3)
-				var e: Array = truck.m.eye; var bob := Vector3(0, sin(Time.get_ticks_msec() * 0.011) * 0.0025 * minf(sp, 8), 0); var L := Vector3(e[0], e[2], -e[1]) + bob if cam_mode == 1 else Vector3(0, truck.m.roof * (0.93 if truck.m.kind == "cabover" else 0.62) + 0.25, -truck.m.front - 0.25); cam.global_transform = T * Transform3D(Basis(up, orbit.x) * Basis(Vector3.RIGHT, -orbit.y - 0.03), L); cam.fov = lerpf(cam.fov, 68.0 if cam_mode == 1 else 64.0, 0.2); _fx(sp, false); _shk(); return
+				var e: Array = truck.m.eye; var bob := Vector3(0, sin(Time.get_ticks_msec() * 0.011) * 0.0025 * minf(sp, 8), 0); var sw: Vector3 = truck.rig.steer_n.position; var L := Vector3(e[0], minf(e[2] + 0.08, sw.y + 0.44), sw.z + 0.5) + bob if cam_mode == 1 else Vector3(0, truck.m.roof * (0.93 if truck.m.kind == "cabover" else 0.62) + 0.25, -truck.m.front - 0.25); cam.global_transform = T * Transform3D(Basis(up, orbit.x) * Basis(Vector3.RIGHT, -orbit.y - (0.2 if cam_mode == 1 else 0.05)), L); cab_l.visible = cam_mode == 1; cab_l.global_position = T * Vector3(0, e[2] + 0.35, -e[1] + 0.25); cam.fov = lerpf(cam.fov, 68.0 if cam_mode == 1 else 64.0, 0.2); _fx(sp, false); _shk(); return
 			3:
 				cine_t -= dt
 				if cine_t <= 0 or cine_p.distance_to(T.origin) > 95: cine_t = 9; var s := 1.0 if randf() > 0.5 else -1.0; cine_p = T * Vector3(s * randf_range(5, 11), 0, -randf_range(28, 55)); cine_p.y = maxf(W.height_at(cine_p.x + W.origin.x, cine_p.z + W.origin.z), T.origin.y - 1) + randf_range(0.7, 4.5); snap = true
@@ -315,7 +322,7 @@ func _camera(dt: float) -> void:
 	cam.global_transform = g; cam.fov = lerpf(cam.fov, fov, 1.0 if snap else minf(1, dt * 5)); _fx(sp, dofn); _shk()
 func _shk() -> void: if shake > 0.01: cam.global_position += Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * shake * 0.35
 func _fx(sp: float, dofn: bool) -> void:
-	var q: Dictionary = G.q; sky.pmat.set_shader_parameter("blur", clampf((sp - 9) / 25, 0, 1) * (0.055 if q.mb == 1 else 0.022 if q.mb == 2 else 0.0) * float(playing and cam_mode != 3)); sky.pmat.set_shader_parameter("ca", 0.0010 + 0.004 * shake); var tired := clampf((0.12 - G.p.energy) / 0.12, 0, 1) if playing else 0.0; sky.pmat.set_shader_parameter("fade", tired * pow(maxf(0, sin(Time.get_ticks_msec() * 0.0011)), 6) * 0.96)
+	var q: Dictionary = G.q; sky.pmat.set_shader_parameter("blur", clampf((sp - 9) / 25, 0, 1) * (0.055 if q.mb == 1 else 0.022 if q.mb == 2 else 0.0) * float(playing and cam_mode != 3 and not fs.is_(&"MENU"))); sky.pmat.set_shader_parameter("ca", 0.0010 + 0.004 * shake); var tired := clampf((0.12 - G.p.energy) / 0.12, 0, 1) if playing else 0.0; sky.pmat.set_shader_parameter("fade", tired * pow(maxf(0, sin(Time.get_ticks_msec() * 0.0011)), 6) * 0.96)
 	var d := cam.global_position.distance_to(truck.global_position); sky.attrs.dof_blur_far_distance = d + 9 if dofn else 420.0; sky.attrs.dof_blur_far_transition = d * 2.5 + 20 if dofn else 900.0; sky.attrs.dof_blur_amount = 0.075 if dofn else 0.045
 func _occl(a: Vector3, b: Vector3) -> Vector3:
 	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)); var p := b

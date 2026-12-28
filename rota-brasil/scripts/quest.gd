@@ -63,7 +63,7 @@ func cancel() -> void:
 	_drop(); G.p.job = {}; main.clear_dest(); fs.go(&"LIVRE")
 func _drop() -> void:
 	var t: Truck = main.truck.detach()
-	if t: get_tree().create_timer(25.0).timeout.connect(func(): if is_instance_valid(t): t.queue_free())
+	if t: get_tree().create_timer(25.0).timeout.connect(t.queue_free)
 
 func resume() -> void:
 	if j().is_empty(): fs.go(&"LIVRE"); return
@@ -73,7 +73,7 @@ func resume() -> void:
 func _at(pi: int, r := 40.0) -> bool:
 	var p = W.poi[pi]; var t: Vector3 = main.truck.abs_pos(); return Vector2(p[1] - t.x, p[2] - t.z).length() < r
 func _process(dt: float) -> void:
-	if not main.truck or not main.playing: return
+	if not main.truck or not main.playing or main.ui.load_c: return
 	var hr := dt / 75.0; fs.tick(dt); var sp := absf(main.truck.vf)
 	if fs.is_(&"COLETA") and _at(j().s) and sp < 0.6: fs.go(&"CARREGANDO")
 	elif fs.is_(&"TRANSITO"):

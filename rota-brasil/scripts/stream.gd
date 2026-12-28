@@ -25,6 +25,7 @@ var _rng := RandomNumberGenerator.new()
 const REFL_LAYER := 0x80000
 
 func _ready() -> void:
+	for i in clampi(OS.get_processor_count() - 2, 2, 4): var t := Thread.new(); t.start(_worker, Thread.PRIORITY_LOW); workers.append(t)
 	idx = PackedInt32Array(); var w := N + 1
 	for j in N:
 		for i in N:
@@ -60,6 +61,10 @@ func _make_ocean() -> void:
 	ocean = MeshInstance3D.new(); ocean.mesh = st.commit(); ocean.material_override = M.ocean; ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ocean.layers = 2; ocean.extra_cull_margin = 200; add_child(ocean); ocean.top_level = true; ocean.visible = false
 
 var pend := []
+var todo := []
+var sem := Semaphore.new()
+var workers := []
+var quit := false
 func shift() -> void: position = -W.origin
 
 func _process(dt: float) -> void:
@@ -80,9 +85,16 @@ func _process(dt: float) -> void:
 	ocean.global_position = Vector3(snappedf(focus.x - W.origin.x, 1.0), 0, snappedf(focus.z - W.origin.z, 1.0))
 
 func _run(key, fn: Callable) -> void:
-	var id := WorkerThreadPool.add_task(func():
-		var o = fn.call(); mx.lock(); results.append([key, o]); mx.unlock(), false)
-	jobs[key] = id
+	jobs[key] = 1; mx.lock(); todo.append([key, fn]); mx.unlock(); sem.post()
+
+# threads proprias: o WorkerThreadPool e usado pela compilacao de shaders e podia travar
+func _worker() -> void:
+	while true:
+		sem.wait()
+		if quit: return
+		mx.lock(); var t = todo.pop_front() if not todo.is_empty() else null; mx.unlock()
+		if t == null: continue
+		var o = t[1].call(); mx.lock(); results.append([t[0], o]); mx.unlock()
 
 func _plan() -> void:
 	want.clear(); var far: float = G.q.far; var rs := LEAF * (1 << MAXLV)
@@ -174,7 +186,7 @@ func _terrain(k: Vector3i) -> Dictionary:
 	return out
 
 func _finish(r: Array) -> void:
-	var k = r[0]; var o: Dictionary = r[1]; WorkerThreadPool.wait_for_task_completion(jobs[k]); jobs.erase(k)
+	var k = r[0]; var o: Dictionary = r[1]; jobs.erase(k)
 	if o.t == 0:
 		if not want.has(k): return
 		var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o.a, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS * 0); m.surface_set_material(0, M.terrain)
@@ -231,7 +243,7 @@ func _detail(k: Vector2i) -> Dictionary:
 	var rr = W.cells.get(k)
 	if rr:
 		for q in range(0, rr.size(), 3):
-			var ei: int = rr[q]; var e = W.edges[ei]; var hw: float = W.HW[e.t]; var i0: int = rr[q + 1]; var i1: int = mini(rr[q + 2] + 1, e.n - 1); var stp: float = W.seg_step(e); var street: bool = e.a < 0; var first := true; var cfirst := true
+			var ei: int = rr[q]; var e = W.edges[ei]; var hw: float = W.HW[e.t]; var i0: int = rr[q + 1]; var i1: int = mini(rr[q + 2] + 1, e.n - 1); var stp: float = W.seg_step(e); var street: bool = e.a < 0; var first := true; var lty: int = e.t; var cfirst := true
 			var bias: float = (ei % 7) * 0.004 if not street else (-0.035 if e.t == 2 else -0.05)
 			for i in range(i0, i1 + 1):
 				var P: Vector3 = W.ppos(e, i) - O; var d: Vector3 = (W.ppos(e, i + 1) - W.ppos(e, i - 1)).normalized(); var r := Vector3(-d.z, 0, d.x).normalized(); var br := W.bridge[e.o + i] > 0; var fade := 1.0; var len_: float = (e.n - 1) * stp; var ss := i * stp
@@ -250,7 +262,9 @@ func _detail(k: Vector2i) -> Dictionary:
 				else:
 					prof = [[-hw - 5.5, -1.25, -0.3, 1], [-hw - 1.3, -0.1, -0.1, 1], [-hw, 0, 0, 1], [0, 0.07, 0, 1], [hw, 0, 0, 1], [hw + 1.3, -0.1, 0.1, 1], [hw + 5.5, -1.25, 0.3, 1]]
 					if br: prof = [[-hw - 1.0, 0.0, 0, 1], [-hw - 0.5, 0, 0, 1], [-hw, 0, 0, 1], [0, 0.07, 0, 1], [hw, 0, 0, 1], [hw + 0.5, 0, 0, 1], [hw + 1.0, 0.0, 0, 1]]
-					_strip(road, prof, P, d, ss, hw, e.t, fade, first); first = false
+					var ty: int = 0 if e.t == 3 and incity.call(P.x + ox, P.z + oz, 20.0) != null else e.t   # trecho urbano asfaltado
+					if not first and ty != lty: _strip(road, prof, P, d, ss, hw, lty, fade, false); first = true
+					lty = ty; _strip(road, prof, P, d, ss, hw, ty, fade, first); first = false
 					if i < i1:
 						var P2: Vector3 = W.ppos(e, i + 1) - O; var mid := (P + P2) * 0.5; var L := (P2 - P).length(); var bs := Basis(d, Vector3.UP, r) # x=ao longo
 						var b2 := W.bridge[e.o + i + 1] > 0; var emb := false
@@ -457,7 +471,7 @@ func _finish_det(k: Vector2i, o: Dictionary) -> void:
 		if nm == "turb":
 			for t in range(0, buf.size(), 16): var tt := Node3D.new(); tt.position = Vector3(buf[t + 3], buf[t + 7], buf[t + 11]); var a := MeshInstance3D.new(); a.mesh = M.lib.turb_tower; tt.add_child(a); var b := MeshInstance3D.new(); b.mesh = M.lib.turb_blade; b.position = Vector3(0, 61, -4.6); b.set_script(preload("res://scripts/spin.gd")); tt.add_child(b); n.add_child(tt)
 			continue
-		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_custom_data = true; m.mesh = M.lib[nm]; m.instance_count = buf.size() / 16; m.buffer = buf
+		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; _fill(m, M.lib[nm], buf)
 		var mi := MultiMeshInstance3D.new(); mi.multimesh = m; mi.layers = 1 if nm in ["tower", "far_broad", "ubox"] else 2
 		if nm in VEG: mi.visibility_range_end = SMALL.get(nm, veg + 130.0); mi.visibility_range_end_margin = 30.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if nm != "bush" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif nm == "far_broad": mi.visibility_range_begin = veg + 130.0; mi.visibility_range_begin_margin = 0.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -498,7 +512,7 @@ func _poi(n: Node3D, pi: int, k: Vector2i) -> void:
 		r.basis = Basis(Vector3(-d.z, 0, d.x), Vector3.UP, -d); _mi(r, "toll", Vector3.ZERO); arms[pi] = []
 		for x in [-12.6, -6.3, 0.0, 6.3, 12.6]: _col(r, Vector3(x, 1.5, 0), Vector3(1.3, 3.0, 10.5))
 		for x in [-11.7, -5.4, 0.9, 7.2]: var a := _mi(r, "toll_arm", Vector3(x, 1.15, 3.4 if x < 0 else -3.4)); arms[pi].append(a); a.set_meta("x", x)
-		lamps.append([r.global_position * 0 + n.position + r.position + Vector3(0, 5.2, 0), k]); return
+		lamps.append([n.position + r.position + Vector3(0, 5.2, 0), k]); return
 	r.basis = Basis.looking_at(to.normalized(), Vector3.UP); var R: float = o[8]
 	# patio: pavimento ate a rodovia
 	var pl := MeshInstance3D.new(); var s := Surf.new(); var hw: float = W.HW[e.t]; var zf := -(to.length() - hw) - 0.4
@@ -574,8 +588,18 @@ func _grass(k: Vector4i) -> Dictionary:
 func _finish_grass(k: Vector4i, o: Dictionary) -> void:
 	var mi := MultiMeshInstance3D.new(); mi.position = Vector3(k.y * 24.0, 0, k.z * 24.0); add_child(mi); grass[k] = mi
 	if o.mm.has("grass"):
-		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_custom_data = true; m.mesh = M.lib.grass; m.instance_count = o.mm.grass.size() / 16; m.buffer = o.mm.grass; mi.multimesh = m; mi.layers = 2; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; _fill(m, M.lib.grass, o.mm.grass); mi.multimesh = m; mi.layers = 2; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _exit_tree() -> void:
-	for k in jobs: WorkerThreadPool.wait_for_task_completion(jobs[k])
-	jobs.clear()
+	quit = true
+	for t in workers: sem.post()
+	for t in workers: t.wait_to_finish()
+
+var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+func _fill(m: MultiMesh, mesh: Mesh, buf: PackedFloat32Array) -> void:
+	m.use_custom_data = true; m.use_colors = compat; m.mesh = mesh; m.instance_count = buf.size() / 16
+	if compat:   # no OpenGL a cor por instancia precisa existir para nao contaminar COLOR
+		var o := PackedFloat32Array(); var w := PackedFloat32Array([1, 1, 1, 1])
+		for i in range(0, buf.size(), 16): o.append_array(buf.slice(i, i + 12)); o.append_array(w); o.append_array(buf.slice(i + 12, i + 16))
+		buf = o
+	m.buffer = buf

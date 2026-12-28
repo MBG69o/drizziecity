@@ -4,6 +4,7 @@ var main: Node
 var toasts := []
 var mapt: Texture2D
 var place := ""
+var road := ""
 var tick := 0.0
 var acc := 0.0
 var lim := 80
@@ -18,7 +19,7 @@ func _process(dt: float) -> void:
 	tick -= dt
 	if tick <= 0 and main.truck:
 		tick = 0.5; var p: Vector3 = main.truck.abs_pos(); var c: Dictionary = W.nearest_city(p.x, p.z); var d := Vector2(c.x - p.x, c.z - p.z).length(); var r: Dictionary = W.nearest_road(p.x, p.z, 60); var e = W.edges[r.e] if r.has("e") else null
-		place = "%s - %s" % [c.n, c.uf] if d < c.r + 60 else ((e.nm if e and e.nm != "" else "Fora da estrada") + "  ·  %d km de %s" % [int((d - c.r) * 0.02), c.n]); lim = 50 if d < c.r else ((110 if e.t == 1 else (60 if e.t == 3 else 80)) if e else 60)
+		place = "%s - %s" % [c.n, c.uf] if d < c.r + 60 else ("%s a %d km" % [c.n, int((d - c.r) * 0.02)]); road = e.nm if e and e.nm != "" else "Fora da estrada"; lim = 50 if d < c.r else ((110 if e.t == 1 else (60 if e.t == 3 else 80)) if e else 60)
 	acc += dt
 	if acc >= 0.05 and visible: acc = 0; queue_redraw()
 func box(r: Rect2, c: Color, bd := Color.TRANSPARENT, rad := 12, bw := 2) -> void: var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(rad); s.border_color = bd; s.set_border_width_all(bw if bd.a > 0 else 0); s.anti_aliasing_size = 1.2; draw_style_box(s, r)
@@ -31,9 +32,9 @@ func _draw() -> void:
 	# minimapa GPS
 	var mr := Rect2(18, 18, 236, 168); box(mr.grow(4), Color(0.03, 0.04, 0.045, 0.85)); _mini(mr, p, atan2(-t.global_basis.z.x, t.global_basis.z.z))
 	# placa verde de rodovia com local atual
-	box(Rect2(18, 196, 236, 34), GREEN, Color(1, 1, 1, 0.85), 7); draw_string(M.f_sign, Vector2(28, 219), place, HORIZONTAL_ALIGNMENT_LEFT, 218, 15, WH)
-	var hh := int(main.sky.time); tx("%02d:%02d" % [hh, int((main.sky.time - hh) * 60)], Vector2(20, 256), 24, WH, M.f_b); tx(G.brl(G.p.money), Vector2(92, 256), 24, Y, M.f_b)
-	if G.set_.showfps: tx("%d fps  %s  %d%%" % [Engine.get_frames_per_second(), G.q.nm, int(get_viewport().scaling_3d_scale * 100)], Vector2(20, 282), 16)
+	box(Rect2(14, 194, 244, 50), GREEN, Color(1, 1, 1, 0.85), 7); draw_string(M.f_sign, Vector2(25, 215), place, HORIZONTAL_ALIGNMENT_LEFT, 224, 17, WH); draw_string(M.f_ui, Vector2(25, 235), road, HORIZONTAL_ALIGNMENT_LEFT, 224, 16, Color(1, 1, 1, 0.8))
+	var hh := int(main.sky.time); box(Rect2(14, 250, 244, 34), Color(0.03, 0.04, 0.045, 0.62), Color.TRANSPARENT, 8); tx("%02d:%02d" % [hh, int((main.sky.time - hh) * 60)], Vector2(25, 275), 23, WH, M.f_b); tx(G.brl(G.p.money), Vector2(96, 275), 23, Y, M.f_b)
+	if G.set_.showfps: tx("%d fps  %s  %d%%" % [Engine.get_frames_per_second(), G.q.nm, int(get_viewport().scaling_3d_scale * 100)], Vector2(20, 306), 16)
 	# proxima manobra
 	if main.nav.size() > 0:
 		var n: Dictionary = main.navi; var x := S.x * 0.5 - 160; box(Rect2(x, 16, 320, 66), GREEN, Color(1, 1, 1, 0.9), 9); var c := Vector2(x + 38, 49); var a: float = n.get("turn", 0.0); var tip := c + Vector2(0, -4) + Vector2(0, -19).rotated(-a); draw_polyline([c + Vector2(0, 22), c + Vector2(0, -4), tip], WH, 7, true); var dv := (tip - c - Vector2(0, -4)).normalized(); draw_colored_polygon([tip + dv * 9, tip + dv.orthogonal() * 11, tip - dv.orthogonal() * 11], WH)

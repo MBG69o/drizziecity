@@ -73,7 +73,7 @@ func setup(k: String, color = null, simple_ := false) -> Rig:
 	doors = [s.get_node("DoorL"), s.get_node("DoorR")]; steer_n = s.get_node("Steer"); steer_n.set_meta("b", steer_n.basis); wipers = [s.get_node("Wiper0"), s.get_node("Wiper1")]
 	for w in wipers: w.set_meta("b", w.basis)
 	for sd in [-1.0, 1.0]:
-		var l := SpotLight3D.new(); l.position = Vector3(sd * m.headl[0], m.headl[2], -m.headl[1] - 0.25); l.rotation_degrees = Vector3(-5, 0, 0); l.spot_range = 75.0; l.spot_angle = 34.0; l.spot_attenuation = 0.9; l.light_color = Color(1, 0.93, 0.8); l.light_energy = 0.0; l.visible = false; l.shadow_enabled = false; l.light_volumetric_fog_energy = 2.2; l.light_bake_mode = Light3D.BAKE_DISABLED; add_child(l); spots.append(l)
+		var l := SpotLight3D.new(); l.position = Vector3(sd * m.headl[0], m.headl[2], -m.headl[1] - 0.25); l.rotation_degrees = Vector3(-5, 0, 0); l.spot_range = 75.0; l.spot_angle = 34.0; l.spot_attenuation = 0.55; l.light_color = Color(1, 0.93, 0.8); l.light_energy = 0.0; l.light_specular = 0.035; l.visible = false; l.shadow_enabled = false; l.light_volumetric_fog_energy = 0.012; l.light_bake_mode = Light3D.BAKE_DISABLED; add_child(l); spots.append(l)
 		var c := CylinderMesh.new(); c.top_radius = 0.12; c.bottom_radius = 3.4; c.height = 13.0; c.cap_top = false; c.cap_bottom = false; c.radial_segments = 24; c.rings = 1; var b := MeshInstance3D.new(); b.mesh = c; b.material_override = M.smat("beam"); b.rotation_degrees = Vector3(87, 0, 0); b.position = Vector3(sd * m.headl[0], m.headl[2] - 0.3, -m.headl[1] - 6.6); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.visible = false; b.layers = 2; add_child(b); beams.append(b)
 	if not simple:
 		driver = Person.new(Color(0.16, 0.3, 0.52), Color(0.12, 0.13, 0.17)); driver.mode = "sit"; driver.position = Vector3(m.hip[0], m.hip[2] - 0.98, -m.hip[1] + 0.02); add_child(driver)
@@ -106,7 +106,7 @@ func _process(dt: float) -> void:
 	mt.head.emission_energy_multiplier = lerpf(mt.head.emission_energy_multiplier, [0.05, 6.0, 14.0][lights], minf(1, dt * 12))
 	for i in 2:
 		doors[i].rotation.y = (-1.0 if i == 0 else 1.0) * door_t[i] * 1.15
-		spots[i].visible = L; spots[i].light_energy = 9.0 if lights == 1 else 20.0; spots[i].spot_range = 60.0 if lights == 1 else 130.0; spots[i].rotation_degrees.x = -5.5 if lights == 1 else -2.0; beams[i].visible = L
+		spots[i].visible = L; spots[i].light_energy = 26.0 if lights == 1 else 48.0; spots[i].spot_range = 60.0 if lights == 1 else 130.0; spots[i].rotation_degrees.x = -5.5 if lights == 1 else -2.0; beams[i].visible = L
 	steer_n.basis = steer_n.get_meta("b") * Basis(Vector3.UP, steer * 7.0)
 	if wiper or wph > 0.02: wph += dt * 4.4; if wph > TAU: wph = 0.0
 	var a := (0.5 - 0.5 * cos(wph)) * 1.55
@@ -116,6 +116,6 @@ func _process(dt: float) -> void:
 	if cockpit: c.set_shader_parameter("kmh", absf(speed) * 3.6); c.set_shader_parameter("rpm", rpm if on else 0.0); c.set_shader_parameter("fuel", fuel); c.set_shader_parameter("gear", gear); c.set_shader_parameter("blinkl", bl * float(blink == -1 or blink == 2)); c.set_shader_parameter("blinkr", bl * float(blink >= 1)); c.set_shader_parameter("lights", float(L)); c.set_shader_parameter("park", float(park))
 	# trepidacao do motor em marcha lenta
 	if on and not simple: shake += dt * rpm * 0.1; body.position.y = sin(shake) * 0.0016 * (1.0 + throttle)
-	if driver: driver.visible = on or door_t[0] < 0.01 and driver.get_meta("in", true); driver.look = clampf(steer * -0.0 + (steer * 0.9), -0.6, 0.6); driver.hands = [hand(-1), hand(1)]; driver.visible = driver.get_meta("in", true); driver.mesh.layers = 0 if cockpit else 1
+	if driver: driver.visible = on or door_t[0] < 0.01 and driver.get_meta("in", true); driver.look = clampf(steer * -0.0 + (steer * 0.9), -0.6, 0.6); driver.hands = [hand(-1), hand(1)]; driver.visible = driver.get_meta("in", true); driver.hide_head = cockpit
 	if p_smoke: p_smoke.emitting = on and not cockpit; p_smoke.amount_ratio = clampf(0.2 + throttle * 0.8, 0, 1)
 	var sp := absf(speed); p_dust.emitting = dirt_road and sp > 4.0; p_dust.amount_ratio = clampf(sp / 22.0, 0.1, 1); p_spray.emitting = Sky3D.wet > 0.35 and sp > 9.0; p_spray.amount_ratio = clampf(sp / 25.0, 0.1, 1)

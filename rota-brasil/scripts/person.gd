@@ -12,6 +12,7 @@ var mode := "idle"
 var t := randf() * 10.0
 var hands := []        # alvos em espaco global [esq, dir]
 var look := 0.0
+var hide_head := false   # camera dentro da cabine: so os bracos aparecem
 var mesh: MeshInstance3D
 
 func _init(shirt := Color(0.7, 0.7, 0.7), jeans := Color(0.1, 0.15, 0.27)) -> void:
@@ -33,7 +34,7 @@ func _process(dt: float) -> void:
 	t += dt; var X := Vector3.RIGHT
 	match mode:
 		"sit":
-			var br := sin(t * 1.6) * 0.012; _pose("hips", Basis(X, 0.12)); _pose("spine", Basis(X, 0.14 + br) * Basis(Vector3.UP, look * 0.15)); _pose("head", Basis(Vector3.UP, look) * Basis(X, -0.02 + sin(t * 0.7) * 0.02))
+			var br := sin(t * 1.6) * 0.012; _pose("hips", Basis(X, 0.12)); _pose("spine", Basis(X, 0.14 + br) * Basis(Vector3.UP, look * 0.15)); _pose("head", (Basis(Vector3.UP, look) * Basis(X, -0.02 + sin(t * 0.7) * 0.02)).scaled(Vector3.ONE * (0.001 if hide_head else 1.0)))
 			for s in ["L", "R"]: var g := 0.12 if s == "L" else -0.12; _pose("leg" + s, Basis(Vector3.UP, g) * Basis(X, 1.42)); _pose("shin" + s, Basis(Vector3.UP, g) * Basis(X, 0.35))
 			if hands.size() == 2:
 				var inv := sk.global_transform.affine_inverse(); _ik("armL", "foreL", inv * hands[0], Vector3(-0.6, -1, 0.1)); _ik("armR", "foreR", inv * hands[1], Vector3(0.6, -1, 0.1))

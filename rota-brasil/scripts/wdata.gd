@@ -84,6 +84,9 @@ func biome(x: float, z: float) -> int:
 ## talhoes: 0 nada 1 soja 2 cana 3 pasto
 func farm(x: float, z: float, b: int) -> int:
 	if b == 2 or b == 5: return 0
+	for i in city_cells.get(Vector2i(int(floor(x / 1024)), int(floor(z / 1024))), []):
+		var c = cities[i]
+		if Vector2(x - c.x, z - c.z).length() < c.r + 60.0: return 0   # sem lavoura dentro da cidade
 	var cx := floorf(x / 230.0); var cz := floorf(z / 310.0)
 	var f := farmn.get_noise_2d(cx * 230.0, cz * 310.0)
 	if f < (0.28 if b == 0 else (-0.02 if b != 4 else -0.15)): return 0

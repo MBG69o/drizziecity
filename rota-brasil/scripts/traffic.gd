@@ -12,10 +12,10 @@ const KINDS := [["hatch", 0.26, 1.22, -1.22, 0.72, 4.0], ["sedan", 0.2, 1.4, -1.
 const COLS := [Color(0.85, 0.85, 0.83), Color(0.62, 0.64, 0.66), Color(0.05, 0.05, 0.06), Color(0.55, 0.04, 0.03), Color(0.06, 0.15, 0.36), Color(0.28, 0.3, 0.32), Color(0.8, 0.78, 0.68), Color(0.05, 0.2, 0.12)]
 
 func _spawn(first: bool) -> void:
-	var f := stream.focus; var ang := randf() * TAU; var rr := randf_range(90 if first else 260, 520); var fwv = -player.global_basis.z
+	var f := stream.focus; var ang := randf() * TAU; var rr := randf_range(70 if first else 230, 480); var fwv = -player.global_basis.z
 	if not first and randf() < 0.75: ang = atan2(fwv.z, fwv.x) + randf_range(-0.7, 0.7)
 	var hit: Dictionary = W.nearest_road(f.x + cos(ang) * rr, f.z + sin(ang) * rr, 130)
-	if hit.d > 130 or W.edges[hit.e].t == 3 and randf() < 0.6: return
+	if hit.d > 130 or W.edges[hit.e].t == 3 and randf() < 0.6 or W.edges[hit.e].a < 0 and randf() < 0.7: return
 	var pd := Vector2(hit.pos.x - f.x, hit.pos.z - f.z).length()
 	if pd < (70 if first else 200): return
 	for c in cars: if c.pos.distance_to(hit.pos) < 28: return
@@ -44,12 +44,19 @@ func _vmax(t: int) -> float: return [23.0, 29.0, 11.0, 13.0, 11.0][t]
 func lane_off(t: int, l: int) -> float: return [2.0, 3.05 + l * 3.6, 2.25, 1.7, 2.25][t]
 
 func _pose(c: Car, dt: float) -> void:
-	var e = W.edges[c.e]; var a: Array = W.along(e, c.s); var d: Vector3 = a[1] * (1 if c.fw else -1); var r := Vector3(-d.z, 0, d.x).normalized(); c.off = lerpf(c.off, lane_off(e.t, c.lane), 1.0 if dt == 0 else minf(1, dt * 1.2)); var p: Vector3 = a[0] + r * c.off + Vector3(0, 0.03, 0)
+	var e = W.edges[c.e]; var a: Array = W.along(e, c.s); var d: Vector3 = a[1] * (1 if c.fw else -1); var r := Vector3(-d.z, 0, d.x).normalized(); c.off = lerpf(c.off, 3.15 if near_toll(c) else lane_off(e.t, c.lane), 1.0 if dt == 0 else minf(1, dt * 1.2)); var p: Vector3 = a[0] + r * c.off + Vector3(0, 0.03, 0)
 	c.pos = p; c.dirv = d if dt == 0 else c.dirv.slerp(d, minf(1, dt * 5)).normalized(); var gp := p - W.origin; var b := Basis.looking_at(c.dirv, Vector3.UP) * Basis(Vector3.BACK, c.roll) * Basis(Vector3.RIGHT, c.pitch); c.n.global_transform = Transform3D(b, gp)
 	if c.tr:
 		var hitch: Vector3 = p - b * Vector3(0, 0, c.rig.m.fifth[1]); var back := (c.trp - hitch); back.y *= 0.3
 		if back.length() < 1: back = -c.dirv
 		back = back.normalized(); c.trp = hitch + back * 8.0; var tb := Basis.looking_at(-back, Vector3.UP); c.tr.global_transform = Transform3D(tb, hitch - W.origin)
+
+var tolls := {}   # aresta -> metro da praca de pedagio
+func near_toll(c: Car) -> bool:
+	if tolls.is_empty():
+		tolls[-1] = 0.0
+		for o in W.poi: if o[0] == 4: tolls[int(o[5])] = o[6] * W.seg_step(W.edges[int(o[5])])
+	return tolls.has(c.e) and absf(tolls[c.e] - c.s) < 95.0
 
 func gap_ahead(c: Car) -> Array:
 	var g := 1e9; var dv := 0.0; var f := c.dirv
@@ -70,7 +77,7 @@ func _physics_process(dt: float) -> void:
 	tick -= dt
 	if tick <= 0:
 		tick = 0.35
-		if cars.size() < int(G.q.traffic * (0.5 if Sky3D.night > 0.6 else 1.0)): _spawn(cars.size() < 4 and Engine.get_physics_frames() < 600)
+		if cars.size() < int(G.q.traffic * (0.5 if Sky3D.night > 0.6 else 1.0)): _spawn(cars.size() < 9 and Engine.get_physics_frames() < 600)
 	for i in range(cars.size() - 1, -1, -1):
 		var c := cars[i]; c.fs.tick(dt); var dist := Vector2(c.pos.x - stream.focus.x, c.pos.z - stream.focus.z).length()
 		if dist > 640 or (c.fs.is_(&"BATIDO") and c.fs.t > 25 and dist > 60): _kill(i); continue
@@ -78,6 +85,7 @@ func _physics_process(dt: float) -> void:
 			if c.rb: c.pos = c.rb.global_position + W.origin
 			continue
 		var e = W.edges[c.e]; var g := gap_ahead(c); var vt := minf(c.v0, _vmax(e.t) * 1.1); var L: float = W.elen(e); var rem := L - c.s if c.fw else c.s; var turnv: Vector3 = W.along(e, clampf(c.s + (22.0 if c.fw else -22.0), 0, L))[1] * (1 if c.fw else -1); vt = minf(vt, lerpf(vt, 8.0, clampf(c.dirv.angle_to(turnv) * 2.4, 0, 1))) * (1.0 - 0.22 * Sky3D.rain)
+		if near_toll(c): vt = minf(vt, 9.0)
 		if rem < 45 and c.turn != 0: vt = minf(vt, 9.0)
 		var acc := 1.6 if c.len < 6 else 0.8; var ss := 3.5 + maxf(0, c.v * 1.35 + c.v * g[1] / (2 * sqrt(acc * 3.0))); var a := acc * (1 - pow(c.v / maxf(vt, 0.5), 4) - pow(ss / g[0], 2)); a = clampf(a, -8.5, acc)
 		c.v = maxf(0, c.v + a * dt); c.s += c.v * dt * (1 if c.fw else -1); c.pitch = lerpf(c.pitch, clampf(a * 0.006, -0.05, 0.03), dt * 5); c.roll = lerpf(c.roll, clampf(-c.dirv.signed_angle_to(turnv, Vector3.UP) * c.v * 0.006, -0.05, 0.05), dt * 3)

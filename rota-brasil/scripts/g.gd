@@ -8,7 +8,7 @@ const PRESETS := [
 	{nm = "Médio", scale = 0.75, shadow = 110.0, cas = 1, trees = 0.6, veg_near = 130.0, view = 900.0, ssao = false, ssr = false, vol = false, refl = 200, mb = 1, dof = false, bloom = true, grass = 0.35, traffic = 14, peds = 4, lights = 5, post = true, msaa = 0, far = 5000.0},
 	{nm = "Alto", scale = 0.85, shadow = 170.0, cas = 2, trees = 0.85, veg_near = 180.0, view = 1150.0, ssao = true, ssr = false, vol = true, refl = 320, mb = 2, dof = true, bloom = true, grass = 0.7, traffic = 20, peds = 8, lights = 8, post = true, msaa = 0, far = 6500.0},
 	{nm = "Ultra", scale = 1.0, shadow = 240.0, cas = 2, trees = 1.0, veg_near = 240.0, view = 1400.0, ssao = true, ssr = true, vol = true, refl = 480, mb = 2, dof = true, bloom = true, grass = 1.0, traffic = 28, peds = 12, lights = 12, post = true, msaa = 1, far = 8000.0}]
-var set_ := {q = -1, auto = true, ctrl = 0, vol = 0.8, radio = 0.5, manual = false, sens = 1.0, name = "", fps = 60, showfps = false, renderer = 0, lefthand = false}
+var set_ := {q = -1, auto = true, ctrl = 0, vol = 0.8, radio = 0.5, manual = false, sens = 1.0, name = "", fps = 60, showfps = false, renderer = 0, lefthand = false, checked = false}
 var q: Dictionary = PRESETS[2]
 var p := {}
 var autotest := ""
@@ -32,7 +32,22 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--t="): autotest = a.substr(4)
 		if a.begins_with("--q="): set_.q = int(a.substr(4))
-	apply_quality()
+	_boot_guard(); apply_quality()
+
+# Se a ultima abertura caiu antes de chegar ao menu, passa para um motor grafico mais leve
+const BOOT := "user://abrindo.flag"
+func _boot_guard() -> void:
+	if autotest != "" or not OS.has_feature("mobile"): return
+	if FileAccess.file_exists(BOOT) and set_.renderer < 2:
+		set_.renderer += 1; set_.q = 0 if set_.renderer == 2 else -1; save_cfg(); boot_ok()
+		OS.alert("O jogo não abriu na última vez. Ajustei os gráficos para este aparelho. Abra o jogo de novo.", "Rota Brasil"); get_tree().quit(); return
+	var f := FileAccess.open(BOOT, FileAccess.WRITE); f.store_string("1"); f.close()
+	if not set_.get("checked", false):   # primeira abertura: aparelhos modestos usam o motor Desempenho a partir da proxima
+		set_["checked"] = true
+		if detect() <= 1: set_.renderer = 1
+		save_cfg()
+func boot_ok() -> void:
+	if FileAccess.file_exists(BOOT): DirAccess.remove_absolute(BOOT)
 
 func detect() -> int:
 	var nm := RenderingServer.get_video_adapter_name().to_lower(); var mem = OS.get_memory_info().get("physical", 0) / 1e9
@@ -59,7 +74,9 @@ func save() -> void:
 	if autotest != "": return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE); f.store_string(var_to_str(p)); f.close()
 
-func say(m: String, k := 0) -> void: toast.emit(m, k)
+func say(m: String, k := 0) -> void:
+	toast.emit(m, k)
+	if autotest != "": print("TOAST ", m)
 func pay(v: float) -> bool:
 	if p.money < v: say("Saldo insuficiente", 2); return false
 	p.money -= v; changed.emit(); return true

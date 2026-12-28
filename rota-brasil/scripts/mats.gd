@@ -16,7 +16,13 @@ var f_b: Font
 var f_txt: Font
 var f_sign: Font
 
-func sh(n: String) -> Shader: return load("res://shaders/%s.gdshader" % n)
+func sh(n: String) -> Shader:
+	if _sh.has(n): return _sh[n]
+	var r: Shader = load("res://shaders/%s.gdshader" % n)
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":   # motor Compativel: sem vento por vertice
+		var c := Shader.new(); c.code = r.code.replace("global uniform vec3 wind;", "const vec3 wind=vec3(0.);").replace("global uniform vec3 world_off;", "const vec3 world_off=vec3(0.);").replace("global uniform vec3 sun_dir;", "const vec3 sun_dir=vec3(.4,.8,.3);").replace("*2.-1.,dz,1.)", "*2.-1.,dz*2.-1.,1.)").replace("*2.-1.,d2,1.)", "*2.-1.,d2*2.-1.,1.)"); r = c
+	_sh[n] = r; return r
+var _sh := {}
 func smat(n: String, p := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = sh(n)
 	for k in p: m.set_shader_parameter(k, p[k])
@@ -44,7 +50,7 @@ func _ready() -> void:
 		red = std(Color(0.62, 0.04, 0.03), 0.45), green = std(Color(0.02, 0.3, 0.12), 0.5), lampglow = std(Color(1, 0.8, 0.52), 0.5, 0, 0.2), skin = std(Color(0.52, 0.33, 0.23), 0.55), shirt = std(Color(0.75, 0.75, 0.72), 0.85), jeans = std(Color(0.10, 0.15, 0.27), 0.9),
 		hair = std(Color(0.035, 0.025, 0.02), 0.6), shoe = std(Color(0.05, 0.035, 0.03), 0.5), earth = std(Color(0.42, 0.2, 0.11), 0.95), screen = std(Color(0.15, 0.6, 0.7), 0.3, 0, 0.8), cactus = std(Color(0.16, 0.3, 0.13), 0.75), leaf = foliage,
 		fur = smat("animal"), fur2 = smat("animal", {c1 = Color(0.36, 0.22, 0.12), c2 = Color(0.3, 0.18, 0.1), legh = 0.24}),
-		chrome = std(Color(0.86, 0.87, 0.9), 0.09, 1.0), metal = std(Color(0.42, 0.43, 0.45), 0.42, 0.9), black = std(Color(0.022, 0.022, 0.025), 0.5), rubber = std(Color(0.02, 0.02, 0.02), 0.88), interior = std(Color(0.085, 0.08, 0.076), 0.82), fabric = std(Color(0.16, 0.13, 0.11), 0.95),
+		chrome = std(Color(0.86, 0.87, 0.9), 0.09, 1.0), metal = std(Color(0.42, 0.43, 0.45), 0.42, 0.9), black = std(Color(0.022, 0.022, 0.025), 0.5), rubber = std(Color(0.02, 0.02, 0.02), 0.88), interior = std(Color(0.15, 0.14, 0.13), 0.82), fabric = std(Color(0.16, 0.13, 0.11), 0.95),
 		glass = smat("glass"), plate = std(Color(0.85, 0.86, 0.88), 0.4), marker = std(Color(1, 0.45, 0.05), 0.3, 0, 0.4), head = std(Color(1, 0.96, 0.86), 0.08, 0.1, 0.25), tail = std(Color(0.55, 0.01, 0.01), 0.15, 0, 0.15), blink_l = std(Color(1, 0.36, 0), 0.2, 0, 0.05), blink_r = std(Color(1, 0.36, 0), 0.2, 0, 0.05), reverse = std(Color(0.85, 0.85, 0.85), 0.2), tarp = std(Color(0.05, 0.16, 0.1), 0.8), cluster = smat("cluster"),
 		carpaint = smat("paint", {color = Color(0.6, 0.6, 0.62), macro = macro, drops = nm}), paint = smat("paint", {macro = macro, drops = nm}), paint2 = std(Color(0.78, 0.78, 0.76), 0.4)}
 	for f in ["props", "buildings", "cars", "trees"]:

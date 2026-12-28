@@ -112,8 +112,21 @@ class RemoteTruck extends Node3D:
 			if tr: tr.queue_free(); tr = null; tbody = null
 			if trk != "": tr = Rig.new().setup(trk); add_child(tr); tr.top_level = true; tbody = _bd(Vector3(2.5, 3.4, 12.6), Vector3(0, 2.3, 5.3), tr)
 	func _bd(sz: Vector3, p: Vector3, par: Node3D = self) -> AnimatableBody3D: var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 2; b.collision_mask = 0; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = sz; c.shape = x; c.position = p; b.add_child(c); par.add_child(b); return b
+	var solid := true
+	# so fica solido quando ha espaco: evita empurrar quem nasce no mesmo posto
+	func _solidity() -> void:
+		var pl: Truck = get_tree().get_first_node_in_group("me")
+		if pl == null: return
+		var d := pl.global_position.distance_to(global_position); var dt := d if not tr else minf(d, pl.global_position.distance_to(tr.global_transform * Vector3(0, 0, 6)))
+		if dt < 9.0 and fresh > 0: solid = false
+		elif dt > 14.0: solid = true
+		fresh -= 1
+		if body: body.collision_layer = 2 if solid else 0
+		if tbody: tbody.collision_layer = 2 if solid else 0
+	var fresh := 120
 	func _process(_d: float) -> void:
 		if buf.size() < 2: return
+		_solidity()
 		var t := Time.get_ticks_msec() - off - 140.0; var i := buf.size() - 2
 		while i > 0 and buf[i][0] > t: i -= 1
 		var a = buf[i]; var b = buf[i + 1]; var k := clampf((t - a[0]) / maxf(b[0] - a[0], 1), 0, 2.2); var x: float = lerpf(a[1], b[1], k) - W.origin.x; var z: float = lerpf(a[3], b[3], k) - W.origin.z; global_transform = Transform3D(Basis(a[4].slerp(b[4], minf(k, 1))), Vector3(x, lerpf(a[2], b[2], k), z)); vel = b[5]

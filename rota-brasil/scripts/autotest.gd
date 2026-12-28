@@ -4,19 +4,21 @@ var m: Node
 func _ready() -> void: m = get_parent(); _go.call_deferred()
 func shot(n: String) -> void:
 	# so desenha os quadros das fotos (teste sem GPU)
-	RenderingServer.render_loop_enabled = true; m.hud.set_process(true); m.touch.set_process(true); m.hud.queue_redraw(); m.touch.queue_redraw()
-	for i in 6: await RenderingServer.frame_post_draw; print("  quadro ", i, " ", Time.get_ticks_msec())
+	get_viewport().disable_3d = false; m.hud.set_process(true); m.touch.set_process(true); m.hud.queue_redraw(); m.touch.queue_redraw()
+	for i in (4 if G.q.vol else 5): await RenderingServer.frame_post_draw; print("  quadro ", i, " ", Time.get_ticks_msec())
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("SHOTS"), n]); print("SHOT ", n, " draw=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " prim=", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " t=", Time.get_ticks_msec())
-	RenderingServer.render_loop_enabled = false; m.hud.set_process(false); m.touch.set_process(false)
+	get_viewport().disable_3d = true; m.hud.set_process(false); m.touch.set_process(false)
 func secs(s: float) -> void:
 	for i in int(s * 60): await get_tree().physics_frame
 func ready_world() -> void:
 	var t0 := Time.get_ticks_msec()
-	while not m.stream.ready_near or m.fs.is_(&"CARREGA"): await get_tree().process_frame
+	while not m.stream.ready_near or m.fs.is_(&"CARREGA"):
+		await get_tree().process_frame
+		if Engine.get_process_frames() % 4 == 1: print("  carga f", Engine.get_process_frames(), " ", Time.get_ticks_msec(), " terr ", m.stream.terr.size(), " det ", m.stream.det.size(), " jobs ", m.stream.jobs.size(), " vp ", m.sky.vp.render_target_update_mode)
 	if m.ui.load_c == null: for c in m.ui.root.get_children(): c.visible = false
 	print("mundo pronto em ms ", Time.get_ticks_msec() - t0)
 func _go() -> void:
-	if DisplayServer.get_name() != "headless": RenderingServer.render_loop_enabled = false; m.hud.set_process(false); m.touch.set_process(false)
+	if DisplayServer.get_name() != "headless": get_viewport().disable_3d = true; m.hud.set_process(false); m.touch.set_process(false)
 	await ready_world()
 	for step in G.autotest.split(","):
 		print("PASSO ", step); var a := step.split(":")
@@ -26,13 +28,18 @@ func _go() -> void:
 			"cam": m.cam_mode = int(a[1]); m.truck.rig.cockpit = m.cam_mode == 1
 			"orb": m.orbit = Vector2(float(a[1]), float(a[2])); m.look_t = 999; m.dist = float(a[3]) if a.size() > 3 else 13.5
 			"time": m.sky.time = float(a[1])
-			"wx": m.sky.weather(StringName(a[1]))
+			"wx":
+				m.sky.weather(StringName(a[1])); var g = {"TEMPESTADE": [1.0, 1.0, 1.0], "CHUVA": [0.9, 0.6, 1.0], "NUBLADO": [0.75, 0.0, 0.0], "LIMPO": [0.2, 0.0, 0.0], "NEBLINA": [0.6, 0.0, 0.3]}[a[1]]; Sky3D.rain = g[1]; Sky3D.wet = g[2]; m.sky.cover = g[0]
+			"hud": m.hud.modulate.a = float(a[1]); m.touch.modulate.a = float(a[1]); m.ui.root.modulate.a = float(a[1])
+			"nowait": pass
 			"lights": m.truck.rig.lights = int(a[1])
 			"gas": m.bot = true; m.truck.hand = false; m.truck.throttle = float(a[1]); m.truck.brake = float(a[2]) if a.size() > 2 else 0.0; m.truck.steer_in = float(a[3]) if a.size() > 3 else 0.0
 			"trailer": m.spawn_trailer(a[1], float(a[2])); print("massa ", m.truck.mass_total())
 			"tp": await m.teleport(Vector3(float(a[1]), 0, float(a[2])))
 			"city":
-				for c in W.cities: if c.n == a[1]: await m.teleport(Vector3(c.x, 0, c.z)); print(c.n, " ", c.x, " ", c.z)
+				for c in W.cities:
+					if c.n == a[1]: await m.teleport(Vector3(c.x + float(a[2]) if a.size() > 2 else c.x, 0, c.z + float(a[3]) if a.size() > 3 else c.z)); print(c.n, " ", c.x, " ", c.z)
+				for c in m.ui.root.get_children(): c.visible = false
 			"ui": m.ui.open(a[1])
 			"clear": m.ui.clear()
 			"menu": m.to_title()
@@ -45,5 +52,79 @@ func _go() -> void:
 					for i in 3: await get_tree().process_frame
 					var t0 := Time.get_ticks_usec(); for i in 4: await get_tree().process_frame
 					print("PROF sem ", c, " ", (Time.get_ticks_usec() - t0) / 4000.0, " ms")
+			"job": m.quest.refresh(); var o: Dictionary = m.quest.board[int(a[1])]; print("FRETE ", o); m.quest.accept(o)
+			"pos": var o = W.poi[G.p.job.s if a[1] == "s" else G.p.job.to]; m.truck.linear_velocity = Vector3.ZERO; await poi_tp(o)
+			"fs": print("STAT missao=", m.quest.fs.st, " job=", G.p.job.get("st", "-"), " reboque=", m.truck.trailer != null, " dinheiro=", G.p.money, " feitas=", G.p.done, " nivel=", G.p.level, " historia=", G.p.story, " painel=", m.ui.is_open())
+			"host": G.set_.name = "Ana"; print("NET host ", m.net.host())
+			"scan": G.set_.name = "Beto"; m.net.start_scan(); await secs(3); print("NET salas ", m.net.servers)
+			"join":
+				var ip: String = a[1] if a.size() > 1 else m.net.servers.keys()[0]; m.net.join(ip); await secs(2)
+			"net":
+				print("NET ativo=", m.net.active(), " jogadores=", m.net.players, " remotos=", m.net.remotes.size())
+				for r in m.net.remotes.values(): print("NET remoto pos=", r.global_position + W.origin, " eu=", m.truck.abs_pos(), " dist=", r.global_position.distance_to(m.truck.global_position), " rig=", r.rig.kind if r.rig else "-", " carreta=", r.tr != null if "tr" in r else "?")
+			"near":
+				var bd := 1e9; for c in m.traffic.cars: var d: float = c.pos.distance_to(m.truck.abs_pos()); if d < bd: bd = d; m.set_meta("nc", c)
+				var c = m.get_meta("nc"); m.set_process(false); m.cam.global_position = c.n.global_transform * Vector3(4.5, 1.9, -7.5); m.cam.look_at(c.n.global_position + Vector3(0, 0.8, 0)); print("NET perto ", bd)
+			"ped":
+				print("NET pedestres ", m.traffic.peds.size()); if m.traffic.peds.size() > 0: var p = m.traffic.peds[0][0]; m.set_process(false); m.cam.global_position = p.global_transform * Vector3(1.6, 1.6, -3.2); m.cam.look_at(p.global_position + Vector3(0, 1, 0))
+			"icon":
+				m.set_process(false); var t: Transform3D = m.truck.global_transform; m.cam.global_position = t * Vector3(-3.9, 1.0, -9.6); m.cam.fov = 34; m.cam.look_at(t * Vector3(0.1, 2.0, -1.6)); m.sky.attrs.dof_blur_far_distance = 14.0; m.sky.attrs.dof_blur_far_transition = 30.0; m.sky.attrs.dof_blur_amount = 0.1; m.sky.pmat.set_shader_parameter("blur", 0.0)
+			"load": m.ui.loading(true); m.hud.modulate.a = 0; m.touch.modulate.a = 0
+			"play": m.set_process(true)
+			"down", "up":   # dedo: down:indice:botao
+				_touch(int(a[1]), m.touch.btn[a[2]].r.get_center() if m.touch.btn.has(a[2]) else m.touch.wc() + Vector2(0, -110), a[0] == "down"); await secs(0.15)
+			"turn":   # gira o volante com o dedo: turn:indice:graus
+				var o: Vector2 = m.touch.wc(); var prev := o + Vector2(0, -110)
+				for i in 12:
+					var ev := InputEventScreenDrag.new(); ev.index = int(a[1]); var np := o + Vector2(0, -110).rotated(deg_to_rad(float(a[2])) * (i + 1) / 12.0); ev.position = get_viewport().get_final_transform() * np; ev.relative = np - prev; prev = np; Input.parse_input_event(ev); await get_tree().physics_frame
+			"tap":   # toca num botao da interface pelo texto
+				var hitb: Button = null
+				for b in m.ui.find_children("*", "Button", true, false): if b.is_visible_in_tree() and a[1] in b.text: hitb = b; break
+				if hitb: _touch(0, hitb.get_global_rect().get_center(), true); await secs(0.1); _touch(0, hitb.get_global_rect().get_center(), false); await secs(0.5); print("STAT toque em ", a[1])
+				else: print("STAT botao nao achado: ", a[1])
+			"ts": print("STAT toque gas=%.2f freio=%.2f volante=%.2f esterco=%.2f luz=%d cam=%d hand=%s dir=%d v=%.1f menu=%s fs=%s andando=%s dedos=%s pes=%s" % [m.touch.gas, m.touch.brk, m.touch.wheel_a, m.truck.steer_in, m.truck.rig.lights, m.cam_mode, m.truck.hand, m.truck.dir, m.truck.vf * 3.6, m.menu_open(), m.fs.st, m.walking, m.touch.fing, m.walker.global_position if "walker" in m and m.walker else "-"])
+			"eye": await get_tree().process_frame; var sn: Node3D = m.truck.rig.steer_n; var tr: Transform3D = m.truck.get_global_transform_interpolated(); print("STAT olho ", m.truck.rig.kind, " cam=", tr.affine_inverse() * m.cam.global_position, " volante=", m.truck.global_transform.affine_inverse() * sn.global_position, " rig=", m.truck.rig.position, " fov=", m.cam.fov)
+			"off":
+				var en: Environment = m.sky.env
+				match a[1]:
+					"vol": en.volumetric_fog_enabled = false
+					"glow": en.glow_enabled = false
+					"beam":
+						for b in m.truck.rig.beams: b.scale = Vector3.ONE * 0.001
+			"cars":
+				for c in m.traffic.cars: print("NET carro ", c.fs.st, " v=%.1f d=%.0f off=%.1f e=%d %s" % [c.v, c.pos.distance_to(m.truck.abs_pos()), c.off, c.e, "caminhao" if c.rig else ""])
+			"say": m.net.say.rpc("Bora, comboio!")
+			"dest":
+				for c in W.cities:
+					if c.n == a[1]: m.set_city(c)
+				print("NAV ", m.nav.size(), " ", m.navi, " resta ", m.nav_left)
+			"auto": await auto(float(a[1]), float(a[2]) / 3.6)
 			"q": G.q = G.PRESETS[int(a[1])].duplicate(); G.changed.emit()
 	print("FIM"); get_tree().quit()
+
+# piloto automatico: segue o GPS pela faixa da direita
+func auto(t: float, vmax: float) -> void:
+	m.bot = true; m.truck.hand = false; var n := int(t * 60); var worst := 1.0; var off := 0.0
+	for i in n:
+		var tk: Truck = m.truck; var a := tk.abs_pos(); var r: Dictionary = W.nearest_road(a.x, a.z, 200, true)
+		if r.has("e") and m.nav.size() > 0:
+			var e = W.edges[r.e]; var sg := 1
+			for q in m.nav: if q[0] == r.e: sg = q[1]; break
+			var L: float = W.elen(e); var s: float = (r.i + r.t) * 16.0; var la := 9.0 + absf(tk.vf) * 0.9; var tg := s + la * sg; var ed = e
+			if (tg > L or tg < 0) and m.nav.size() > 1 and m.nav[0][0] == r.e: ed = W.edges[m.nav[1][0]]; var ov := tg - L if tg > L else -tg; sg = m.nav[1][1]; tg = ov if sg > 0 else W.elen(ed) - ov
+			var al: Array = W.along(ed, clampf(tg, 0, W.elen(ed))); var d: Vector3 = al[1] * sg; var p: Vector3 = al[0] + Vector3(-d.z, 0, d.x) * (2.0 if ed.t != 1 else 4.6); var lc := tk.global_transform.affine_inverse() * (p - W.origin)
+			var ang := atan2(-lc.x, -lc.z); tk.steer_in = clampf(ang * 2.4, -1, 1); var v := vmax * (1.0 - clampf(absf(ang) * 1.6, 0, 0.75)); tk.throttle = clampf((v - tk.vf) * 0.4, 0, 1); tk.brake = clampf((tk.vf - v - 1.5) * 0.25, 0, 1); off = maxf(off, r.d)
+		worst = minf(worst, tk.global_basis.y.y); await get_tree().physics_frame
+		if i % 600 == 599: print("STAT auto t=%d v=%.0f g=%d up=%.2f fora=%.1f y-h=%.2f carga=%s resta=%.0f dmg=%.2f carros=%d thr=%.2f st=%.2f F=%s dirt=%s hold=%s rpm=%d" % [i / 60, tk.vf * 3.6, tk.gear, worst, off, tk.global_position.y - W.height_at(tk.abs_pos().x, tk.abs_pos().z), G.p.job.get("st", "-"), m.nav_left, G.p.dmg, m.traffic.cars.size() if "cars" in m.traffic else -1, tk.throttle, tk.steer_in, tk.get_meta("F", 0), tk.dirt, tk.hand, tk.rpm]); off = 0
+
+func poi_tp(o: Array) -> void:
+	W.origin = Vector3(snappedf(o[1], 256), 0, snappedf(o[2], 256)); var tk: Truck = m.truck; var t = null
+	if tk.trailer: t = [tk.trailer.rig.kind, tk.trailer.load_t]; tk.detach().queue_free()
+	m.ui.loading(true); m.stream.shift(); m.traffic.reset(); tk.freeze = true; tk.place(Vector3(o[1] - W.origin.x, o[3] + 0.5, o[2] - W.origin.z), o[4]); m.stream.focus = tk.abs_pos(); m.stream.ready_near = false; m.stream.tick = 0
+	while not m.stream.ready_near: await get_tree().process_frame
+	tk.freeze = false; m.ui.loading(false)
+	if t: m.spawn_trailer(t[0], t[1])
+	m._route()
+
+func _touch(i: int, p: Vector2, on: bool) -> void:
+	var e := InputEventScreenTouch.new(); e.index = i; e.position = get_viewport().get_final_transform() * p; e.pressed = on; Input.parse_input_event(e)

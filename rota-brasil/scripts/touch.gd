@@ -25,9 +25,9 @@ func layout() -> void:
 	add.call("gear", s.x - 250, s.y - 268, 116, 76); add.call("hand", s.x - 346, s.y - 98, 80, 76); add.call("horn", s.x - 346, s.y - 186, 80, 76, true)
 	var i := 0
 	for id in ["pause", "phone", "map", "cam", "lights", "wiper"]: add.call(id, s.x - 22 - (i + 1) * k - i * g, 18, k, 60); i += 1
-	add.call("bl", 330, s.y - 98, 76, 76); add.call("haz", 416, s.y - 98, 76, 76); add.call("br", 502, s.y - 98, 76, 76)
+	add.call("bl", 306, s.y - 90, 62, 68); add.call("haz", 374, s.y - 90, 62, 68); add.call("br", 442, s.y - 90, 62, 68)
 	if G.set_.ctrl == 1: add.call("left", 24, s.y - 170, 130, 148, true); add.call("right", 168, s.y - 170, 130, 148, true)
-	add.call("act", s.x * 0.5 - 150, s.y - 190, 300, 62); add.call("walk", 330, s.y - 186, 118, 76); add.call("gup", s.x - 346, s.y - 268, 80, 34); add.call("gdn", s.x - 346, s.y - 230, 80, 34); queue_redraw()
+	add.call("act", s.x * 0.5 - 150, s.y - 190, 300, 62); add.call("walk", 306, s.y - 168, 130, 68); add.call("gup", s.x - 346, s.y - 268, 80, 34); add.call("gdn", s.x - 346, s.y - 230, 80, 34); queue_redraw()
 func wc() -> Vector2: return Vector2(168, size.y - 166)
 func visible_btn(id: String) -> bool:
 	if id == "act": return main.action != ""

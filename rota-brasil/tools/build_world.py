@@ -236,6 +236,11 @@ for sr in shapefile.Reader(f'{D}/ne/ne_10m_rivers_lake_centerlines.shp',encoding
         if np.hypot(*np.diff(q,axis=0).T).sum()<400: continue
         q=resample(q,32); q=ndi.gaussian_filter1d(q,3,axis=0,mode='nearest'); q=resample(q,32); w={0:75,1:75,2:60,3:45,4:36,5:28,6:22,7:16}[max(0,r['scalerank'])]
         if (r['name'] or '') in('Amazonas','Solimões','Amazon'): w=110
+        for _r in range(3):   # o rio contorna a cidade em vez de alaga-la
+            for c0 in cities:
+                v=q-np.array(c0[4:6]); d=np.hypot(*v.T); R_=c0[6]+w+60; k=d<R_
+                if k.any(): q[k]=np.array(c0[4:6])+v[k]/np.maximum(d[k],1)[:,None]*R_
+            q=resample(q,32)
         lv=ndi.minimum_filter1d(samp(Hs,q[:,0],q[:,1]),9)-5.5; lv=ndi.gaussian_filter1d(lv,8,mode='nearest'); lv=np.maximum(lv,-.4)
         riv.append(dict(n=r['name'] or '',w=w,p=q,h=lv))
 print('rios',len(riv),sum(len(r['p']) for r in riv))
@@ -294,21 +299,27 @@ for ci,c0 in enumerate(cities):
         n=len(edges[ei]['p']); k=k if en==0 else n-1-k
         if 3<k<n-4 and place(want[0],ei,k,side,ci): want.pop(0)
     if want: print('sem espaco',c0[0],want)
+acP=acT=0.
 for ei,e in enumerate(edges):
-    n=len(e['p']); L=n*STEP; m=int(L//5200)
+    n=len(e['p']); L=n*STEP; m=int(L//5200); prf=False
     for s in range(m):
         k=int(n*(s+.5)/m+rng.integers(-20,20)); k=min(max(k,8),n-9)
         if cd(*e['p'][k])<900: continue
-        t=0 if s%4!=2 or not e['mj'] else 5
+        t=0
         if place(t,ei,k,rng.choice([1,-1]),-1):
             a=off[ei]+k; w=range(max(off[ei]+1,a-5),min(off[ei+1]-1,a+6)); hv=h[gid[a]]
             for x in w: fixed[gid[x]]=True; h[gid[x]]=hv
     if e['mj']:
-        for s in range(int(L//9000)):
-            k=int(n*(s+.27)/(L//9000)); v=e['p'][min(n-1,k+8)]-e['p'][max(0,k-8)]
+        acP+=L; acT+=L
+        if acP>9000 and L>1400:   # Policia Rodoviaria
+            for q in (.6,.4,.7,.3):
+                if place(5,ei,int(n*q),1,-1): acP=0.; break
+        for q in (.27,.5,.75,.38,.62) if acT>8000 and L>1400 else ():
+            k=int(n*q); v=e['p'][min(n-1,k+8)]-e['p'][max(0,k-8)]
             if cd(*e['p'][k])>1200 and nearNode(ei,k)>300 and abs(np.linalg.norm(v)/(16*STEP))>.995 and all(math.hypot(q[1]-e['p'][k][0],q[2]-e['p'][k][1])>300 for q in poi):
-                place(4,ei,k,1,-1); a=off[ei]+k
+                place(4,ei,k,1,-1); a=off[ei]+k; acT=0.
                 for x in range(a-4,a+5): fixed[gid[x]]=True; h[gid[x]]=h[gid[a]]
+                break
 h[fixed&(fv>0)]=fv[fixed&(fv>0)]
 deg=np.asarray((Wm>0).sum(1)).ravel(); A=(Wm>0).astype(np.float32); inv=1/np.maximum(deg,1)
 for _ in range(60):
@@ -367,6 +378,13 @@ for c0 in cities:
                 while j<len(q) and ok[j]: j+=1
                 if j-i>=4: sE.append(dict(a=-1,b=-1,o=so,n=j-i,t=2 if fam==0 else 4,nm='',uf=c0[1])); so+=j-i; sP.append(q[i:j]); sH.append(np.full(j-i,c0[8])); sB.append(b[i:j])
                 i=j
+deg=collections.Counter()
+for e in edges: deg[e['a']]+=1; deg[e['b']]+=1
+for c0 in cities:   # rodovia que termina na cidade continua como avenida
+    if deg[c0[7]]>1: continue
+    u=np.array(dirv(*inc[c0[7]][0]),float); u/=np.linalg.norm(u); q=np.array(c0[4:6])[None]-u[None]*np.arange(0,max(60,c0[6]*.9),12.)[:,None]; ok=samp(np.where(lm>0,1.,0.),q[:,0],q[:,1])>.9; n=len(q) if ok.all() else int(np.argmin(ok))
+    dp,ip=pt_.query(q); bad=dp<pr_[ip]+12; n=min(n,int(np.argmax(bad)) if bad.any() else n)
+    if n>=3: sE.append(dict(a=-1,b=-1,o=so,n=n,t=2,nm='',uf=c0[1])); so+=n; sP.append(q[:n]); sH.append(np.full(n,c0[8])); sB.append(np.zeros(n,bool)); print('avenida',c0[0] if isinstance(c0[0],str) else c0[1],n)
 print('ruas',len(sE),so-M)
 PT=np.vstack([PT]+sP); hh=np.concatenate([hh]+sH); bridge=np.concatenate([bridge]+sB)
 # ---------- grava
