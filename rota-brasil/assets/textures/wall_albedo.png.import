@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://ccptkrk8hhjsr"
+path.bptc="res://.godot/imported/wall_albedo.png-49f56293325dd5273a8dec375f9593f4.bptc.ctexarray"
+path.astc="res://.godot/imported/wall_albedo.png-49f56293325dd5273a8dec375f9593f4.astc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/textures/wall_albedo.png"
+dest_files=["res://.godot/imported/wall_albedo.png-49f56293325dd5273a8dec375f9593f4.bptc.ctexarray", "res://.godot/imported/wall_albedo.png-49f56293325dd5273a8dec375f9593f4.astc.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=true
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=3
+slices/vertical=2

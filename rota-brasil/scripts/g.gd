@@ -1,0 +1,94 @@
+extends Node
+## Estado global: configuracoes, economia, inventario, salvamento, multiplicadores de qualidade
+signal toast(msg: String, kind: int)
+signal changed
+const SAVE := "user://rota.save"
+const PRESETS := [
+	{nm = "Baixo", scale = 0.6, shadow = 60.0, cas = 1, trees = 0.35, veg_near = 90.0, view = 700.0, ssao = false, ssr = false, vol = false, refl = 0, mb = 0, dof = false, bloom = true, grass = 0.0, traffic = 8, peds = 0, lights = 3, post = false, msaa = 0, far = 3500.0},
+	{nm = "Médio", scale = 0.75, shadow = 110.0, cas = 1, trees = 0.6, veg_near = 130.0, view = 900.0, ssao = false, ssr = false, vol = false, refl = 200, mb = 1, dof = false, bloom = true, grass = 0.35, traffic = 14, peds = 4, lights = 5, post = true, msaa = 0, far = 5000.0},
+	{nm = "Alto", scale = 0.85, shadow = 170.0, cas = 2, trees = 0.85, veg_near = 180.0, view = 1150.0, ssao = true, ssr = false, vol = true, refl = 320, mb = 2, dof = true, bloom = true, grass = 0.7, traffic = 20, peds = 8, lights = 8, post = true, msaa = 0, far = 6500.0},
+	{nm = "Ultra", scale = 1.0, shadow = 240.0, cas = 2, trees = 1.0, veg_near = 240.0, view = 1400.0, ssao = true, ssr = true, vol = true, refl = 480, mb = 2, dof = true, bloom = true, grass = 1.0, traffic = 28, peds = 12, lights = 12, post = true, msaa = 1, far = 8000.0}]
+var set_ := {q = -1, auto = true, ctrl = 0, vol = 0.8, radio = 0.5, manual = false, sens = 1.0, name = "", fps = 60, showfps = false, renderer = 0, lefthand = false}
+var q: Dictionary = PRESETS[2]
+var p := {}
+var autotest := ""
+const ITEMS := {
+	cafe = {nm = "Café passado", d = "Recupera 25% da energia do motorista", v = 8, st = 10}, pf = {nm = "Prato feito", d = "Recupera 60% da energia", v = 28, st = 5}, galao = {nm = "Galão de diesel 40 L", d = "Abastece em qualquer lugar", v = 260, st = 4},
+	kit = {nm = "Kit de ferramentas", d = "Conserta 30% dos danos na estrada", v = 900, st = 3}, estepe = {nm = "Estepe", d = "Troca um pneu gasto (+50%)", v = 1400, st = 2}, lona = {nm = "Lona reforçada", d = "Reduz dano à carga na próxima entrega", v = 450, st = 3}, tag = {nm = "Tag de pedágio", d = "Passa direto na cancela e paga metade", v = 1200, st = 1}, amuleto = {nm = "Fitinha do Bonfim", d = "Lembrança de Salvador. Dá sorte: +5% de frete", v = 60, st = 1}}
+
+func new_profile() -> void:
+	p = {money = 15000.0, xp = 0, level = 1, trucks = ["muricoca"], truck = "muricoca", color = {}, fuel = 1.0, dmg = 0.0, tire = 1.0, energy = 1.0, inv = {cafe = 2, galao = 1}, job = {}, story = 0, story_n = 0, visited = {}, x = 0.0, z = 0.0, yaw = 0.0, km = 0.0, done = 0, time = 7.5, up = {}, items_used = 0, started = false}
+
+func _ready() -> void:
+	new_profile()
+	var f := ConfigFile.new()
+	if f.load("user://config.cfg") == OK:
+		for k in set_: set_[k] = f.get_value("s", k, set_[k])
+	if set_.name == "": set_.name = "Motorista %d" % (randi() % 900 + 100)
+	if FileAccess.file_exists(SAVE):
+		var d = str_to_var(FileAccess.get_file_as_string(SAVE))
+		if d is Dictionary:
+			for k in d: p[k] = d[k]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--t="): autotest = a.substr(4)
+		if a.begins_with("--q="): set_.q = int(a.substr(4))
+	apply_quality()
+
+func detect() -> int:
+	var nm := RenderingServer.get_video_adapter_name().to_lower(); var mem = OS.get_memory_info().get("physical", 0) / 1e9
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility": return 0
+	if nm.contains("adreno"):
+		var r := RegEx.create_from_string("(\\d{3})").search(nm); var v := int(r.get_string()) if r else 600
+		return 3 if v >= 830 or (v >= 750 and v < 800) else (2 if v >= 730 or v == 690 else (1 if v >= 640 else 0))
+	if nm.contains("immortalis") or nm.contains("xclipse 9"): return 3 if mem > 10 else 2
+	if nm.contains("mali"): return 2 if nm.contains("g715") or nm.contains("g720") or nm.contains("g725") else (1 if mem > 5 else 0)
+	return 2
+
+func apply_quality() -> void:
+	q = PRESETS[set_.q if set_.q >= 0 else detect()].duplicate(); Engine.max_fps = set_.fps
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(set_.vol, 0.001))); AudioServer.set_bus_volume_db(2, linear_to_db(maxf(set_.radio, 0.001))); changed.emit()
+
+func save_cfg() -> void:
+	var f := ConfigFile.new()
+	for k in set_: f.set_value("s", k, set_[k])
+	f.save("user://config.cfg")
+	var o := ConfigFile.new(); var m: String = ["forward_plus", "mobile", "gl_compatibility"][set_.renderer]
+	o.set_value("rendering", "renderer/rendering_method", m); o.set_value("rendering", "renderer/rendering_method.mobile", m); o.save("user://override.cfg")
+
+func save() -> void:
+	if autotest != "": return
+	var f := FileAccess.open(SAVE, FileAccess.WRITE); f.store_string(var_to_str(p)); f.close()
+
+func say(m: String, k := 0) -> void: toast.emit(m, k)
+func pay(v: float) -> bool:
+	if p.money < v: say("Saldo insuficiente", 2); return false
+	p.money -= v; changed.emit(); return true
+func add_xp(v: int) -> void:
+	p.xp += v
+	while p.xp >= p.level * 1000: p.xp -= p.level * 1000; p.level += 1; say("Nível %d! Fretes melhores liberados" % p.level, 1)
+	changed.emit()
+func count(i: String) -> int: return p.inv.get(i, 0)
+func give(i: String, k := 1) -> bool:
+	if count(i) + k > ITEMS[i].st: say("Sem espaço para mais %s" % ITEMS[i].nm, 2); return false
+	p.inv[i] = count(i) + k; changed.emit(); return true
+func use(i: String) -> void:
+	if count(i) <= 0: return
+	match i:
+		"cafe": p.energy = minf(1, p.energy + 0.25)
+		"pf": p.energy = minf(1, p.energy + 0.6)
+		"galao": p.fuel = minf(1, p.fuel + 0.08)
+		"kit": p.dmg = maxf(0, p.dmg - 0.3)
+		"estepe": p.tire = minf(1, p.tire + 0.5)
+		"lona":
+			if p.job.is_empty(): say("Use a lona com uma carga engatada", 2); return
+			p.job["lona"] = true
+		_: say("Esse item funciona sozinho, é só ter no inventário"); return
+	p.inv[i] -= 1; p.items_used += 1
+	if p.inv[i] <= 0: p.inv.erase(i)
+	say("%s usado" % ITEMS[i].nm, 1); changed.emit()
+func brl(v: float) -> String:
+	var s := str(int(absf(v))); var o := ""
+	for i in s.length():
+		o += s[i]
+		if (s.length() - i - 1) % 3 == 0 and i < s.length() - 1: o += "."
+	return ("-" if v < 0 else "") + "R$ " + o
