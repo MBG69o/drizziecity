@@ -24,10 +24,13 @@ var idle_n := 0
 var lz_t := 0.0
 var lz_p := Transform3D()
 var status := ""
+var on: Online
 
-func active() -> bool: return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+func active() -> bool: return on.on or lan()
+func lan() -> bool: return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
 func _ready() -> void:
+	on = Online.new(); on.net = self; add_child(on)
 	multiplayer.peer_connected.connect(func(id): hello.rpc_id(id, G.set_.name, VER); if hosting: _sync.rpc_id(id, world.sky.time, String(world.sky.fs.st)))
 	multiplayer.peer_disconnected.connect(func(id):
 		if players.has(id): G.say("%s saiu do comboio" % players[id].nome); players.erase(id)
@@ -54,6 +57,7 @@ func join(ip: String) -> void:
 	if peer.create_client(ip.strip_edges(), PORT) != OK: peer = null; status = "Endereço inválido"; G.say(status, 2); return
 	multiplayer.multiplayer_peer = peer; status = "Conectando a %s..." % ip; roster.emit()
 func stop() -> void:
+	on.sai()
 	if peer: peer.close()
 	peer = null; multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); hosting = false; disc.close(); status = ""
 	for r in remotes.values(): r.queue_free()
@@ -86,16 +90,27 @@ func _process(dt: float) -> void:
 	if ch: tick = 0.0; lz_t = 0.0
 	if l and lz_t <= 0:
 		var g := Transform3D(l.global_basis, l.global_position + W.origin); var mv := not g.origin.is_equal_approx(lz_p.origin) or not g.basis.is_equal_approx(lz_p.basis); idle_n = 0 if ch or mv else idle_n + 1; lz_t = 0.1
-		if idle_n % 10 == 0: state_loose.rpc([l.rig.kind, l.global_position.x + W.origin.x, l.global_position.y, l.global_position.z + W.origin.z, Quaternion(l.global_basis.orthonormalized())])
+		if idle_n == 0 or (idle_n % 10 == 0 and not on.on): _solta([l.rig.kind, l.global_position.x + W.origin.x, l.global_position.y, l.global_position.z + W.origin.z, Quaternion(l.global_basis.orthonormalized())])
 		lz_p = g
-	elif ch: state_loose.rpc([])
+	elif ch: _solta([])
 	lz = l; has_lz = l != null
 	tick -= dt
 	if tick <= 0:
-		tick = 1.0 / 15.0; var t: Truck = world.truck; var p = t.global_position; var tr = t.trailer; var fl: int = t.rig.lights | (int(world.horn) << 2) | ((t.rig.blink + 1) << 3) | (int(t.brake > 0.05) << 5) | (int(t.dir < 0) << 6)
-		state.rpc([Time.get_ticks_msec(), p.x + W.origin.x, p.y, p.z + W.origin.z, Quaternion(t.global_basis.orthonormalized()), t.linear_velocity, t.steer, t.rpm, fl, Quaternion(tr.global_basis.orthonormalized()) if tr else Quaternion.IDENTITY, t.rig.kind, tr.rig.kind if tr else "", G.p.color.get(t.rig.kind, Color(-1, 0, 0))])
+		tick = 1.0 / 15.0
+		if not lan(): return
+		state.rpc(estado())
 		if hosting and Engine.get_process_frames() % 300 < 5: _sync.rpc(world.sky.time, String(world.sky.fs.st))
 
+func estado() -> Array:
+	var t: Truck = world.truck; var p = t.global_position; var tr = t.trailer; var fl: int = t.rig.lights | (int(world.horn) << 2) | ((t.rig.blink + 1) << 3) | (int(t.brake > 0.05) << 5) | (int(t.dir < 0) << 6)
+	return [Time.get_ticks_msec(), p.x + W.origin.x, p.y, p.z + W.origin.z, Quaternion(t.global_basis.orthonormalized()), t.linear_velocity, t.steer, t.rpm, fl, Quaternion(tr.global_basis.orthonormalized()) if tr else Quaternion.IDENTITY, t.rig.kind, tr.rig.kind if tr else "", G.p.color.get(t.rig.kind, Color(-1, 0, 0))]
+func _solta(a: Array) -> void:
+	if on.on: on._manda(["solta", a])
+	else: state_loose.rpc(a)
+func fala(i: int) -> void:
+	if on.on: on.fala(i); chat.emit(G.set_.name, Online.FRASES[i])
+	else: say.rpc(Online.FRASES[i])
+func _clima(w: String) -> void: if w in ["LIMPO", "NUBLADO", "CHUVA", "TEMPESTADE", "NEBLINA"]: world.sky.fs.go(StringName(w))
 @rpc("any_peer", "reliable") func hello(nome: String, v: int) -> void:
 	var id := multiplayer.get_remote_sender_id(); players[id] = {nome = nome.left(20)}
 	if v != VER: G.say("%s usa outra versão do jogo" % nome, 2)
@@ -170,11 +185,12 @@ class RemoteTruck extends Node3D:
 		if body: body.collision_layer = 2 if solid else 0
 		if tbody: tbody.collision_layer = 2 if solid else 0
 	var fresh := 120
+	var atraso := 140.0   # folga de interpolacao em ms: maior pela internet
 	func _process(_d: float) -> void:
 		_loose(_d)
 		if buf.size() < 2: return
 		_solidity()
-		var t := Time.get_ticks_msec() - off - 140.0; var i := buf.size() - 2
+		var t := Time.get_ticks_msec() - off - atraso; var i := buf.size() - 2
 		while i > 0 and buf[i][0] > t: i -= 1
 		var a = buf[i]; var b = buf[i + 1]; var k := clampf((t - a[0]) / maxf(b[0] - a[0], 1), 0, 2.2); var x: float = lerpf(a[1], b[1], k) - W.origin.x; var z: float = lerpf(a[3], b[3], k) - W.origin.z; global_transform = Transform3D(Basis(a[4].slerp(b[4], minf(k, 1))), Vector3(x, lerpf(a[2], b[2], k), z)); vel = b[5]
 		if tr: var h := global_transform * Vector3(0, 1.2, -rig.m.fifth[1]); var bb := Basis(a[9].slerp(b[9], minf(k, 1))); tr.global_transform = Transform3D(bb, h - bb * Vector3(0, 1.2, 0))

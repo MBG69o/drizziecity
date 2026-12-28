@@ -275,7 +275,9 @@ func teleport(p: Vector3) -> void:
 func rescue() -> void:
 	if walking: return
 	G.p.money = maxf(0, G.p.money - 150); teleport(truck.abs_pos())
-func goto_remote(id: int) -> void: if net.remotes.has(id): ui.clear(); teleport(net.remotes[id].global_position + W.origin - net.remotes[id].global_basis.z * -28)
+func goto_remote(id: int) -> void:
+	if net.on.on: ui.clear(); net.on.onde(id)
+	elif net.remotes.has(id): ui.clear(); teleport(net.remotes[id].global_position + W.origin - net.remotes[id].global_basis.z * -28)
 
 func _crash(f: float) -> void:
 	if f < 1.7: return

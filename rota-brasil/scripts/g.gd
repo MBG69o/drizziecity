@@ -8,7 +8,7 @@ const PRESETS := [
 	{nm = "Médio", scale = 0.75, shadow = 110.0, cas = 1, trees = 0.6, veg_near = 130.0, view = 900.0, ssao = false, ssr = false, vol = false, refl = 200, mb = 1, dof = false, bloom = true, grass = 0.35, traffic = 14, peds = 4, lights = 5, post = true, msaa = 0, far = 5000.0},
 	{nm = "Alto", scale = 0.85, shadow = 170.0, cas = 2, trees = 0.85, veg_near = 180.0, view = 1150.0, ssao = true, ssr = false, vol = true, refl = 320, mb = 2, dof = true, bloom = true, grass = 0.7, traffic = 20, peds = 8, lights = 8, post = true, msaa = 0, far = 6500.0},
 	{nm = "Ultra", scale = 1.0, shadow = 240.0, cas = 2, trees = 1.0, veg_near = 240.0, view = 1400.0, ssao = true, ssr = true, vol = true, refl = 480, mb = 2, dof = true, bloom = true, grass = 1.0, traffic = 28, peds = 12, lights = 12, post = true, msaa = 1, far = 8000.0}]
-var set_ := {q = -1, auto = true, ctrl = 0, vol = 0.8, radio = 0.5, manual = false, sens = 1.0, name = "", fps = 60, showfps = false, renderer = 0, lefthand = false, checked = false, hud = 0.95}
+var set_ := {q = -1, auto = true, ctrl = 0, vol = 0.8, radio = 0.5, manual = false, sens = 1.0, name = "", fps = 60, showfps = false, renderer = 0, lefthand = false, checked = false, hud = 0.95, host = "", senha_id = ""}
 var q: Dictionary = PRESETS[2]
 var p := {}
 var autotest := ""

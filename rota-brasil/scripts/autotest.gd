@@ -107,7 +107,15 @@ func _go() -> void:
 						for b in m.truck.rig.beams: b.scale = Vector3.ONE * 0.001
 			"cars":
 				for c in m.traffic.cars: print("NET carro ", c.fs.st, " v=%.1f d=%.0f off=%.1f e=%d %s" % [c.v, c.pos.distance_to(m.truck.abs_pos()), c.off, c.e, "caminhao" if c.rig else ""])
-			"say": m.net.say.rpc("Bora, comboio!")
+			"oh": G.set_.host = a[1]; G.set_.name = a[2] if a.size() > 2 else "Ana"
+			"lst": m.net.on.busca(); await secs(5); print("NET lista ", m.net.on.srv.map(func(s): return "%s %d/%d %dms ok=%s" % [s.nome, s.n, s.max, s.ping, s.ok])); m.net.on.para()
+			"pub": m.net.on.entra(int(a[1])); await secs(2.5); print("NET pub ", m.net.status, " on=", m.net.on.on, " ping=", m.net.on.ping())
+			"cria": m.net.on.cria(a[1], a[2]); await secs(2); print("NET cria ", m.net.status, " on=", m.net.on.on, " id=", m.net.on.sala)
+			"sala": m.net.on.entra_sala(a[1], a[2]); await secs(2); print("NET sala ", m.net.status, " on=", m.net.on.on)
+			"onst": print("NET estado ", m.net.status, " on=", m.net.on.on, " ocupado=", m.net.on.ocupado(), " gente=", m.net.players.size(), " clima=", m.sky.fs.st, " hora=%.2f" % m.sky.time)
+			"onde": m.net.on.onde(m.net.players.keys()[0]); await secs(6)
+			"cm": m.ui.cm = a[1]
+			"say": m.net.fala(0)
 			"dest":
 				for c in W.cities:
 					if c.n == a[1]: m.set_city(c)
