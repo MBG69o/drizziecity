@@ -1,0 +1,55 @@
+name: DrizzieGuard
+
+on:
+  push:
+    paths:
+      - "server-plugin/drizzie-guard/**"
+      - ".github/workflows/drizzie-guard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04 # glibc antiga: o .so funciona em mais distribuicoes
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y g++-multilib ninja-build libatomic1:i386
+      - run: |
+          cmake -S server-plugin/drizzie-guard -B build -G Ninja -DGUARD_BUILD_TESTS=ON
+          cmake --build build
+      - name: Testes de texto
+        working-directory: server-plugin/drizzie-guard
+        run: |
+          g++ -std=c++17 -fsanitize=address,undefined -Isrc tests/text_test.cpp src/text.cpp -o "$RUNNER_TEMP/text_test"
+          "$RUNNER_TEMP/text_test"
+      - name: Testes no servidor open.mp
+        run: |
+          curl -fsSL https://github.com/openmultiplayer/open.mp/releases/download/v1.6.7.3218/open.mp-linux-x86.tar.gz | tar xz -C "$RUNNER_TEMP"
+          curl -fsSL https://github.com/openmultiplayer/compiler/releases/download/v3.10.11/pawnc-3.10.11-linux.tar.gz | tar xz -C "$RUNNER_TEMP"
+          python3 server-plugin/drizzie-guard/tests/run.py "$RUNNER_TEMP/Server" "$RUNNER_TEMP/pawnc-3.10.11-linux/bin/pawncc" build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DrizzieGuard-linux-x86
+          if-no-files-found: error
+          path: |
+            build/DrizzieGuard.so
+            server-plugin/drizzie-guard/include/drizzie_guard.inc
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S server-plugin/drizzie-guard -B build -A Win32 -T ClangCL
+      - run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DrizzieGuard-windows-x86
+          if-no-files-found: error
+          path: |
+            build/Release/DrizzieGuard.dll
+            server-plugin/drizzie-guard/include/drizzie_guard.inc

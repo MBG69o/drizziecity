@@ -30,6 +30,10 @@ src/
 └── public/ (assets)
 ```
 
+## Plugin do servidor
+
+`server-plugin/drizzie-guard` contém o **DrizzieGuard**, componente open.mp com correções de segurança, anticheat e funções extras para o gamemode. Veja o [README do plugin](server-plugin/drizzie-guard/README.md).
+
 ## Como usar (desenvolvimento local)
 
 1. Copie `.env.example` para `.env` e preencha as variáveis:
