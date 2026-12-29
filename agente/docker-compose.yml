@@ -1,0 +1,12 @@
+services:
+  agente:
+    build: .
+    env_file: .env
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - dados:/app/dados
+      - ./conhecimento:/app/conhecimento:ro
+    restart: always
+volumes:
+  dados:

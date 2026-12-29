@@ -114,3 +114,7 @@ Se não souber qual é, envie um sample da tabela Accounts (hash + salt) para an
 ## Licença
 
 Privado
+
+## Agente de atendimento
+
+O assistente automático 24 horas (site, Discord, WhatsApp, Instagram e Messenger) fica em [`agente/`](agente/README.md) e roda como um serviço separado do portal.

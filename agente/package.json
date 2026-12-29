@@ -1,0 +1,24 @@
+{
+  "name": "drizzie-city-agente",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agente de atendimento 24/7 do Drizzie City Roleplay",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "conversar": "node scripts/conversar.js",
+    "verificar": "node scripts/verificar.js",
+    "test": "node --test testes/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "discord.js": "^14.29.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "zod": "^4.6.7"
+  }
+}
