@@ -1,17 +1,16 @@
 extends SceneTree
 ## Servidor dedicado do Rota Brasil. Sem graficos: recebe a posicao de cada caminhao e repassa so a quem esta perto.
-## uso: godot --headless --path . --script servidor.gd -- --porta=27120 --nome=BR-101 --max=100
-##      godot --headless --path . --script servidor.gd -- --porta=27125 --nome=Salas --salas   (salas com ID e senha)
+## uso: godot --headless --path . --script servidor.gd -- --porta=27120 --nomes=BR-101,BR-116,BR-153,BR-163 --max=15
+##      godot --headless --path . --script servidor.gd -- --porta=27125 --salas --max=15   (salas com ID e senha)
 ## A consulta de lista (jogadores e ping) responde em UDP na porta + 100.
-const VER := 2
+const VER := 3
 const TAM := 41            # bytes de um estado
 const HZ := 15.0
 const VE := 1400.0         # alcance de visao (m) para aparecer e para sumir
 const DEIXA := 1700.0
 const LIM := 112000000     # borda do mapa em mm
 const CLIMAS := ["LIMPO", "NUBLADO", "CHUVA", "TEMPESTADE", "NEBLINA"]
-const MAX_SALAS := 200
-const MAX_SALA := 32
+const MAX_SALAS := 20
 
 class Cli:
 	var peer: ENetPacketPeer; var id := 0; var nome := ""; var sala: Sala; var nonce := PackedByteArray(); var t0 := 0; var ip := ""
@@ -21,8 +20,8 @@ class Sala:
 	var id := ""; var hash := PackedByteArray(); var gente := {}; var maxp := 32; var tempo := 9.0; var clima := "LIMPO"; var hold := 240.0; var vazia := 0
 
 var porta := 27120
-var nome := "Servidor"
-var maxp := 100
+var nomes: PackedStringArray = ["Servidor"]   # cada nome e um servidor isolado, com suas proprias vagas
+var maxp := 15
 var privado := false
 var host := ENetConnection.new()
 var inf := PacketPeerUDP.new()
@@ -43,14 +42,14 @@ func _initialize() -> void:
 		var q := a.split("=")
 		match q[0]:
 			"--porta": porta = int(q[1])
-			"--nome": nome = q[1]
+			"--nomes": nomes = q[1].split(",", false)
 			"--max": maxp = clampi(int(q[1]), 1, 200)
 			"--salas": privado = true
 	Engine.max_fps = 60
-	if host.create_host_bound("0.0.0.0", porta, 1200 if privado else maxp + 20, 2) != OK: printerr("porta UDP %d ocupada" % porta); quit(1); return
+	if host.create_host_bound("0.0.0.0", porta, (MAX_SALAS if privado else nomes.size()) * maxp + 40, 2) != OK: printerr("porta UDP %d ocupada" % porta); quit(1); return
 	if inf.bind(porta + 100, "0.0.0.0") != OK: printerr("porta UDP %d ocupada" % (porta + 100)); quit(1); return
-	if not privado: var s := Sala.new(); s.id = nome; s.maxp = maxp; salas[nome] = s
-	print("Rota Brasil servidor '%s' na porta UDP %d (consulta %d), %s" % [nome, porta, porta + 100, "salas com senha" if privado else "%d vagas" % maxp])
+	if not privado: for n in nomes: var s := Sala.new(); s.id = n.left(16); s.maxp = maxp; s.tempo = randf_range(6, 16); salas[s.id] = s
+	print("Rota Brasil na porta UDP %d (consulta %d): %s, %d vagas em cada" % [porta, porta + 100, "ate %d salas com senha" % MAX_SALAS if privado else ", ".join(nomes), maxp])
 
 func _process(dt: float) -> bool:
 	var u := Time.get_ticks_usec(); _consulta()
@@ -77,8 +76,9 @@ func _consulta() -> void:
 	for i in 200:
 		if inf.get_available_packet_count() == 0: return
 		var p := inf.get_packet()
-		if p.size() < 128 or p.slice(0, 5).get_string_from_ascii() != "ROTA?": continue   # pedido maior que a resposta: nao serve para amplificar ataque
-		var r := JSON.stringify({v = VER, nome = nome.left(24), n = clis.size(), max = 0 if privado else maxp, k = p.decode_u32(8)}).to_utf8_buffer()
+		if p.size() < 480 or p.slice(0, 5).get_string_from_ascii() != "ROTA?": continue   # pedido maior que a resposta: nao serve para amplificar ataque
+		var r := JSON.stringify({v = VER, max = maxp, k = p.decode_u32(8), s = [] if privado else salas.values().map(func(s): return [s.id, s.gente.size()])}).to_utf8_buffer()
+		if r.size() > 480: continue
 		inf.set_dest_address(inf.get_packet_ip(), inf.get_packet_port()); inf.put_packet(r)
 
 func _env(c: Cli, canal: int, b: PackedByteArray, f: int) -> void: if c.peer.get_state() == ENetPacketPeer.STATE_CONNECTED: c.peer.send(canal, b, f)
@@ -141,8 +141,8 @@ func _oi(c: Cli, m: Array) -> void:
 	if m[1] != VER: _nega(c, "Atualize o jogo para entrar neste servidor" if m[1] < VER else "Servidor desatualizado"); return
 	c.nome = _limpa(m[2]); c.cap = clampi(m[6], 4, 24); var s: Sala
 	if not privado:
-		s = salas[nome]
-		if m[3] != "pub": _nega(c, "Este servidor não aceita salas privadas"); return
+		if m[3] != "pub" or not salas.has(m[4]): _nega(c, "Este servidor não existe mais"); return
+		s = salas[m[4]]
 	else:
 		var id: String = m[4].to_upper(); var h: PackedByteArray = m[5]
 		if h.size() != 32: _nega(c, "Senha inválida"); return
@@ -151,7 +151,7 @@ func _oi(c: Cli, m: Array) -> void:
 			if not _id_ok(id): _nega(c, "O ID precisa ter de 4 a 12 letras ou números"); return
 			if salas.has(id): _nega(c, "Já existe uma sala com esse ID"); return
 			if salas.size() >= MAX_SALAS: _nega(c, "Limite de salas atingido. Tente mais tarde"); return
-			s = Sala.new(); s.id = id; s.hash = h; s.maxp = MAX_SALA; s.tempo = 8.0; s.vazia = Time.get_ticks_msec(); salas[id] = s
+			s = Sala.new(); s.id = id; s.hash = h; s.maxp = maxp; s.tempo = 8.0; s.vazia = Time.get_ticks_msec(); salas[id] = s
 		else:
 			var k := c.ip + "|" + id; var e: Array = erros.get(k, [0, 0])
 			if e[0] >= 10 and Time.get_ticks_msec() < e[1]: _nega(c, "Muitas tentativas. Espere 10 minutos"); return

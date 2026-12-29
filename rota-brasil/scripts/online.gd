@@ -1,9 +1,9 @@
 class_name Online extends Node
 ## Jogo pela internet: lista dos servidores publicos com jogadores e ping, salas privadas com ID e senha e troca de estados
 signal lista
-const VER := 2
+const VER := 3
 const HOST := ""      # endereco da VPS (dominio ou IP). Vazio: usa o que estiver nos ajustes
-const PUB := [["BR-101", 27120], ["BR-116", 27121], ["BR-153", 27122], ["BR-163", 27123], ["BR-230", 27124]]
+const PORTAS := [27120, 27121, 27122, 27123, 27124]   # cada porta informa os servidores que hospeda
 const SALAS := 27125
 const FRASES := ["Bora, comboio!", "Parando no próximo posto", "Cuidado, buraco na pista", "Me espera aí", "Valeu, parceiro!"]
 var net: Net
@@ -14,7 +14,8 @@ var sala := ""
 var maxp := 0
 var privado := false
 var infos := {}           # id -> [caminhao, carreta, cor]
-var srv := []             # [{nome, porta, n, max, ping, ok, t}]
+var srv := []             # publicos: [{nome, porta, n, max, ok}]
+var pg := {}              # porta -> [ping, instante]
 var buscando := false
 var th := Thread.new()
 var fim := false
@@ -32,7 +33,6 @@ var minha := []
 var parado := PackedByteArray()
 var pt := 0.0
 
-func _ready() -> void: for x in PUB + [["Salas privadas", SALAS]]: srv.append({nome = x[0], porta = x[1], n = 0, max = 0, ping = -1, ok = true, t = -1e9})
 func host() -> String: var a: String = G.set_.host.strip_edges(); return a if a != "" else HOST
 func ocupado() -> bool: return h != null or espera > 0
 
@@ -45,7 +45,7 @@ func _exit_tree() -> void:
 # mede o ping fora do desenho do jogo: num aparelho lento, contar pelos quadros daria um valor falso
 func _mede(a: String, portas: Array) -> void:
 	var u := PacketPeerUDP.new(); u.bind(0, "0.0.0.0"); var t0 := {}
-	for i in portas.size(): var b := "ROTA?".to_ascii_buffer(); b.resize(160); b.encode_u32(8, i); u.set_dest_address(a, portas[i] + 100); t0[i] = Time.get_ticks_usec(); u.put_packet(b)
+	for i in portas.size(): var b := "ROTA?".to_ascii_buffer(); b.resize(480); b.encode_u32(8, i); u.set_dest_address(a, portas[i] + 100); t0[i] = Time.get_ticks_usec(); u.put_packet(b)
 	var lim := Time.get_ticks_msec() + 1500; var falta := portas.size()
 	while falta > 0 and Time.get_ticks_msec() < lim and not fim:
 		while u.get_available_packet_count() > 0:
@@ -54,7 +54,20 @@ func _mede(a: String, portas: Array) -> void:
 		OS.delay_msec(1)
 	u.close()
 func _achou(i: int, ms: float, d: Dictionary) -> void:
-	var s: Dictionary = srv[i]; s.n = int(d.get("n", 0)); s.max = int(d.get("max", 0)); s.ok = int(d.get("v", 0)) == VER; s.ping = maxi(1, int(round(ms if s.ping < 0 else lerpf(s.ping, ms, 0.4)))); s.t = Time.get_ticks_msec(); lista.emit()
+	var pt_: int = (PORTAS + [SALAS])[i]; pg[pt_] = [maxi(1, int(round(lerpf(pg[pt_][0], ms, 0.4) if pg.has(pt_) else ms))), Time.get_ticks_msec()]
+	if pt_ != SALAS and d.get("s") is Array:
+		srv = srv.filter(func(s): return s.porta != pt_)
+		for x in d.s.slice(0, 16): if x is Array and x.size() == 2: srv.append({nome = str(x[0]).left(16), porta = pt_, n = int(x[1]), max = int(d.get("max", 0)), ok = int(d.get("v", 0)) == VER})
+	lista.emit()
+func ping_de(porta: int) -> int: return pg[porta][0] if pg.has(porta) else -1
+# melhor servidor para entrar direto: o mais cheio que ainda tem vaga e ping bom
+func melhor() -> Dictionary:
+	var b := {}
+	for s in srv:
+		if not s.ok or s.n >= s.max or ping_de(s.porta) < 0: continue
+		if b.is_empty() or _nota(s) > _nota(b): b = s
+	return b
+func _nota(s: Dictionary) -> float: return s.n - maxf(0, ping_de(s.porta) - 80) * 0.1
 func _resolve() -> bool:
 	var a := host()
 	if a == "": return false
@@ -68,12 +81,13 @@ func _lista(dt: float) -> void:
 	qt -= dt
 	if qt > 0 or th.is_alive() or not _resolve(): return
 	if th.is_started(): th.wait_to_finish()
-	qt = 2.0; th = Thread.new(); th.start(_mede.bind(ip, srv.map(func(s): return s.porta)))
-	for s in srv: if s.ping >= 0 and Time.get_ticks_msec() - s.t > 8000: s.ping = -1
+	qt = 2.0; th = Thread.new(); th.start(_mede.bind(ip, PORTAS + [SALAS]))
+	for k in pg.keys():
+		if Time.get_ticks_msec() - pg[k][1] > 8000: pg.erase(k); srv = srv.filter(func(s): return s.porta != k)
 	lista.emit()
 
 # ---- entrar e sair
-func entra(i: int) -> void: _pede([srv[i].porta, "pub", "", ""])
+func entra(s: Dictionary) -> void: _pede([s.porta, "pub", s.nome, ""])
 func cria(id: String, senha: String) -> void: _pede([SALAS, "criar", id.strip_edges().to_upper(), senha])
 func entra_sala(id: String, senha: String) -> void: _pede([SALAS, "entrar", id.strip_edges().to_upper(), senha])
 func _pede(a: Array) -> void: net.stop(); ped = a; tent = 0; _liga()
@@ -110,9 +124,7 @@ func _caiu() -> void:
 func _manda(m: Array) -> void: if p: p.send(0, var_to_bytes(m), ENetPacketPeer.FLAG_RELIABLE)
 func fala(i: int) -> void: _manda(["fala", i])
 func onde(id: int) -> void: _manda(["onde", id])
-func ping() -> int:
-	for x in srv: if ped.size() > 0 and x.porta == ped[0]: return x.ping
-	return -1
+func ping() -> int: return ping_de(ped[0]) if ped.size() > 0 else -1
 
 func _process(dt: float) -> void:
 	if buscando: _lista(dt)

@@ -1,6 +1,8 @@
 # Servidores do Rota Brasil
 
-Cinco servidores públicos (BR-101, BR-116, BR-153, BR-163, BR-230, 100 vagas cada) e um servidor de salas com ID e senha (32 por sala, até 200 salas).
+Vinte servidores públicos de 15 vagas (cada um com nome de rodovia) e até 20 salas com ID e senha, também de 15 vagas. São 600 vagas no total.
+
+Os servidores são isolados entre si, mas rodam 4 por processo: um processo parado já ocupa uns 90 MB, então 20 processos gastariam bem mais memória. A lista do jogo vem dos próprios servidores: acrescentar nomes em `instalar.modelo.sh` não exige novo APK.
 
 ## Instalar na VPS
 
@@ -8,7 +10,7 @@ Cinco servidores públicos (BR-101, BR-116, BR-153, BR-163, BR-230, 100 vagas ca
     ssh usuario@IP_DA_VPS
     sudo bash instalar.sh
 
-Rodar de novo atualiza. Para mudar as vagas: `sudo MAX=60 bash instalar.sh`.
+Rodar de novo atualiza. Para mudar as vagas: `sudo MAX=10 bash instalar.sh`.
 Libere no painel da hospedagem as portas **UDP 27120 a 27125** (jogo) e **27220 a 27225** (lista e ping).
 
 ## Apontar o jogo para a VPS
@@ -26,8 +28,8 @@ Prefira um domínio: se a VPS mudar, basta trocar o DNS.
 
 ## Capacidade medida
 
-`carga.gd` simula motoristas. Com 5 x 100 jogadores aglomerados (cada um vendo 16 caminhões), os 5 processos usaram 24% de um núcleo e 471 MB de RAM, com cerca de 6,6 kB/s de descida e 0,7 kB/s de subida por jogador.
+`carga.gd` simula motoristas. Com os 20 servidores cheios e 19 salas privadas cheias (586 jogadores aglomerados), os 6 processos usaram 20% de um núcleo e 553 MB de RAM, com cerca de 5 kB/s de descida e 0,6 kB/s de subida por jogador.
 
-    godot --headless --path . --script carga.gd -- --host=IP --porta=27120 --n=100 --seg=30
+    godot --headless --path . --script carga.gd -- --host=IP --porta=27120 --n=60 --nomes=BR-101,BR-153,BR-040,BR-262 --seg=30
 
 `instalar.sh` é gerado por `montar.sh` a partir de `instalar.modelo.sh` e `servidor.gd`.

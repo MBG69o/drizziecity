@@ -3,7 +3,7 @@
 # uso: sudo bash instalar.sh
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Rode com: sudo bash instalar.sh"; exit 1; }
-V=4.7.2; D=/opt/rota-brasil; MAX=${MAX:-100}
+V=4.7.2; D=/opt/rota-brasil; MAX=${MAX:-15}
 case "$(uname -m)" in
   x86_64) A=x86_64; H=9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65;;
   aarch64) A=arm64; H=dd59918da086bd49bde2f5450b5e567ff8650cbde9abbd7b8f4ca1197ff8c609baa38834666d032deafb47099078d7822279e2a0e06e5665745468f26533e7e2;;
@@ -18,8 +18,9 @@ fi
 echo "3/4 Servidores"; id rota >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin rota
 #CODIGO#
 mkdir -p /var/lib/rota-brasil; chown rota /var/lib/rota-brasil
-i=0; for n in BR-101 BR-116 BR-153 BR-163 BR-230; do echo "ARGS=--porta=$((27120+i)) --nome=$n --max=$MAX" > "$D/$((i+1)).conf"; i=$((i+1)); done
-echo "ARGS=--porta=27125 --nome=Salas --salas" > "$D/salas.conf"
+# 20 servidores de $MAX vagas: 4 por processo, para gastar menos memoria
+i=0; for n in BR-101,BR-153,BR-040,BR-262 BR-116,BR-163,BR-050,BR-316 BR-230,BR-060,BR-364,BR-232 BR-381,BR-070,BR-174,BR-242 BR-319,BR-135,BR-158,BR-222; do echo "ARGS=--porta=$((27120+i)) --nomes=$n --max=$MAX" > "$D/$((i+1)).conf"; i=$((i+1)); done
+echo "ARGS=--porta=27125 --salas --max=$MAX" > "$D/salas.conf"
 cat > /etc/systemd/system/rota@.service <<FIM
 [Unit]
 Description=Rota Brasil servidor %i

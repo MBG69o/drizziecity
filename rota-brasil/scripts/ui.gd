@@ -127,26 +127,30 @@ func _comboio() -> void:
 	call("_mp_" + cm, n, o)
 
 func _mp_pub(_n: Net, o: Online) -> void:
-	body.add_child(hb([btn("Mais jogadores", func(): ordem = 0; open("comboio"), ordem == 0), btn("Menor ping", func(): ordem = 1; open("comboio"), ordem == 1)])); var l := vb([]); body.add_child(scroll(l)); var li := []
-	for i in Online.PUB.size():
-		var j := i; var nm := lab(o.srv[i].nome, 28, Color.WHITE, M.f_b); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var q := lab("", 22); q.custom_minimum_size.x = 210; var pg := lab("", 24, Color.WHITE, M.f_b); pg.custom_minimum_size.x = 130; var b := btn("Entrar", func(): o.entra(j), true, 140); var c := card(hb([nm, q, pg, b])); l.add_child(c); li.append([c, q, pg, b, i])
+	var rap := btn("Entrar rápido", func(): var m := o.melhor(); if not m.is_empty(): o.entra(m), true, 180); var res := lab("", 19, Color(1, 1, 1, 0.6)); res.size_flags_horizontal = Control.SIZE_EXPAND_FILL; res.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	body.add_child(hb([rap, btn("Mais jogadores", func(): ordem = 0; open("comboio"), ordem == 0), btn("Menor ping", func(): ordem = 1; open("comboio"), ordem == 1), res])); var l := vb([]); body.add_child(scroll(l)); var li := {}; var av := para(""); l.add_child(av)
 	var fill := func():
-		li.sort_custom(func(a, b):
-			var x: Dictionary = o.srv[a[4]]; var y: Dictionary = o.srv[b[4]]; var px: int = x.ping if x.ping >= 0 else 99999; var py: int = y.ping if y.ping >= 0 else 99999
-			if (px == 99999) != (py == 99999): return py == 99999
-			if ordem == 0 and x.n != y.n: return x.n > y.n
-			if ordem == 1 and px != py: return px < py
-			if x.n != y.n: return x.n > y.n
-			return a[4] < b[4])
-		for k in li.size():
-			var e: Array = li[k]; var s: Dictionary = o.srv[e[4]]; l.move_child(e[0], k); var vivo: bool = s.ping >= 0
-			e[1].text = "%d de %d jogadores" % [s.n, s.max] if vivo else ("Procurando..." if o.host() != "" else "Sem endereço"); e[2].text = "%d ms" % s.ping if vivo else "—"
-			e[2].add_theme_color_override("font_color", Color(0.45, 0.9, 0.5) if vivo and s.ping < 80 else (Y if vivo and s.ping < 160 else Color(1, 0.5, 0.4) if vivo else Color(1, 1, 1, 0.4)))
-			e[3].disabled = not vivo or not s.ok or s.n >= s.max; e[3].text = "Entrar" if s.ok and (not vivo or s.n < s.max) else ("Lotado" if s.ok else "Atualize")
+		var v: Array = o.srv.duplicate(); var tot := 0
+		v.sort_custom(func(a, b):
+			var pa := o.ping_de(a.porta); var pb := o.ping_de(b.porta)
+			if ordem == 1 and pa != pb: return pa < pb
+			if a.n != b.n: return a.n > b.n
+			if pa != pb and absi(pa - pb) > 15: return pa < pb
+			return a.nome < b.nome)
+		var vis := {}
+		for k in v.size():
+			var s: Dictionary = v[k]; var nm: String = s.nome; vis[nm] = true; tot += s.n
+			if not li.has(nm):
+				var t := lab(nm, 28, Color.WHITE, M.f_b); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var q := lab("", 22); q.custom_minimum_size.x = 210; var g := lab("", 24, Color.WHITE, M.f_b); g.custom_minimum_size.x = 130
+				var b := btn("Entrar", func(): for x in o.srv: if x.nome == nm: o.entra(x); return, true, 140); var c := card(hb([t, q, g, b])); l.add_child(c); li[nm] = [c, q, g, b]
+			var e: Array = li[nm]; var ms := o.ping_de(s.porta); l.move_child(e[0], k + 1); e[1].text = "%d de %d jogadores" % [s.n, s.max]; e[2].text = "%d ms" % ms; e[2].add_theme_color_override("font_color", Color(0.45, 0.9, 0.5) if ms < 80 else (Y if ms < 160 else Color(1, 0.5, 0.4)))
+			e[3].disabled = not s.ok or s.n >= s.max; e[3].text = ("Entrar" if s.n < s.max else "Lotado") if s.ok else "Atualize"
+		for nm in li.keys(): if not vis.has(nm): li[nm][0].queue_free(); li.erase(nm)
+		av.visible = v.is_empty(); av.text = "Procurando servidores..." if o.host() != "" else "Digite o endereço do servidor para ver a lista."; res.text = "%d jogadores em %d servidores" % [tot, v.size()] if v.size() > 0 else ""; rap.disabled = o.melhor().is_empty()
 	fill.call(); o.lista.connect(fill); l.tree_exiting.connect(func(): o.lista.disconnect(fill); o.para()); o.busca()
 
 func _mp_sala(_n: Net, o: Online) -> void:
-	var s: Dictionary = o.srv[-1]; var id := _campo("ID da sala, ex.: COMBOIO7", G.set_.senha_id, 12, func(t): G.set_.senha_id = t; G.save_cfg()); var pw := _campo("Senha", senha, 32, func(t): senha = t); pw.secret = true
+	var id := _campo("ID da sala, ex.: COMBOIO7", G.set_.senha_id, 12, func(t): G.set_.senha_id = t; G.save_cfg()); var pw := _campo("Senha", senha, 32, func(t): senha = t); pw.secret = true
 	var vai := func(criar: bool):
 		var i: String = G.set_.senha_id.strip_edges().to_upper()
 		if senha.length() < 3: G.say("A senha precisa ter pelo menos 3 caracteres", 2); return
@@ -155,9 +159,9 @@ func _mp_sala(_n: Net, o: Online) -> void:
 		if criar: o.cria(i, senha)
 		else: o.entra_sala(i, senha)
 	var v := vb([lab("ID da sala", 20, Color(1, 1, 1, 0.65)), id, lab("Senha", 20, Color(1, 1, 1, 0.65)), hb([pw, btn("Mostrar", func(): pw.secret = not pw.secret, false, 120)]), hb([btn("Entrar na sala", func(): vai.call(false), true, 190), btn("Criar sala", func(): vai.call(true), false, 190)])]); pw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var st := para("", 19); v.add_child(st); var fill := func(): st.text = "Servidor de salas no ar, ping %d ms." % s.ping if s.ping >= 0 else ("Procurando o servidor de salas..." if o.host() != "" else "")
+	var st := para("", 19); v.add_child(st); var fill := func(): st.text = "Servidor de salas no ar, ping %d ms." % o.ping_de(Online.SALAS) if o.ping_de(Online.SALAS) >= 0 else ("Procurando o servidor de salas..." if o.host() != "" else "")
 	fill.call(); o.lista.connect(fill); v.tree_exiting.connect(func(): o.lista.disconnect(fill); o.para()); o.busca()
-	var info := vb([lab("Como funciona", 24, Color.WHITE, M.f_b), para("Crie a sala com uma senha e passe o ID e a senha para os amigos. Se deixar o ID vazio, o jogo sorteia um."), para("Cabem até 32 motoristas. A sala fecha sozinha 10 minutos depois que todos saem.")]); body.add_child(hb([scroll(v), scroll(info)])); body.get_child(-1).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var info := vb([lab("Como funciona", 24, Color.WHITE, M.f_b), para("Crie a sala com uma senha e passe o ID e a senha para os amigos. Se deixar o ID vazio, o jogo sorteia um."), para("Cabem até 15 motoristas. A sala fecha sozinha 10 minutos depois que todos saem.")]); body.add_child(hb([scroll(v), scroll(info)])); body.get_child(-1).size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 func _mp_wifi(n: Net, _o: Online) -> void:
 	var left := vb([btn("Criar sala", func(): if n.host(): open("comboio"), true), para("Funciona sem internet. Quem estiver no mesmo Wi-Fi (ou no hotspot do seu celular) vê a sala na lista ao lado. Até 16 motoristas.", 18)]); var ip := LineEdit.new(); ip.placeholder_text = "Ou digite o IP, ex.: 192.168.0.10"; left.add_child(ip); left.add_child(btn("Entrar pelo IP", func(): n.join(ip.text); open("comboio"))); left.custom_minimum_size.x = 400
