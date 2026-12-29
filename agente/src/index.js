@@ -36,7 +36,7 @@ app.get('/privacidade', (_, res) => res.type('html').send(privacidade(config)));
 
 const meta = criarMeta({ config, db, nucleo });
 meta.rotas(app);
-criarSite({ config, db, nucleo })(app);
+if (config.canais.includes('site')) criarSite({ config, db, nucleo })(app);
 app.use((err, req, res, _next) => {
   if (!err.status || err.status >= 500) console.error('Erro HTTP:', err.message);
   res.status(err.status || 500).json({ erro: 'Não foi possível processar o pedido.' });
@@ -53,7 +53,7 @@ async function manutencao() {
 
 const http = app.listen(config.porta, async (erro) => {
   if (erro) throw erro;
-  console.log(`Agente Drizzie City ligado na porta ${config.porta}. Canais: ${['site', ...config.canaisMeta, discord && 'discord'].filter(Boolean).join(', ')}.`);
+  console.log(`Agente Drizzie City ligado na porta ${config.porta}. Atendendo em: ${config.canais.join(', ')}.`);
   await manutencao();
   setInterval(manutencao, 6 * 3600e3);
   await discord?.ligar();

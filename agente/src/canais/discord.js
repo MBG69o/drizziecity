@@ -44,6 +44,7 @@ function criarDiscord({ config, nucleo, log = console }) {
     try {
       if (m.author.bot || m.system) return;
       if (m.channelId === canalEquipe) return void await daEquipe(m);
+      if (!config.canais.includes('discord')) return; // Discord usado só pela equipe
       const ticket = m.inGuild() && categoriasTickets.includes(m.channel.isThread() ? m.channel.parent?.parentId : m.channel.parentId);
       if (ticket && cargoEquipe && m.member?.roles.cache.has(cargoEquipe)) {
         return void nucleo.assumirCanal(`discord:${m.channelId}:`, m.cleanContent);

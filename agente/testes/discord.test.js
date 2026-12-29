@@ -13,7 +13,7 @@ test('Discord: responde onde deve, repassa a equipe e se cala quando ela assume'
     registrarCanal() {}, registrarEquipe() {}, receber: (m) => recebidas.push(m),
     respostaEquipe: async (id, texto) => { equipe.push([id, texto]); return true; }, assumirCanal: (p) => assumidos.push(p),
   };
-  const d = criarDiscord({ nucleo, config: { discord: { token: 'x', canalEquipe: 'E', cargoEquipe: 'staff', canaisDuvidas: ['D'], categoriasTickets: ['T'] } } });
+  const d = criarDiscord({ nucleo, config: { canais: ['discord'], discord: { token: 'x', canalEquipe: 'E', cargoEquipe: 'staff', canaisDuvidas: ['D'], categoriasTickets: ['T'] } } });
   t.after(() => d.desligar());
   cliente.user = { id: '99' };
   const msg = (channelId, content, o = {}) => ({
@@ -36,4 +36,17 @@ test('Discord: responde onde deve, repassa a equipe e se cala quando ela assume'
   await emitir('E', 'resposta', { ref: 'aviso1' });
   assert.deepEqual(equipe, [['aviso1', 'resposta']]);
   assert.equal(recebidas.length, 4);
+});
+
+test('só WhatsApp: no Discord, atende apenas a equipe', async (t) => {
+  let cliente;
+  const on = Client.prototype.on;
+  Client.prototype.on = function (...a) { cliente = this; return on.apply(this, a); };
+  t.after(() => { Client.prototype.on = on; });
+  const recebidas = [];
+  const d = criarDiscord({ nucleo: { registrarCanal() {}, registrarEquipe() {}, receber: (m) => recebidas.push(m) }, config: { canais: ['whatsapp'], discord: { canalEquipe: 'E', canaisDuvidas: ['D'], categoriasTickets: [] } } });
+  t.after(() => d.desligar());
+  cliente.emit(Events.MessageCreate, { channelId: 'D', content: 'oi', author: { bot: false }, inGuild: () => false });
+  await new Promise(setImmediate);
+  assert.equal(recebidas.length, 0);
 });

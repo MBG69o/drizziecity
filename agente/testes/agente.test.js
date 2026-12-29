@@ -153,8 +153,8 @@ test('conhecimento: o que falta preencher nunca chega à IA', () => {
 });
 
 test('canais da Meta não ligam sem atendimento humano, segredo e privacidade', () => {
-  const erros = validar({ ia: { chave: 'x' }, canaisMeta: ['whatsapp'], meta: { segredos: [] }, discord: {} });
-  assert.equal(erros.length, 4);
+  const erros = validar({ ia: { chave: 'x' }, canais: ['whatsapp'], canaisMeta: ['whatsapp'], meta: { segredos: [], whatsapp: {} }, discord: {} });
+  assert.equal(erros.length, 5);
 });
 
 test('IA: pedido montado corretamente e recusa tratada', async () => {

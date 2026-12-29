@@ -16,7 +16,7 @@ const status = require('../src/status');
     if (!texto) continue;
     historico.push({ autor: 'cliente', texto });
     try {
-      const r = await responder({ canal: process.argv[2] || 'site', status: await status.descrever(config.servidor), historico: historico.slice(-20) });
+      const r = await responder({ canal: process.argv[2] || 'whatsapp', status: await status.descrever(config.servidor), historico: historico.slice(-20) });
       historico.push({ autor: 'agente', texto: r.resposta });
       console.log(`\nAgente: ${r.resposta}${r.encaminhar ? `\n[chamaria a equipe: ${r.motivo}]` : ''}`);
     } catch (e) { historico.pop(); console.error('Falhou:', e.message); }

@@ -117,4 +117,4 @@ Privado
 
 ## Agente de atendimento
 
-O assistente automático 24 horas (site, Discord, WhatsApp, Instagram e Messenger) fica em [`agente/`](agente/README.md) e roda como um serviço separado do portal.
+O assistente automático 24 horas pelo WhatsApp fica em [`agente/`](agente/README.md) e roda como um serviço separado do portal.

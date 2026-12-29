@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "conversar": "node scripts/conversar.js",
+    "whatsapp": "node scripts/whatsapp.js",
     "verificar": "node scripts/verificar.js",
     "test": "node --test testes/*.test.js"
   },

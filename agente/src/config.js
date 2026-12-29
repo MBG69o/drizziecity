@@ -10,6 +10,8 @@ const numero = (nome, padrao) => {
 const lista = (nome) => env(nome).split(',').map((s) => s.trim()).filter(Boolean);
 
 const config = {
+  canais: env('CANAIS', 'whatsapp').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean),
+  endereco: env('AGENTE_URL').replace(/\/+$/, ''),
   porta: numero('PORT', 3100),
   confiarProxy: numero('TRUST_PROXY', 0),
   banco: env('BANCO_ARQUIVO', path.join(__dirname, '..', 'dados', 'agente.db')),
@@ -35,7 +37,7 @@ const config = {
     versao: env('META_VERSAO', 'v27.0'),
     verificacao: env('META_VERIFY_TOKEN'),
     segredos: [env('META_APP_SECRET'), env('INSTAGRAM_APP_SECRET')].filter(Boolean),
-    whatsapp: { id: env('WHATSAPP_PHONE_NUMBER_ID'), token: env('WHATSAPP_TOKEN') },
+    whatsapp: { id: env('WHATSAPP_PHONE_NUMBER_ID'), conta: env('WHATSAPP_BUSINESS_ACCOUNT_ID'), token: env('WHATSAPP_TOKEN') },
     instagram: { id: env('INSTAGRAM_ID'), token: env('INSTAGRAM_TOKEN') },
     messenger: { id: env('FACEBOOK_PAGE_ID'), token: env('FACEBOOK_PAGE_TOKEN') },
   },
@@ -49,13 +51,22 @@ const config = {
 };
 
 const ligado = (c) => Boolean(c.id && c.token);
-config.canaisMeta = ['whatsapp', 'instagram', 'messenger'].filter((c) => ligado(config.meta[c]));
+const CANAIS = ['whatsapp', 'instagram', 'messenger', 'discord', 'site'];
+config.canaisMeta = CANAIS.slice(0, 3).filter((c) => config.canais.includes(c));
 
 /** Problemas que impedem ligar com segurança. */
 function validar(c = config) {
   const erros = [];
   if (!c.ia.chave) erros.push('ANTHROPIC_API_KEY não foi preenchida.');
+  for (const canal of c.canais) if (!CANAIS.includes(canal)) erros.push(`CANAIS contém "${canal}", que não existe. Use: ${CANAIS.join(', ')}.`);
+  if (c.canais.includes('discord') && !c.discord.token) erros.push('DISCORD_TOKEN não foi preenchido.');
   if (c.canaisMeta.length) {
+    const campos = {
+      whatsapp: 'WHATSAPP_PHONE_NUMBER_ID e WHATSAPP_TOKEN',
+      instagram: 'INSTAGRAM_ID e INSTAGRAM_TOKEN',
+      messenger: 'FACEBOOK_PAGE_ID e FACEBOOK_PAGE_TOKEN',
+    };
+    for (const canal of c.canaisMeta) if (!ligado(c.meta[canal])) erros.push(`Preencha ${campos[canal]}.`);
     if (!c.meta.segredos.length) erros.push('META_APP_SECRET é obrigatória: sem ela qualquer pessoa poderia forjar mensagens da Meta.');
     if (!c.meta.verificacao) erros.push('META_VERIFY_TOKEN é obrigatória para cadastrar o webhook.');
     if (!c.discord.token || !c.discord.canalEquipe) {
