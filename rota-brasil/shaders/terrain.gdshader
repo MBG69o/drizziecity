@@ -3,12 +3,12 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2DArray alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray nrh : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D macro : filter_linear_mipmap, repeat_enable;
-global uniform float wetness; global uniform vec3 world_off; global uniform float reflect_h;
+global uniform float wetness; global uniform vec3 world_off; uniform vec3 refl_o=vec3(0.,-1e4,0.); uniform vec3 refl_n=vec3(0.,1.,0.);
 varying vec3 wp; varying vec3 wn; varying vec4 wa; varying vec2 wb;
 void vertex(){
 	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz; wn=NORMAL; wa=COLOR; wb=UV2;
-	// passe de reflexo planar: descarta tudo abaixo da lamina d'agua
-	if((CAMERA_VISIBLE_LAYERS & 0x80000u)!=0u && wp.y<reflect_h-.6) VERTEX=vec3(0./0.);
+	// passe de reflexo planar: descarta tudo abaixo do espelho (agua ou pista)
+	if((CAMERA_VISIBLE_LAYERS & 0x80000u)!=0u && dot(wp-refl_o,refl_n)<-.6) VERTEX=vec3(0./0.);
 }
 void add(float l,float w,vec2 uv,vec2 dx,vec2 dy,inout vec3 c,inout vec4 n,inout float s){
 	if(w<.03) return;

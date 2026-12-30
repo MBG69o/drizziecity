@@ -4,11 +4,11 @@ signal toast(msg: String, kind: int)
 signal changed
 const SAVE := "user://rota.save"
 const PRESETS := [
-	{nm = "Baixo", scale = 0.6, shadow = 60.0, cas = 1, trees = 0.35, veg_near = 90.0, view = 700.0, ssao = false, ssr = false, vol = false, refl = 0, mb = 0, dof = false, bloom = true, grass = 0.0, traffic = 8, peds = 0, lights = 3, post = false, msaa = 0, far = 3500.0},
-	{nm = "Médio", scale = 0.75, shadow = 110.0, cas = 1, trees = 0.6, veg_near = 130.0, view = 900.0, ssao = false, ssr = false, vol = false, refl = 200, mb = 1, dof = false, bloom = true, grass = 0.35, traffic = 14, peds = 4, lights = 5, post = true, msaa = 0, far = 5000.0},
-	{nm = "Alto", scale = 0.85, shadow = 170.0, cas = 2, trees = 0.85, veg_near = 180.0, view = 1150.0, ssao = true, ssr = false, vol = true, refl = 320, mb = 2, dof = true, bloom = true, grass = 0.7, traffic = 20, peds = 8, lights = 8, post = true, msaa = 0, far = 6500.0},
-	{nm = "Ultra", scale = 1.0, shadow = 240.0, cas = 2, trees = 1.0, veg_near = 240.0, view = 1400.0, ssao = true, ssr = true, vol = true, refl = 480, mb = 2, dof = true, bloom = true, grass = 1.0, traffic = 28, peds = 12, lights = 12, post = true, msaa = 1, far = 8000.0}]
-var set_ := {q = -1, auto = true, ctrl = 0, vol = 0.8, radio = 0.5, manual = false, sens = 1.0, name = "", fps = 60, showfps = false, renderer = 0, lefthand = false, checked = false, hud = 0.95, host = "", senha_id = ""}
+	{rr = 0.0, rays = false, nm = "Baixo", scale = 0.6, shadow = 60.0, cas = 1, trees = 0.35, veg_near = 90.0, view = 700.0, ssao = false, ssr = false, vol = false, refl = 0, mb = 0, dof = 0, bloom = true, grass = 0.0, traffic = 8, peds = 0, lights = 3, post = false, msaa = 0, far = 3500.0},
+	{rr = 130.0, rays = true, nm = "Médio", scale = 0.75, shadow = 110.0, cas = 1, trees = 0.6, veg_near = 130.0, view = 900.0, ssao = false, ssr = false, vol = false, refl = 200, mb = 1, dof = 1, bloom = true, grass = 0.35, traffic = 14, peds = 4, lights = 5, post = true, msaa = 0, far = 5000.0},
+	{rr = 260.0, rays = true, nm = "Alto", scale = 0.85, shadow = 170.0, cas = 2, trees = 0.85, veg_near = 180.0, view = 1150.0, ssao = true, ssr = false, vol = true, refl = 320, mb = 2, dof = 2, bloom = true, grass = 0.7, traffic = 20, peds = 8, lights = 8, post = true, msaa = 0, far = 6500.0},
+	{rr = 450.0, rays = true, nm = "Ultra", scale = 1.0, shadow = 240.0, cas = 2, trees = 1.0, veg_near = 240.0, view = 1400.0, ssao = true, ssr = true, vol = true, refl = 480, mb = 2, dof = 2, bloom = true, grass = 1.0, traffic = 28, peds = 12, lights = 12, post = true, msaa = 1, far = 8000.0}]
+var set_ := {q = -1, auto = true, ctrl = 0, vol = 0.8, radio = 0.5, manual = false, sens = 1.0, name = "", fps = 60, showfps = false, renderer = 0, lefthand = false, checked = false, hud = 0.95, host = "", senha_id = "", cor = 0, fx_rays = 0, fx_dof = 0, fx_mb = 0, fx_refl = 0, fx_bloom = 0, fx_vol = 0}   # fx_*: 0 automatico, 1 ligado, 2 desligado
 var q: Dictionary = PRESETS[2]
 var p := {}
 var autotest := ""
@@ -59,8 +59,16 @@ func detect() -> int:
 	if nm.contains("mali"): return 2 if nm.contains("g715") or nm.contains("g720") or nm.contains("g725") else (1 if mem > 5 else 0)
 	return 2
 
+## nivel de qualidade + escolhas do jogador por efeito
+func preset(i: int) -> void:
+	q = PRESETS[i].duplicate(); var fwd := RenderingServer.get_current_rendering_method() == "forward_plus"
+	for k in ["rays", "bloom", "vol"]: if set_["fx_" + k] > 0: q[k] = set_["fx_" + k] == 1
+	if set_.fx_dof > 0: q.dof = 2 if set_.fx_dof == 1 else 0
+	if set_.fx_mb > 0: q.mb = maxi(q.mb, 1) if set_.fx_mb == 1 else 0
+	if q.mb == 2 and not fwd: q.mb = 1
+	if set_.fx_refl > 0: q.refl = maxi(q.refl, 200) if set_.fx_refl == 1 else 0; q.rr = maxf(q.rr, 130.0)
 func apply_quality() -> void:
-	q = PRESETS[set_.q if set_.q >= 0 else detect()].duplicate(); Engine.max_fps = set_.fps
+	preset(set_.q if set_.q >= 0 else detect()); Engine.max_fps = set_.fps
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(set_.vol, 0.001))); AudioServer.set_bus_volume_db(2, linear_to_db(maxf(set_.radio, 0.001))); changed.emit()
 
 func save_cfg() -> void:

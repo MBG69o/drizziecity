@@ -348,7 +348,7 @@ func _autoscale(dt: float) -> void:
 	if fps_a < tg * 0.82: auto_s = maxf(0.55, auto_s - 0.06)
 	elif fps_a > tg * 0.96: auto_s = minf(1.0, auto_s + 0.03)
 	if o != auto_s: var v := get_viewport(); v.scaling_3d_scale = maxf(0.42, G.q.scale * auto_s); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if v.scaling_3d_scale < 0.99 and not sky.lite else Viewport.SCALING_3D_MODE_BILINEAR
-	if auto_s <= 0.56 and fps_a < tg * 0.55 and G.set_.q == -1 and G.detect() > 0 and not has_meta("low"): set_meta("low", 1); G.q = G.PRESETS[maxi(0, G.detect() - 1)].duplicate(); G.changed.emit()
+	if auto_s <= 0.56 and fps_a < tg * 0.55 and G.set_.q == -1 and G.detect() > 0 and not has_meta("low"): set_meta("low", 1); G.preset(maxi(0, G.detect() - 1)); G.changed.emit()
 
 func _camera(dt: float) -> void:
 	var dm: bool = truck.rig.cab.dome if truck.rig.cab else false; cab_l.visible = dm or cam_mode == 1; cab_l.light_energy = 1.5 if dm else 0.42; cab_l.light_color = Color(1, 0.86, 0.66) if dm else Color(0.9, 0.94, 1); var T: Transform3D = truck.get_global_transform_interpolated(); var sp := absf(truck.vf); var up := Vector3.UP; var lk := touch.look * 0.0042; touch.look = Vector2.ZERO
@@ -383,7 +383,7 @@ func _camera(dt: float) -> void:
 func _shk() -> void: if shake > 0.01: cam.global_position += Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * shake * 0.35
 func _fx(sp: float, dofn: bool) -> void:
 	var q: Dictionary = G.q; sky.pmat.set_shader_parameter("blur", clampf((sp - 9) / 25, 0, 1) * (0.055 if q.mb == 1 else 0.022 if q.mb == 2 else 0.0) * float(playing and cam_mode != 3 and not fs.is_(&"MENU"))); sky.pmat.set_shader_parameter("ca", 0.0010 + 0.004 * shake); var tired := clampf((0.12 - G.p.energy) / 0.12, 0, 1) if playing else 0.0; sky.pmat.set_shader_parameter("fade", tired * pow(maxf(0, sin(Time.get_ticks_msec() * 0.0011)), 6) * 0.96)
-	var d := cam.global_position.distance_to(truck.global_position); sky.attrs.dof_blur_far_distance = d + 9 if dofn else 420.0; sky.attrs.dof_blur_far_transition = d * 2.5 + 20 if dofn else 900.0; sky.attrs.dof_blur_amount = 0.075 if dofn else 0.045
+	var d := cam.global_position.distance_to(truck.global_position); sky.attrs.dof_blur_far_enabled = q.dof == 2 or (q.dof == 1 and dofn); sky.attrs.dof_blur_far_distance = d + 9 if dofn else 420.0; sky.attrs.dof_blur_far_transition = d * 2.5 + 20 if dofn else 900.0; sky.attrs.dof_blur_amount = 0.075 if dofn else 0.045
 func _occl(a: Vector3, b: Vector3) -> Vector3:
 	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1)); var p := b
 	if not h.is_empty(): p = h.position + h.normal * 0.3

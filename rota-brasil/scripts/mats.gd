@@ -63,6 +63,7 @@ func _ready() -> void:
 		var s: Node = load("res://assets/models/%s.glb" % f).instantiate(); _collect(s); s.free()
 	var u := BoxMesh.new(); u.material = facade; lib["tower"] = u
 	var pm := BoxMesh.new(); pm.material = mats.concrete; lib["ubox"] = pm
+	lib["pmv"] = Led.portico()
 	# passaro
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for v in [Vector3(0, 0, -0.35), Vector3(0.75, 0, 0.05), Vector3(0, 0, 0.2), Vector3(0, 0, -0.35), Vector3(0, 0, 0.2), Vector3(-0.75, 0, 0.05), Vector3(-0.09, 0, 0.1), Vector3(0.09, 0, 0.1), Vector3(0, 0, 0.5)]: st.set_normal(Vector3.UP); st.add_vertex(v)

@@ -36,7 +36,18 @@ func vb(a: Array, ex := true) -> VBoxContainer:
 func card(a: Control, hot := false) -> PanelContainer:
 	var p := PanelContainer.new(); if hot: p.add_theme_stylebox_override("panel", sb(Color(1, 0.77, 0.08, 0.1), 12, 16, Y, 2))
 	p.add_child(a); return p
-func scroll(v: Control) -> ScrollContainer: var s := ScrollContainer.new(); s.size_flags_vertical = Control.SIZE_EXPAND_FILL; s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.scroll_deadzone = 12; v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.add_child(v); return s
+## lista rolavel animada: os itens entram em sequencia e surgem ou somem suavemente nas bordas
+class Roll extends ScrollContainer:
+	var v: Control; var t := 0.0; var anda := true
+	func _process(dt: float) -> void:
+		t += dt; var i := 0
+		for c in v.get_children():
+			if not c is Control or not c.visible: continue
+			var y: float = c.position.y - scroll_vertical; var e := 1.0
+			if anda and y < size.y: e = ease(clampf((t - i * 0.045) * 4.0, 0, 1), 0.35); i += 1
+			c.position.x = (1.0 - e) * 46.0; c.modulate.a = e * clampf((size.y - y) / minf(80.0, maxf(c.size.y, 1.0)), 0.15, 1) * clampf((y + c.size.y) / minf(60.0, maxf(c.size.y, 1.0)), 0.15, 1)
+func scroll(v: Control) -> ScrollContainer: var s := Roll.new(); s.v = v; s.anda = anda; s.size_flags_vertical = Control.SIZE_EXPAND_FILL; s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.scroll_deadzone = 12; v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.add_child(v); return s
+var anda := true
 func clear() -> void:
 	if panel: panel.queue_free()
 	panel = null; tab = ""; main.net.stop_scan()
@@ -59,7 +70,7 @@ func _confirm(q: String, cb: Callable) -> void:
 	var c := ColorRect.new(); c.color = Color(0, 0, 0, 0.6); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(c); var p := card(vb([lab(q, 24), hb([btn("Voltar", c.queue_free, false, 160), btn("Confirmar", func(): c.queue_free(); cb.call(), true, 160)])])); p.add_theme_stylebox_override("panel", sb(BG, 14, 26)); var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); cc.add_child(p); c.add_child(cc)
 
 func open(t: String) -> void:
-	clear(); tab = t; panel = ColorRect.new(); panel.color = BG; panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(panel); var v := vb([]); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 30; v.offset_right = -30; v.offset_top = 16; v.offset_bottom = -18; panel.add_child(v); var h := hb([]); h.add_theme_constant_override("separation", 6)
+	anda = tab != t; clear(); tab = t; panel = ColorRect.new(); panel.color = BG; panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.add_child(panel); var v := vb([]); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 30; v.offset_right = -30; v.offset_top = 16; v.offset_bottom = -18; panel.add_child(v); var h := hb([]); h.add_theme_constant_override("separation", 6)
 	for x in TABS:
 		if not main.playing and x[0] in ["fretes", "mapa", "itens", "missoes"]: continue
 		var b := btn(x[1], func(): open(x[0]), x[0] == t); h.add_child(b)
@@ -189,11 +200,13 @@ func _na_sala(n: Net, o: Online) -> void:
 			lst.add_child(card(r))
 	fill.call(); n.roster.connect(fill); lst.tree_exiting.connect(func(): n.roster.disconnect(fill)); body.add_child(hb([scroll(left), scroll(L)])); body.get_child(-1).size_flags_vertical = Control.SIZE_EXPAND_FILL
 func _opt(t: String, names: Array, cur: int, cb: Callable) -> Control:
-	var h := hb([]); for i in names.size(): var ii := i; h.add_child(btn(names[i], func(): cb.call(ii); G.save_cfg(); G.apply_quality(); open("ajustes"), i == cur))
+	var h := hb([]); for i in names.size(): var ii := i; h.add_child(btn(names[i], func(): cb.call(ii); G.save_cfg(); G.apply_quality(); var y: int = body.get_child(0).scroll_vertical; open("ajustes"); (func(): body.get_child(0).scroll_vertical = y).call_deferred(), i == cur))
 	var l := lab(t, 21, Color(1, 1, 1, 0.7)); l.custom_minimum_size.x = 210; return hb([l, h])
+func _fx(t: String, k: String) -> Control: return _opt(t, ["Automático", "Ligado", "Desligado"], G.set_["fx_" + k], func(i): G.set_["fx_" + k] = i)
 func _slider(t: String, k: String, mx := 1.0, mn := 0.0) -> Control: var s := HSlider.new(); s.min_value = mn; s.max_value = mx; s.step = 0.05; s.value = G.set_[k]; s.custom_minimum_size = Vector2(380, 44); s.value_changed.connect(func(v): G.set_[k] = v; G.save_cfg(); G.apply_quality()); var l := lab(t, 21, Color(1, 1, 1, 0.7)); l.custom_minimum_size.x = 210; return hb([l, s])
 func _ajustes() -> void:
 	var s: Dictionary = G.set_; var v := vb([_opt("Gráficos", ["Automático", "Baixo", "Médio", "Alto", "Ultra"], s.q + 1, func(i): s.q = i - 1), _opt("Resolução dinâmica", ["Ligada", "Desligada"], 0 if s.auto else 1, func(i): s.auto = i == 0), _opt("Quadros por segundo", ["30", "60", "120"], {30: 0, 60: 1, 120: 2}.get(int(s.fps), 1), func(i): s.fps = [30, 60, 120][i]),
+		_opt("Estilo de cor", ["Cinema", "Natural", "Vibrante", "Filme antigo"], s.cor, func(i): s.cor = i), _fx("Raios de sol", "rays"), _fx("Foco de câmera", "dof"), _fx("Desfoque de movimento", "mb"), _fx("Reflexos", "refl"), _fx("Brilho das luzes", "bloom"), _fx("Neblina com luz", "vol"), para("Ligar todos os efeitos em um aparelho modesto deixa o jogo mais lento. Neblina com luz só funciona no motor Máximo.", 17),
 		_opt("Motor gráfico", ["Máximo", "Desempenho", "Compatível"], s.renderer, func(i): s.renderer = i; G.say("Feche e abra o jogo para trocar o motor gráfico", 1)), _opt("Direção", ["Volante", "Setas", "Inclinar o celular"], s.ctrl, func(i): s.ctrl = i; main.touch.layout()), _opt("Câmbio", ["Automático", "Manual"], int(s.manual), func(i): s.manual = i == 1), _opt("Mostrar FPS", ["Não", "Sim"], int(s.showfps), func(i): s.showfps = i == 1), _slider("Opacidade do HUD", "hud", 1.0, 0.25), _slider("Sensibilidade", "sens", 2.0, 0.3), _slider("Volume geral", "vol"), _slider("Rádio", "radio"),
 		hb([btn("Rádio: próxima faixa", main.sfx.cycle), btn("Clima: sortear", func(): main.sky.weather([&"LIMPO", &"NUBLADO", &"CHUVA", &"TEMPESTADE", &"NEBLINA"][randi() % 5])), btn("Rebocar até a pista", func(): main.rescue(); clear())]), para("No modo Automático o jogo identifica a placa de vídeo do aparelho e a resolução dinâmica mantém a fluidez.", 17)]); body.add_child(scroll(v))
 func result(r: Dictionary) -> void:

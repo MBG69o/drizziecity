@@ -23,6 +23,7 @@ var arms := {}
 var grass := {}
 var _rng := RandomNumberGenerator.new()
 const REFL_LAYER := 0x80000
+const MIRROR := 0x40000     # agua e asfalto: usam o reflexo, entao ficam fora da camera espelhada
 
 func _ready() -> void:
 	for i in clampi(OS.get_processor_count() - 2, 2, 4): var t := Thread.new(); t.start(_worker, Thread.PRIORITY_LOW); workers.append(t)
@@ -58,7 +59,7 @@ func _make_ocean() -> void:
 		for k in S + 1: var a := TAU * k / S; st.set_normal(Vector3.UP); st.set_uv2(Vector2.ZERO); st.add_vertex(Vector3(cos(a) * rings[i], 0, sin(a) * rings[i]))
 	for i in rings.size() - 1:
 		for k in S: var a := i * (S + 1) + k; var c := a + S + 1; st.add_index(a); st.add_index(a + 1); st.add_index(c + 1); st.add_index(a); st.add_index(c + 1); st.add_index(c)
-	ocean = MeshInstance3D.new(); ocean.mesh = st.commit(); ocean.material_override = M.ocean; ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ocean.layers = 2; ocean.extra_cull_margin = 200; add_child(ocean); ocean.top_level = true; ocean.visible = false
+	ocean = MeshInstance3D.new(); ocean.mesh = st.commit(); ocean.material_override = M.ocean; ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ocean.layers = MIRROR; ocean.extra_cull_margin = 200; add_child(ocean); ocean.top_level = true; ocean.visible = false
 
 var pend := []
 var todo := []
@@ -303,6 +304,8 @@ func _detail(k: Vector2i) -> Dictionary:
 							if absf(turn) > 0.32 and i % 5 == 0: _put(mm, "sign_curve", Basis(r, Vector3.UP, d), P + r * (hw + 2.0) - Vector3(0, 0.2, 0))
 							if i % 60 == 20: _put(mm, "sign_speed", Basis(r, Vector3.UP, d), P + r * (hw + 2.0) - Vector3(0, 0.2, 0)); signs.append([P + r * (hw + 2.0) + Vector3(0, 2.1, 0) + d * -0.1, -d, "110" if e.t == 1 else "80", 0])
 							if i % 100 == 50: signs.append([P + r * (hw + 3.4) - Vector3(0, 0.3, 0), -d, "%s\nkm %d" % [e.nm, int(ss * 20 / 1000.0)], 1]); _put(mm, "sign_green", Basis(r, Vector3.UP, d), P + r * (hw + 3.4) - Vector3(0, 0.3, 0))
+							if i % 130 == 84 and e.t <= 1 and fade > 0.95 and not _near_toll(ei, i):
+								var c0 := P + r * (hw + 2.4); _put(mm, "pmv", Basis(r, Vector3.UP, -d), c0 - Vector3(0, 0.3, 0)); boxes.append([c0 + Vector3(0, 3, 0), Vector3(1.1, 7, 1.1), atan2(-d.z, d.x), 0.0]); signs.append([c0 - r * 6.0 + Vector3(0, 7.3, 0) - d * 0.99, -d, "%s KM %d" % [e.nm, int(ss * 20 / 1000.0)], 4, ei + i])
 							for fw in [true, false]:
 								var rem := len_ - ss if fw else ss; var nn: int = e.b if fw else e.a
 								if W.adj[nn].size() >= 3 and absf(rem - 130.0) < 8.1 and len_ > 420.0:
@@ -329,6 +332,7 @@ func _detail(k: Vector2i) -> Dictionary:
 	return {t = 1, road = road.arr() if road.i.size() > 0 else null, con = con.arr() if con.i.size() > 0 else null, mm = mm, boxes = boxes, signs = signs, lamps = lampp, water = _water(k, O)}
 
 const ADS := ["POSTO DO TIÃO\nDiesel honesto há 40 anos", "CAFÉ SERRA ALTA\nAcorda até caminhão", "PNEUS JACARÉ\nSegura no asfalto", "RESTAURANTE DA NENA\nComida de verdade a 5 km", "FAROL BAIXO\nsalva vidas", "RÁDIO ESTRADA\nA sua companhia", "NÃO USE CELULAR\nao volante", "CACHAÇARIA MINEIRA\nSó depois da entrega"]
+const LEDS := ["USE O CINTO. TODA VIDA CONTA NA ESTRADA", "SE BEBER, NÃO DIRIJA", "MANTENHA DISTÂNCIA DO VEÍCULO À FRENTE", "CANSADO? PARE NO PRÓXIMO POSTO E DESCANSE", "CELULAR E DIREÇÃO NÃO COMBINAM", "CAMINHÕES: USEM A FAIXA DA DIREITA", "FARÓIS ACESOS TAMBÉM DE DIA. BOA VIAGEM!"]
 func _near_toll(ei: int, i: int) -> bool:
 	for k in [Vector2i.ZERO]: pass
 	var e = W.edges[ei]; var P: Vector3 = W.ppos(e, i); var c := Vector2i(int(floor(P.x / 256)), int(floor(P.z / 256)))
@@ -457,15 +461,15 @@ func _mesh(a: Array, mat: Material, layer: int, shadow: bool) -> MeshInstance3D:
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return n
 
 const VEG := ["ipe", "amazon", "mata", "cerrado", "eucalipto", "caatinga", "araucaria", "coqueiro", "carnauba", "acai", "mandacaru", "bush"]
-const SMALL := {"rail": 420.0, "jersey": 600.0, "fence": 260.0, "rock0": 260.0, "rock1": 260.0, "rock2": 260.0, "cupim": 200.0, "hay": 420.0, "cow": 420.0, "capybara": 220.0, "soja": 150.0, "cana": 260.0, "sign_curve": 320.0, "sign_speed": 320.0, "sign_green": 420.0, "bush": 170.0, "lamp": 600.0, "pole": 800.0, "mandacaru": 320.0}
+const SMALL := {"rail": 420.0, "jersey": 600.0, "fence": 260.0, "rock0": 260.0, "rock1": 260.0, "rock2": 260.0, "cupim": 200.0, "hay": 420.0, "cow": 420.0, "capybara": 220.0, "soja": 150.0, "cana": 260.0, "sign_curve": 320.0, "sign_speed": 320.0, "sign_green": 420.0, "bush": 170.0, "lamp": 600.0, "pole": 800.0, "mandacaru": 320.0, "pmv": 900.0}
 func _finish_det(k: Vector2i, o: Dictionary) -> void:
 	var n := Node3D.new(); n.position = Vector3(k.x * 256.0, 0, k.y * 256.0); var body := StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; n.add_child(body); var veg: float = G.q.veg_near
 	if o.road:
-		n.add_child(_mesh(o.road, M.road, 1, false)); var f := PackedVector3Array(); var v: PackedVector3Array = o.road[Mesh.ARRAY_VERTEX]; f.resize(o.road[Mesh.ARRAY_INDEX].size()); var c := 0
+		n.add_child(_mesh(o.road, M.road, MIRROR, false)); var f := PackedVector3Array(); var v: PackedVector3Array = o.road[Mesh.ARRAY_VERTEX]; f.resize(o.road[Mesh.ARRAY_INDEX].size()); var c := 0
 		for i in o.road[Mesh.ARRAY_INDEX]: f[c] = v[i]; c += 1
 		var rb := StaticBody3D.new(); rb.collision_layer = 1; rb.collision_mask = 0; var cs := CollisionShape3D.new(); var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(f); cs.shape = sh; rb.add_child(cs); n.add_child(rb)
 	if o.con: n.add_child(_mesh(o.con, M.mats.concrete, 1, true))
-	if o.water: var w := _mesh(o.water, M.river, 2, false); n.add_child(w)
+	if o.water: var w := _mesh(o.water, M.river, MIRROR, false); n.add_child(w)
 	for nm in o.mm:
 		var buf: PackedFloat32Array = o.mm[nm]
 		if nm == "turb":
@@ -489,6 +493,7 @@ func _finish_det(k: Vector2i, o: Dictionary) -> void:
 	add_child(n); det[k] = {node = n}
 
 func _sign(n: Node3D, s: Array) -> void:
+	if s[3] == 4: var q := Led.quad(s[2].left(13), LEDS[s[4] % LEDS.size()], "PISTA MOLHADA: REDUZA A VELOCIDADE E ACENDA O FAROL", 88, 0.09); q.position = s[0]; q.basis = Basis.looking_at(-s[1], Vector3.UP); n.add_child(q); return
 	var l := Label3D.new(); l.text = s[2]; l.font = M.f_sign; l.double_sided = false; l.position = s[0]; l.basis = Basis.looking_at(-s[1], Vector3.UP); l.alpha_cut = Label3D.ALPHA_CUT_DISCARD; l.outline_size = 0; l.layers = 2; l.visibility_range_end = 260.0; l.modulate = Color(0.92, 0.92, 0.9); l.font_size = 64; l.shaded = true
 	match s[3]:
 		0: l.pixel_size = 0.005; l.modulate = Color(0.03, 0.03, 0.03); l.position += s[1] * 0.18; l.position.y += 0.2
@@ -517,7 +522,7 @@ func _poi(n: Node3D, pi: int, k: Vector2i) -> void:
 	# patio: pavimento ate a rodovia
 	var pl := MeshInstance3D.new(); var s := Surf.new(); var hw: float = W.HW[e.t]; var zf := -(to.length() - hw) - 0.4
 	for v in [[-R, zf], [R, zf], [R, R * 0.82], [-R, R * 0.82]]: s.v.append(Vector3(v[0], 0.03, v[1])); s.n.append(Vector3.UP); s.uv.append(Vector2(v[0], v[1])); s.u2.append(Vector2(99, 5)); s.c.append(Color(0, 1, 1))
-	s.i = PackedInt32Array([0, 1, 2, 0, 2, 3]); var pm := _mesh(s.arr(), M.road, 1, false); r.add_child(pm); _col(r, Vector3(0, -0.47, (zf + R * 0.82) / 2), Vector3(R * 2, 1, R * 0.82 - zf))
+	s.i = PackedInt32Array([0, 1, 2, 0, 2, 3]); var pm := _mesh(s.arr(), M.road, MIRROR, false); r.add_child(pm); _col(r, Vector3(0, -0.47, (zf + R * 0.82) / 2), Vector3(R * 2, 1, R * 0.82 - zf))
 	var lab := func(tx: String, p: Vector3, px := 0.02, c := Color.WHITE):
 		var l := Label3D.new(); l.text = tx; l.font = M.f_sign; l.position = p; l.pixel_size = px; l.rotation.y = PI; l.modulate = c; l.outline_size = 0; l.double_sided = false; l.alpha_cut = Label3D.ALPHA_CUT_DISCARD; l.font_size = 64; l.visibility_range_end = 500; r.add_child(l)
 	match t:
@@ -528,6 +533,7 @@ func _poi(n: Node3D, pi: int, k: Vector2i) -> void:
 				_col(r, Vector3(x, 1, -6.5), Vector3(1.3, 2, 7.5))
 			for x in [-9.0, -3.0, 3.0, 9.0]: lamps.append([n.position + r.position + r.basis * Vector3(x, 5.4, -6), k])
 			for x in [-20.0, 20.0]: _mi(r, "lamp", Vector3(x, 0, 10), PI)
+			var pn := "DIESEL S10 %d,%02d   BANHO GRÁTIS PARA CAMINHONEIRO   ALMOÇO ATÉ AS 15:00   PÁTIO COM VIGIA 24 HORAS" % [5 + pi % 2, (pi * 37) % 90 + 9]; var tk := Led.quad("", pn, pn, 96, 0.085, 1); tk.position = Vector3(0, 7.45, -13.12); tk.rotation.y = PI; r.add_child(tk); var cx := MeshInstance3D.new(); var cb := BoxMesh.new(); cb.size = Vector3(8.5, 1.35, 0.3); cx.mesh = cb; cx.material_override = M.mats.dark; cx.position = Vector3(0, 7.45, -12.95); r.add_child(cx)
 		1:
 			_mi(r, "warehouse", Vector3(0, 0, R * 0.82 - 13), 0); _col(r, Vector3(0, 3.5, R * 0.82 - 13), Vector3(40, 7, 26)); var c = W.cities[o[7]] if o[7] >= 0 else W.nearest_city(o[1], o[2]); lab.call(company(pi).nm, Vector3(14, 7.6, R * 0.82 - 26.5), 0.0105, Color(0.05, 0.25, 0.1))
 			for x in [-10.0, -6.5, 9.0]: _mi(r, "pallet", Vector3(x, 0, 6), x)

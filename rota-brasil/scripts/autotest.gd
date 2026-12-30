@@ -42,6 +42,17 @@ func _go() -> void:
 				for c in m.ui.root.get_children(): c.visible = false
 			"ui": m.ui.open(a[1])
 			"clear": m.ui.clear()
+			"pmv":   # vai ate o painel de LED mais perto: pmv:recuo:lado:altura
+				var best = null; var bd := 1e12; var a0: Vector3 = m.truck.abs_pos()
+				for e in W.edges:
+					if e.a < 0 or e.t > 1: continue
+					for i in range(84, e.n - 4, 130): var p: Vector3 = W.ppos(e, i); var d := p.distance_squared_to(a0); if d < bd and W.cities.all(func(c): return Vector2(p.x - c.x, p.z - c.z).length() > c.r + 60.0) and not m.stream._near_toll(W.edges.find(e), i): bd = d; best = [e, i]
+				var pp: Vector3 = W.ppos(best[0], best[1]); var dd: Vector3 = (W.ppos(best[0], best[1] + 1) - pp).normalized(); await m.teleport(pp - dd * float(a[1])); await secs(0.5); m.set_process(false); m.cam.fov = 55
+				m.cam.global_position = pp - W.origin - dd * float(a[1]) + Vector3(-dd.z, 0, dd.x) * float(a[2]) + Vector3(0, float(a[3]), 0); m.cam.look_at(pp - W.origin + Vector3(-dd.z, 0, dd.x) * 2.0 + Vector3(0, 5, 0)); print("STAT pmv ", sqrt(bd), " ", m.stream.find_children("*", "MeshInstance3D", true, false).filter(func(x): return x.material_override is ShaderMaterial and x.material_override.shader == M.sh("led")).size())
+			"posto":
+				var o = null
+				for x in W.poi: if int(x[0]) == 0 and (o == null or Vector2(x[1] - m.truck.abs_pos().x, x[2] - m.truck.abs_pos().z).length() < Vector2(o[1] - m.truck.abs_pos().x, o[2] - m.truck.abs_pos().z).length()): o = x
+				await poi_tp(o); await secs(0.5); var r: Node3D = m.stream.pois[W.poi.find(o)]; m.set_process(false); m.cam.fov = 55; m.cam.global_position = r.global_transform * Vector3(7, 3, -34); m.cam.look_at(r.global_transform * Vector3(0, 4.5, -8))
 			"menu": m.to_title()
 			"walk": m.toggle_walk(); await secs(1.5)
 			"kind": m.swap(a[1])
@@ -121,7 +132,9 @@ func _go() -> void:
 					if c.n == a[1]: m.set_city(c)
 				print("NAV ", m.nav.size(), " ", m.navi, " resta ", m.nav_left)
 			"auto": await auto(float(a[1]), float(a[2]) / 3.6)
-			"q": G.q = G.PRESETS[int(a[1])].duplicate(); G.changed.emit()
+			"q": G.preset(int(a[1])); G.changed.emit()
+			"set": G.set_[a[1]] = int(a[2]); G.apply_quality()
+			"env": m.sky.set_process(false); m.sky.env.set(a[1], str_to_var(a[2]))
 	print("FIM"); get_tree().quit()
 
 # piloto automatico: segue o GPS pela faixa da direita
