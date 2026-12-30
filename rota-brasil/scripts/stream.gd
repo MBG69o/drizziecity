@@ -61,6 +61,9 @@ func _make_ocean() -> void:
 		for k in S: var a := i * (S + 1) + k; var c := a + S + 1; st.add_index(a); st.add_index(a + 1); st.add_index(c + 1); st.add_index(a); st.add_index(c + 1); st.add_index(c)
 	ocean = MeshInstance3D.new(); ocean.mesh = st.commit(); ocean.material_override = M.ocean; ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ocean.layers = MIRROR; ocean.extra_cull_margin = 200; add_child(ocean); ocean.top_level = true; ocean.visible = false
 
+var prof = null       # medicao de travadas (so nos testes)
+var passos := []      # montagem dos trechos em fatias: [chave, no, tarefa]
+var volta := 0
 var pend := []
 var todo := []
 var sem := Semaphore.new()
@@ -71,13 +74,20 @@ func shift() -> void: position = -W.origin
 func _process(dt: float) -> void:
 	tick -= dt
 	if tick <= 0.0:
-		tick = 0.25 if ready_near else 0.08; _plan()
-	var t0 := Time.get_ticks_usec(); var budget := 3500 if ready_near else 60000
+		tick = 0.25 if ready_near else 0.08; var tp := Time.get_ticks_usec(); _plan()
+		if prof is Array: prof.append([Time.get_ticks_usec() - tp, "plan"])
+	var t0 := Time.get_ticks_usec(); var budget := (1200 if G.q.leve else 2500) if ready_near else 60000; var limpos := 0
+	while not passos.is_empty() and Time.get_ticks_usec() - t0 < budget:
+		var ps = passos.pop_front()
+		if not det.has(ps[0]) or not is_same(det[ps[0]].node, ps[1]): limpos += 1; continue
+		var tq := Time.get_ticks_usec(); ps[2].call()
+		if prof is Array: prof.append([Time.get_ticks_usec() - tq, "passo"])
 	while Time.get_ticks_usec() - t0 < budget:
 		mx.lock(); var r = results.pop_front() if results.size() > 0 else null; mx.unlock()
 		if r == null: break
-		_finish(r)
-	var cap := 3 if ready_near else maxi(4, OS.get_processor_count() + 1)
+		var tp := Time.get_ticks_usec(); _finish(r)
+		if prof is Array: prof.append([Time.get_ticks_usec() - tp, r[0]])
+	var cap := (2 if G.q.leve else 3) if ready_near else maxi(4, OS.get_processor_count() + 1)
 	while jobs.size() < cap and not pend.is_empty():
 		var k = pend.pop_front()
 		if jobs.has(k): continue
@@ -125,11 +135,15 @@ func _plan() -> void:
 	for d in dm:
 		if d[0] < 420.0: near_ok = false
 		pend.insert(mini(at, pend.size()), d[1]); at += 2   # intercala relevo e detalhe por distancia
+	for k in det: if not det[k].pronto and Vector2((k.x + 0.5) * 256 - focus.x, (k.y + 0.5) * 256 - focus.z).length() < 420.0: near_ok = false
 	for k in jobs:
 		if (k is Vector2i and Vector2((k.x + 0.5) * 256 - focus.x, (k.y + 0.5) * 256 - focus.z).length() < 420.0): near_ok = false
 	if near_ok and not ready_near and want.size() > 0: ready_near = true
 	_plan_grass()
-	# agua mais proxima (plano do reflexo) e oceano
+	volta += 1
+	if volta % 3 == 0 or not ready_near: _agua()
+# agua mais proxima (plano do reflexo) e oceano
+func _agua() -> void:
 	var sea := 1e9
 	for r in [0.0, 300.0, 800.0, 1600.0, 3000.0, 5000.0]:
 		for a in 10:
@@ -463,34 +477,41 @@ func _mesh(a: Array, mat: Material, layer: int, shadow: bool) -> MeshInstance3D:
 const VEG := ["ipe", "amazon", "mata", "cerrado", "eucalipto", "caatinga", "araucaria", "coqueiro", "carnauba", "acai", "mandacaru", "bush"]
 const SMALL := {"rail": 420.0, "jersey": 600.0, "fence": 260.0, "rock0": 260.0, "rock1": 260.0, "rock2": 260.0, "cupim": 200.0, "hay": 420.0, "cow": 420.0, "capybara": 220.0, "soja": 150.0, "cana": 260.0, "sign_curve": 320.0, "sign_speed": 320.0, "sign_green": 420.0, "bush": 170.0, "lamp": 600.0, "pole": 800.0, "mandacaru": 320.0, "pmv": 900.0}
 func _finish_det(k: Vector2i, o: Dictionary) -> void:
-	var n := Node3D.new(); n.position = Vector3(k.x * 256.0, 0, k.y * 256.0); var body := StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; n.add_child(body); var veg: float = G.q.veg_near
+	var n := Node3D.new(); n.position = Vector3(k.x * 256.0, 0, k.y * 256.0); add_child(n); det[k] = {node = n, pronto = false}; var veg: float = G.q.veg_near; var faz := func(c: Callable): passos.append([k, n, c])
 	if o.road:
-		n.add_child(_mesh(o.road, M.road, MIRROR, false)); var f := PackedVector3Array(); var v: PackedVector3Array = o.road[Mesh.ARRAY_VERTEX]; f.resize(o.road[Mesh.ARRAY_INDEX].size()); var c := 0
-		for i in o.road[Mesh.ARRAY_INDEX]: f[c] = v[i]; c += 1
-		var rb := StaticBody3D.new(); rb.collision_layer = 1; rb.collision_mask = 0; var cs := CollisionShape3D.new(); var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(f); cs.shape = sh; rb.add_child(cs); n.add_child(rb)
-	if o.con: n.add_child(_mesh(o.con, M.mats.concrete, 1, true))
-	if o.water: var w := _mesh(o.water, M.river, MIRROR, false); n.add_child(w)
-	for nm in o.mm:
-		var buf: PackedFloat32Array = o.mm[nm]
-		if nm == "turb":
-			for t in range(0, buf.size(), 16): var tt := Node3D.new(); tt.position = Vector3(buf[t + 3], buf[t + 7], buf[t + 11]); var a := MeshInstance3D.new(); a.mesh = M.lib.turb_tower; tt.add_child(a); var b := MeshInstance3D.new(); b.mesh = M.lib.turb_blade; b.position = Vector3(0, 61, -4.6); b.set_script(preload("res://scripts/spin.gd")); tt.add_child(b); n.add_child(tt)
-			continue
-		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; _fill(m, M.lib[nm], buf)
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = m; mi.layers = 1 if nm in ["tower", "far_broad", "ubox"] else 2
-		if nm in VEG: mi.visibility_range_end = SMALL.get(nm, veg + 130.0); mi.visibility_range_end_margin = 30.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if nm != "bush" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		elif nm == "far_broad": mi.visibility_range_begin = veg + 130.0; mi.visibility_range_begin_margin = 0.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		elif SMALL.has(nm): mi.visibility_range_end = SMALL[nm]; if not nm in ["jersey", "rail", "lamp", "pole", "cow"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if nm in ["soja", "cana"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if nm in ["cow", "capybara"]: mi.extra_cull_margin = 4.0
-		n.add_child(mi)
-	for b in o.boxes:
-		var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = b[1]; cs.shape = bs; cs.position = b[0]; cs.basis = Basis(Vector3.UP, b[2]) * Basis(Vector3.BACK, b[3]); body.add_child(cs)
-	for s in o.signs: _sign(n, s)
+		faz.call(func(): n.add_child(_mesh(o.road, M.road, MIRROR, false)))
+		var ix: PackedInt32Array = o.road[Mesh.ARRAY_INDEX]; var v: PackedVector3Array = o.road[Mesh.ARRAY_VERTEX]
+		for i0 in range(0, ix.size(), 1200):   # colisao da pista em pedacos de 400 triangulos
+			faz.call(func():
+				var i1 := mini(i0 + 1200, ix.size()); var f := PackedVector3Array(); f.resize(i1 - i0); for i in range(i0, i1): f[i - i0] = v[ix[i]]
+				var rb := StaticBody3D.new(); rb.collision_layer = 1; rb.collision_mask = 0; var cs := CollisionShape3D.new(); var sh := ConcavePolygonShape3D.new(); sh.backface_collision = true; sh.set_faces(f); cs.shape = sh; rb.add_child(cs); n.add_child(rb))
+	if o.con: faz.call(func(): n.add_child(_mesh(o.con, M.mats.concrete, 1, true)))
+	if o.water: faz.call(func(): n.add_child(_mesh(o.water, M.river, MIRROR, false)))
+	for nm in o.mm: faz.call(_monta_mm.bind(n, nm, o.mm[nm], veg))
+	for b0 in range(0, o.boxes.size(), 8):
+		faz.call(func():
+			var body := StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0
+			for b in o.boxes.slice(b0, b0 + 8): var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = b[1]; cs.shape = bs; cs.position = b[0]; cs.basis = Basis(Vector3.UP, b[2]) * Basis(Vector3.BACK, b[3]); body.add_child(cs)
+			n.add_child(body))
+	for s in o.signs: faz.call(_sign.bind(n, s))
 	for l in o.lamps: lamps.append([l + n.position, k])
-	for pi in W.poi_cells.get(k, []): _poi(n, pi, k)
+	for pi in W.poi_cells.get(k, []): faz.call(_poi.bind(n, pi, k))
 	for c in W.cities:
-		if int(floor(c.x / 256)) == k.x and int(floor(c.z / 256)) == k.y: _landmark(n, c, k)
-	add_child(n); det[k] = {node = n}
+		if int(floor(c.x / 256)) == k.x and int(floor(c.z / 256)) == k.y: faz.call(_landmark.bind(n, c, k))
+	faz.call(func(): det[k].pronto = true)
+
+func _monta_mm(n: Node3D, nm: String, buf: PackedFloat32Array, veg: float) -> void:
+	if nm == "turb":
+		for t in range(0, buf.size(), 16): var tt := Node3D.new(); tt.position = Vector3(buf[t + 3], buf[t + 7], buf[t + 11]); var a := MeshInstance3D.new(); a.mesh = M.lib.turb_tower; tt.add_child(a); var b := MeshInstance3D.new(); b.mesh = M.lib.turb_blade; b.position = Vector3(0, 61, -4.6); b.set_script(preload("res://scripts/spin.gd")); tt.add_child(b); n.add_child(tt)
+		return
+	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; _fill(m, M.lib[nm], buf)
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = m; mi.layers = 1 if nm in ["tower", "far_broad", "ubox"] else 2
+	if nm in VEG: mi.visibility_range_end = SMALL.get(nm, veg + 130.0); mi.visibility_range_end_margin = 30.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if nm != "bush" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif nm == "far_broad": mi.visibility_range_begin = veg + 130.0; mi.visibility_range_begin_margin = 0.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif SMALL.has(nm): mi.visibility_range_end = SMALL[nm] * (0.6 if G.q.leve else 1.0); if not nm in ["jersey", "rail", "lamp", "pole", "cow"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if nm in ["soja", "cana"] or (G.q.leve and nm in ["jersey", "rail", "lamp", "pole", "cow"]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if nm in ["cow", "capybara"]: mi.extra_cull_margin = 4.0
+	n.add_child(mi)
 
 func _sign(n: Node3D, s: Array) -> void:
 	if s[3] == 4: var q := Led.quad(s[2].left(13), LEDS[s[4] % LEDS.size()], "PISTA MOLHADA: REDUZA A VELOCIDADE E ACENDA O FAROL", 88, 0.09); q.position = s[0]; q.basis = Basis.looking_at(-s[1], Vector3.UP); n.add_child(q); return
@@ -544,10 +565,15 @@ func _poi(n: Node3D, pi: int, k: Vector2i) -> void:
 		3:
 			_mi(r, "dealer", Vector3(0, 0, R * 0.82 - 10)); _col(r, Vector3(0, 3.5, R * 0.82 - 10), Vector3(27, 7, 17)); lab.call("CAMINHÕES", Vector3(0, 6.3, R * 0.82 - 18.9), 0.016)
 			var i2 := 0
-			for tk in ["grifo", "big379", "jacare"]: var sc: Node3D = load("res://assets/models/%s.glb" % tk).instantiate(); Rig.dress(sc, tk, null); sc.position = Vector3(-16 + i2 * 9, 0, -2); sc.rotation.y = 0.5; r.add_child(sc); i2 += 1
+			for tk in ["grifo", "big379", "jacare"]: passos.push_front([k, n, _vitrine.bind(r, tk, -16.0 + i2 * 9)]); i2 += 1
 			lamps.append([n.position + r.position + r.basis * Vector3(0, 7, -2), k])
 		5: _mi(r, "prf", Vector3(0, 0, 6)); _col(r, Vector3(0, 2, 6), Vector3(14, 4, 8)); lab.call("POLÍCIA RODOVIÁRIA", Vector3(0, 5, -9.7), 0.012); lamps.append([n.position + r.position + r.basis * Vector3(0, 4.6, -4), k])
 	pois[pi] = r
+
+func _vitrine(r: Node3D, tk: String, x: float) -> void:
+	var sc: Node3D = Rig.cena(tk).instantiate(); Rig.dress(sc, tk, null); sc.position = Vector3(x, 0, -2); sc.rotation.y = 0.5
+	for q in ["Cab", "PedG", "PedB", "PedC", "Shift", "Swing", "Steer"]: sc.get_node(q).visibility_range_end = 25.0
+	r.add_child(sc)
 
 static func company(pi: int) -> Dictionary:
 	const C := [["Grãos do Cerrado", "graneleiro"], ["Frigorífico Boi Bom", "frigo"], ["Rede Bem Barato", "bau"], ["Porto Seco Brasil", "container"], ["Combustíveis Raiz", "tanque"], ["Pedreira Rocha Viva", "cacamba"], ["Café do Sul de Minas", "bau"], ["Usina Doce Vale", "tanque"], ["Eletro Zona Franca", "container"], ["Laticínios Serra Azul", "frigo"], ["Móveis Araucária", "bau"], ["Mineração Itacolomi", "cacamba"], ["Cooperativa Boa Safra", "graneleiro"], ["Frutas do Vale", "frigo"]]

@@ -83,14 +83,14 @@ func _lut(est := 0) -> ImageTexture3D:
 	var t := ImageTexture3D.new(); t.create(Image.FORMAT_RGB8, n, n, n, false, im); return t
 
 func _quality() -> void:
-	var q: Dictionary = G.q; var fwd := RenderingServer.get_current_rendering_method() == "forward_plus"; env.ssao_enabled = q.ssao and fwd; env.ssr_enabled = q.ssr and fwd; env.volumetric_fog_enabled = q.vol and fwd; env.glow_enabled = q.bloom; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q.cas == 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_max_distance = q.shadow; post.visible = q.post or q.rays
+	var q: Dictionary = G.q; var fwd := RenderingServer.get_current_rendering_method() == "forward_plus"; env.ssao_enabled = q.ssao and fwd; env.ssr_enabled = q.ssr and fwd; env.volumetric_fog_enabled = q.vol and fwd; env.glow_enabled = q.bloom; sun.directional_shadow_mode = [DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][q.cas]; sun.shadow_enabled = q.shadow > 0; RenderingServer.directional_shadow_atlas_set_size(q.smap, true); RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW if q.leve else RenderingServer.SHADOW_QUALITY_SOFT_LOW); env.sky.radiance_size = Sky.RADIANCE_SIZE_64 if q.leve else Sky.RADIANCE_SIZE_128; get_tree().set_group("borrao", "visible", q.shadow <= 0); sun.directional_shadow_max_distance = q.shadow; post.visible = q.post or q.rays
 	if est != G.set_.cor: est = G.set_.cor; env.adjustment_color_correction = _lut(est)
 	attrs.dof_blur_far_enabled = q.dof == 2; attrs.dof_blur_far_distance = 420.0; attrs.dof_blur_far_transition = 900.0; attrs.dof_blur_amount = 0.045
-	var v := get_viewport(); v.scaling_3d_scale = q.scale; v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q.scale < 0.99 and not lite else Viewport.SCALING_3D_MODE_BILINEAR; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X][q.msaa]; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	var v := get_viewport(); v.scaling_3d_scale = q.scale; v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q.scale < 0.99 and not lite else Viewport.SCALING_3D_MODE_BILINEAR; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X][q.msaa]; v.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if q.shadow <= 0 else Viewport.SCREEN_SPACE_AA_FXAA; v.mesh_lod_threshold = q.lod; v.use_debanding = not q.leve
 	if q.refl > 0: vp.size = Vector2i(int(q.refl * 16 / 9.0), q.refl)
 	var c: Compositor = null
 	if q.mb == 2 and fwd: mb = MotionBlurFX.new(); c = Compositor.new(); c.compositor_effects = [mb]
-	we.compositor = c; rp.amount = 900 if q.lights < 6 else 2200
+	we.compositor = c; rp.amount = 350 if q.leve else (900 if q.lights < 6 else 2200); air.visible = not q.leve
 
 func weather(n: StringName) -> void: fs.go(n); hold = randf_range(150, 330)
 
@@ -111,14 +111,15 @@ func _process(dt: float) -> void:
 	var day := smoothstep(-0.06, 0.14, d.y); var warm := 1.0 - smoothstep(0.05, 0.42, d.y); var moon := Vector3(-d.x, absf(d.y) + 0.35, -d.z).normalized(); var ld := d if day > 0.02 else moon
 	sun.basis = Basis.looking_at(-ld, Vector3.UP if absf(ld.y) < 0.99 else Vector3.RIGHT); var sc := Color(1, 0.955, 0.88).lerp(Color(1, 0.56, 0.24), warm)
 	if day > 0.02: sun.light_color = sc; sun.light_energy = 2.5 * day * (1.0 - cover * 0.86) + flash * 3
-	else: sun.light_color = Color(0.5, 0.62, 0.95); sun.light_energy = 0.11 * night * (1 - cover * 0.8) + flash * 3
+	if G.q.leve and G.q.shadow > 0: sun.shadow_enabled = day > 0.02 and cover < 0.9   # a noite e com ceu fechado a sombra quase nao aparece
+	if day <= 0.02: sun.light_color = Color(0.5, 0.62, 0.95); sun.light_energy = 0.11 * night * (1 - cover * 0.8) + flash * 3
 	if fs.is_(&"TEMPESTADE") and rain > 0.7 and randf() < dt * 0.13:
 		flash = 1.0
 		if thunder.is_valid(): thunder.call(randf_range(0.6, 3.0))
 	if flash > 0.0: flash = maxf(0, flash - dt * (3.5 if randf() > 0.2 else -2.0))
 	stick -= dt
 	if stick <= 0.0 or flash > 0.05:
-		stick = 0.4; var low := smoothstep(0.5, 0.08, d.y); var am := time < 12.0; var cl := 1.0 - cover; sky.set_shader_parameter("w", Vector4(low * cl if am else 0.0, (1 - low) * cl, low * cl if not am else 0.0, cover * (1 + flash * 2))); sky.set_shader_parameter("night", clampf(night, 0, 0.985)); _pano(low, am); sky.set_shader_parameter("sun", d); sky.set_shader_parameter("rot", -atan2(d.x, -d.z) / TAU if low > 0.0 else 0.0); sky.set_shader_parameter("rainbow", bow * day * (0.3 + 0.7 * float(d.y < 0.75)))
+		stick = 1.5 if G.q.leve else 0.7; var low := smoothstep(0.5, 0.08, d.y); var am := time < 12.0; var cl := 1.0 - cover; sky.set_shader_parameter("w", Vector4(low * cl if am else 0.0, (1 - low) * cl, low * cl if not am else 0.0, cover * (1 + flash * 2))); sky.set_shader_parameter("night", clampf(night, 0, 0.985)); _pano(low, am); sky.set_shader_parameter("sun", d); sky.set_shader_parameter("rot", -atan2(d.x, -d.z) / TAU if low > 0.0 else 0.0); sky.set_shader_parameter("rainbow", bow * day * (0.3 + 0.7 * float(d.y < 0.75)))
 		var hz := Color(0.62, 0.73, 0.86).lerp(Color(0.86, 0.6, 0.4), warm * 0.75).lerp(Color(0.44, 0.48, 0.52), cover).lerp(Color(0.012, 0.017, 0.032), night); sky.set_shader_parameter("haze", Vector3(hz.r, hz.g, hz.b)); env.fog_light_color = hz; env.fog_light_energy = 1.0; env.ambient_light_energy = lerpf(1.0, 1.6, night); rc.environment.fog_light_color = hz
 		var b: int = W.biome(stream.focus.x, stream.focus.z); env.fog_density = 0.00017 + 0.0009 * rain + 0.0035 * maxf(0, fogx - 0.5) / 2.7 + (0.00012 if b == 0 else 0.0); rc.environment.fog_density = env.fog_density
 		env.volumetric_fog_density = 0.0035 + 0.006 * low + 0.012 * rain + 0.02 * clampf(fogx - 1, 0, 1) + 0.006 * night; M.night_update(night); RenderingServer.global_shader_parameter_set("night", night)
@@ -136,7 +137,7 @@ func _lamps(dt: float) -> void:
 	if ltick > 0: return
 	ltick = 0.35; var n: int = G.q.lights; var c := []
 	if night > 0.15 or cover > 0.95:
-		var f := stream.focus - cam.global_basis.z * 18
+		var f = stream.focus - cam.global_basis.z * 18
 		for l in stream.lamps: var dd: float = (l[0] - f).length_squared(); if dd < 12000.0: c.append([dd, l[0]])
 		c.sort_custom(func(a, b): return a[0] < b[0])
 	lamps_n = c.size()
@@ -150,7 +151,7 @@ func _reflect(dt: float) -> void:
 	if G.q.refl > 0 and G.q.rr > 0 and wet > 0.25 and (not agua or stream.water_d > 220.0):
 		ptick -= dt
 		if ptick <= 0.0:
-			ptick = 0.15; var fw := -cam.global_basis.z; fw.y = 0; var p := stream.focus + fw.normalized() * 14.0; var r: Dictionary = W.nearest_road(p.x, p.z, 40.0); plt = []
+			ptick = 0.15; var fw := -cam.global_basis.z; fw.y = 0; var p = stream.focus + fw.normalized() * 14.0; var r: Dictionary = W.nearest_road(p.x, p.z, 40.0); plt = []
 			if r.d < 25.0: var d: Vector3 = W.along(W.edges[r.e], (r.i + r.t) * W.seg_step(W.edges[r.e]))[1]; var side := Vector3(-d.z, 0, d.x).normalized(); plt = [r.pos + Vector3(0, 0.03, 0), side.cross(d).normalized()]
 		if plt.size() > 0:
 			var o: Vector3 = plt[0] - W.origin; pista = (c - o).dot(plt[1]) > 0.3; var k := minf(1.0, dt * 7.0); var h := o.y + (Vector2(o.x - plo.x, o.z - plo.z).dot(Vector2(pln.x, pln.z)) / maxf(pln.y, 0.1))

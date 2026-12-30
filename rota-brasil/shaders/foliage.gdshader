@@ -5,10 +5,14 @@ global uniform vec3 wind; global uniform float wetness; global uniform vec3 worl
 varying vec4 vc; varying float rnd; varying vec3 tv;
 void vertex(){
 	vec3 o=MODEL_MATRIX[3].xyz+world_off; rnd=fract(sin(dot(floor(o.xz),vec2(12.9898,78.233)))*43758.5453); vc=COLOR; tv=INSTANCE_CUSTOM.rgb;
+#ifdef LEVE
+	VERTEX.xz+=vec2(sin(TIME*2.6+vc.g*31.+rnd*6.),cos(TIME*2.2+vc.g*17.+rnd*6.))*(.05*vc.r+.0006*VERTEX.y*VERTEX.y)*sway*(.5+length(wind)*.5);
+#else
 	float h=max(VERTEX.y,0.); vec3 wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz; float g=.5+.5*sin(TIME*.7+dot(o.xz,vec2(.021,.017))); float a=length(wind)*(.4+g);
 	vec3 s=wind*sin(TIME*1.3+rnd*6.28+h*.12)*h*h*.0011*a; // tronco inteiro
 	s+=vec3(sin(TIME*3.1+vc.g*31.+wp.x),sin(TIME*2.7+vc.g*17.)*.6,cos(TIME*3.7+vc.g*23.+wp.z))*.075*vc.r*a; // folhas
 	VERTEX+=(inverse(mat3(MODEL_MATRIX))*s)*sway;
+#endif
 }
 void fragment(){
 	vec4 c=texture(tex,UV); if(c.a<.42) discard;

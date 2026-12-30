@@ -30,10 +30,17 @@ func _process(dt: float) -> void:
 		place = "%s - %s" % [c.n, c.uf] if d < c.r + 60 else ("%s a %d km" % [c.n, int((d - c.r) * 0.02)]); road = e.nm if e and e.nm != "" else "Fora da estrada"; lim = 50 if d < c.r else ((110 if e.t == 1 else (60 if e.t == 3 else 80)) if e else 60)
 	acc += dt
 	if not gps and G.autotest == "": modulate.a = lerpf(modulate.a, G.set_.hud * 0.9, minf(1, dt * 4))
-	if acc >= (0.2 if gps else 0.05) and visible and (not gps or main.cam_mode == 1):
+	if acc >= (0.2 if gps else (0.1 if G.q.leve else 0.05)) and visible and (not gps or main.cam_mode == 1):
 		acc = 0; queue_redraw()
 		if gps: (get_parent() as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
-func box(r: Rect2, c: Color, bd := Color.TRANSPARENT, rad := 12, bw := 2) -> void: var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(rad); s.border_color = bd; s.set_border_width_all(bw if bd.a > 0 else 0); s.anti_aliasing_size = 1.2; draw_style_box(s, r)
+static var _cx := {}   # caixas prontas: criar uma por quadro custa caro no celular
+func box(r: Rect2, c: Color, bd := Color.TRANSPARENT, rad := 12, bw := 2) -> void:
+	var k := [c.to_rgba32(), bd.to_rgba32(), rad, bw]; var s: StyleBoxFlat = _cx.get(k)
+	if s == null:
+		s = StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(rad); s.border_color = bd; s.set_border_width_all(bw if bd.a > 0 else 0); s.anti_aliasing_size = 1.2
+		if _cx.size() > 200: _cx.clear()
+		_cx[k] = s
+	draw_style_box(s, r)
 func tx(s: String, p: Vector2, sz: int, c := WH, f: Font = null, al := 0) -> float:
 	if f == null: f = M.f_ui
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x; draw_string(f, p - Vector2(w * al * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c); return w

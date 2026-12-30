@@ -1,7 +1,7 @@
 class_name Traffic extends Node3D
 ## Transito com FSM (CRUZEIRO, SEGUINDO, FREANDO, PARADO, BATIDO) e modelo IDM; pedestres
 class Car:
-	var n: Node3D; var body: AnimatableBody3D; var fs := FSM.new(); var e := 0; var s := 0.0; var fw := true; var v := 0.0; var v0 := 22.0; var len := 4.5; var lane := 0; var wheels := []; var tail: StandardMaterial3D; var bl: StandardMaterial3D; var br: StandardMaterial3D; var rig: Rig; var rb: RigidBody3D; var pos := Vector3.ZERO; var dirv := Vector3.FORWARD; var tr: Node3D; var trp := Vector3.ZERO; var next := -1; var turn := 0; var spin := 0.0; var off := 0.0; var head: StandardMaterial3D; var spot: SpotLight3D; var roll := 0.0; var pitch := 0.0; var horn := 0.0
+	var n: Node3D; var body: AnimatableBody3D; var fs := FSM.new(); var e := 0; var s := 0.0; var fw := true; var v := 0.0; var v0 := 22.0; var len := 4.5; var lane := 0; var wheels := []; var tail: StandardMaterial3D; var bl: StandardMaterial3D; var br: StandardMaterial3D; var rig: Rig; var rb: RigidBody3D; var pos := Vector3.ZERO; var dirv := Vector3.FORWARD; var tr: Node3D; var trp := Vector3.ZERO; var next := -1; var turn := 0; var spin := 0.0; var off := 0.0; var head: StandardMaterial3D; var spot: SpotLight3D; var roll := 0.0; var pitch := 0.0; var horn := 0.0; var falta := ""
 var cars: Array[Car] = []
 var stream: Stream
 var player: Truck
@@ -12,7 +12,7 @@ const KINDS := [["hatch", 0.26, 1.22, -1.22, 0.72, 4.0], ["sedan", 0.2, 1.4, -1.
 const COLS := [Color(0.85, 0.85, 0.83), Color(0.62, 0.64, 0.66), Color(0.05, 0.05, 0.06), Color(0.55, 0.04, 0.03), Color(0.06, 0.15, 0.36), Color(0.28, 0.3, 0.32), Color(0.8, 0.78, 0.68), Color(0.05, 0.2, 0.12)]
 
 func _spawn(first: bool) -> void:
-	var f := stream.focus; var ang := randf() * TAU; var rr := randf_range(70 if first else 230, 480); var fwv = -player.global_basis.z
+	var f = stream.focus; var ang := randf() * TAU; var rr := randf_range(70 if first else 230, 480); var fwv = -player.global_basis.z
 	if not first and randf() < 0.75: ang = atan2(fwv.z, fwv.x) + randf_range(-0.7, 0.7)
 	var hit: Dictionary = W.nearest_road(f.x + cos(ang) * rr, f.z + sin(ang) * rr, 130)
 	if hit.d > 130 or W.edges[hit.e].t == 3 and randf() < 0.6 or W.edges[hit.e].a < 0 and randf() < 0.7: return
@@ -28,13 +28,13 @@ func _spawn(first: bool) -> void:
 	c.v0 = _vmax(ed.t) * randf_range(0.82, 1.12) * (0.85 if k[0] in ["truck", "bus"] else 1.0); c.v = c.v0 * 0.8; c.n = Node3D.new(); c.n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(c.n)
 	if k[0] == "truck":
 		var kind: String = Rig.ORDER[randi() % 8]; c.rig = Rig.new().setup(kind, COLS[randi() % 8], true); c.n.add_child(c.rig); c.rig.lights = 0
-		if randf() < 0.85: var tk: String = ["t_bau", "t_graneleiro", "t_tanque", "t_container", "t_cacamba", "t_frigo"][randi() % 6]; c.tr = Rig.new().setup(tk, COLS[randi() % 8], true); c.tr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(c.tr); c.trp = hit.pos - hit.dir * 10
+		if randf() < 0.85: c.falta = Rig.REBOQUES[randi() % 6]; c.trp = hit.pos - hit.dir * 10
 	else:
-		var m := MeshInstance3D.new(); m.mesh = M.lib[k[0]].duplicate(); var pt: ShaderMaterial = M.mats.carpaint.duplicate(); pt.set_shader_parameter("color", COLS[randi() % 8] if k[0] != "bus" else [Color(0.8, 0.12, 0.05), Color(0.05, 0.3, 0.6), Color(0.05, 0.45, 0.25)][randi() % 3]); c.tail = M.mats.tail.duplicate(); c.bl = M.mats.blink_l.duplicate(); c.br = M.mats.blink_r.duplicate(); c.head = M.mats.head.duplicate()
+		var m := MeshInstance3D.new(); m.mesh = M.lib[k[0]]; var pt: ShaderMaterial = M.mats.carpaint.duplicate(); pt.set_shader_parameter("color", COLS[randi() % 8] if k[0] != "bus" else [Color(0.8, 0.12, 0.05), Color(0.05, 0.3, 0.6), Color(0.05, 0.45, 0.25)][randi() % 3]); c.tail = M.mats.tail.duplicate(); c.bl = M.mats.blink_l.duplicate(); c.br = M.mats.blink_r.duplicate(); c.head = M.mats.head.duplicate()
 		for i in m.mesh.get_surface_count():
 			var o: Material = m.mesh.surface_get_material(i); var ov = {M.mats.carpaint: pt, M.mats.tail: c.tail, M.mats.blink_l: c.bl, M.mats.blink_r: c.br, M.mats.head: c.head}.get(o)
-			if ov: m.mesh.surface_set_material(i, ov)
-		c.n.add_child(m); var wr := 0.34 if k[0] != "bus" else 0.5
+			if ov: m.set_surface_override_material(i, ov)
+		M.sombra(c.n, 1.9 if c.len < 6 else 2.6, c.len); c.n.add_child(m); var wr := 0.34 if k[0] != "bus" else 0.5
 		for z in [k[2], k[3]]: for sd in [-1.0, 1.0]: var w := MeshInstance3D.new(); w.mesh = M.lib.cwheel; w.scale = Vector3.ONE * wr / 0.34; w.position = Vector3(sd * k[4], wr, -z); w.set_meta("sd", sd); w.set_meta("f", z > 0); w.visibility_range_end = 140; c.n.add_child(w); c.wheels.append(w)
 		c.spot = SpotLight3D.new(); c.spot.position = Vector3(0, 0.75, -k[5] / 2 - 0.2); c.spot.spot_range = 26; c.spot.spot_angle = 38; c.spot.rotation_degrees.x = -6; c.spot.light_color = Color(1, 0.94, 0.84); c.spot.light_energy = 5; c.spot.visible = false; c.n.add_child(c.spot)
 	c.body = AnimatableBody3D.new(); c.body.sync_to_physics = false; c.body.collision_layer = 2; c.body.collision_mask = 0; var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(1.75 if c.len < 6 else 2.5, 1.35 if c.len < 6 else 3.0, minf(c.len, 12.0) if c.len < 15 else 6.5); cs.shape = bs; cs.position.y = 0.4 + bs.size.y / 2; c.body.add_child(cs); c.n.add_child(c.body)
@@ -77,7 +77,10 @@ func _physics_process(dt: float) -> void:
 	tick -= dt
 	if tick <= 0:
 		tick = 0.35
-		if cars.size() < int(G.q.traffic * (0.5 if Sky3D.night > 0.6 else 1.0)): _spawn(cars.size() < 9 and Engine.get_physics_frames() < 600)
+		var ocup := false
+		for c in cars:   # o reboque entra um instante depois do cavalo, ainda longe da vista, para dividir o trabalho
+			if c.falta != "" and not c.fs.is_(&"BATIDO"): c.tr = Rig.new().setup(c.falta, COLS[randi() % 8], true); c.falta = ""; c.tr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(c.tr); _pose(c, 0); ocup = true; break
+		if not ocup and cars.size() < int(G.q.traffic * (0.5 if Sky3D.night > 0.6 else 1.0)): _spawn(cars.size() < 9 and Engine.get_physics_frames() < 600)
 	for i in range(cars.size() - 1, -1, -1):
 		var c := cars[i]; c.fs.tick(dt); var dist := Vector2(c.pos.x - stream.focus.x, c.pos.z - stream.focus.z).length()
 		if dist > 640 or (c.fs.is_(&"BATIDO") and c.fs.t > 25 and dist > 60): _kill(i); continue
@@ -133,7 +136,7 @@ func _kill(i: int) -> void:
 
 func _peds(dt: float) -> void:
 	if peds.size() < G.q.peds and randf() < dt * 3:
-		var f := stream.focus; var a := randf() * TAU; var r := randf_range(18, 80); var h: Dictionary = W.nearest_road(f.x + cos(a) * r, f.z + sin(a) * r, 40)
+		var f = stream.focus; var a := randf() * TAU; var r := randf_range(18, 80); var h: Dictionary = W.nearest_road(f.x + cos(a) * r, f.z + sin(a) * r, 40)
 		if h.d < 40 and W.edges[h.e].a < 0:
 			var p := Person.new(Color.from_hsv(randf(), randf() * 0.7, randf_range(0.3, 0.9)), Color.from_hsv(randf_range(0.55, 0.7), 0.5, randf_range(0.1, 0.4))); p.scale = Vector3.ONE * randf_range(0.92, 1.05); add_child(p); p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; p.speed = [0.0, 1.1, 1.3, 1.4, 3.2][randi() % 5]
 			if p.speed == 0: p.mode = ["idle", "wave", "phone"][randi() % 3]

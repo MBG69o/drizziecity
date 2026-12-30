@@ -30,7 +30,12 @@ func _ik(a: String, f: String, target: Vector3, pole: Vector3) -> void:
 	var ca := clampf((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1); var ax := d.cross(pole).normalized(); var e := o + d.rotated(ax, acos(ca)) * l1; var dn: Vector3 = (rest[f].origin - rest[a].origin).normalized()
 	_pose(a, Basis(Quaternion(dn, (e - o).normalized()))); var dn2: Vector3 = Vector3(dn.x * 0.4, -1, 0).normalized(); _pose(f, Basis(Quaternion(dn2, (o + d * L - e).normalized())))
 
+var junta := 0.0
 func _process(dt: float) -> void:
+	if G.q.leve and mode == "sit" and not hide_head:   # motorista visto de fora: 15 poses por segundo bastam
+		junta += dt
+		if junta < 0.066: return
+		dt = junta; junta = 0.0
 	t += dt; var X := Vector3.RIGHT
 	match mode:
 		"sit":

@@ -7,6 +7,9 @@ void vertex(){ ic=mix(vec3(1.),INSTANCE_CUSTOM.rgb,inst*step(.01,INSTANCE_CUSTOM
 void fragment(){
 	vec2 uv=UV*uvs; vec4 n=texture(nrh,vec3(uv,layer)); vec3 c=texture(alb,vec3(uv,layer)).rgb*tint*ic;
 	c*=mix(vec3(.62,.52,.44),vec3(1.),smoothstep(-.1,1.4,ly+n.a*.5)); // sujeira na base
+#ifndef LEVE
 	vec3 dp1=dFdx(VERTEX),dp2=dFdy(VERTEX); vec2 d1=dFdx(UV),d2=dFdy(UV); vec3 a=cross(dp2,NORMAL),b=cross(NORMAL,dp1); vec3 T=a*d1.x+b*d2.x,B=a*d1.y+b*d2.y; float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12)); vec2 q=(n.xy*2.-1.)*bump;
-	NORMAL=normalize(NORMAL+(T*im)*q.x+(B*im)*q.y); ALBEDO=c*mix(1.,.72,wetness); ROUGHNESS=mix(n.b,n.b*.45,wetness); METALLIC=metal*.7; AO=mix(.7,1.,n.a);
+	NORMAL=normalize(NORMAL+(T*im)*q.x+(B*im)*q.y);
+#endif
+	ALBEDO=c*mix(1.,.72,wetness); ROUGHNESS=mix(n.b,n.b*.45,wetness); METALLIC=metal*.7; AO=mix(.7,1.,n.a);
 }

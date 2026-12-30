@@ -15,11 +15,15 @@ void fragment(){
 	vec3 c=wall*mix(.78,1.08,gr); float slab=smoothstep(.93,.96,f.y)*(glassy?0.:1.); c=mix(c,c*.72,slab); if(gf&&!top) c=mix(c,vec3(.24,.23,.22),.6);
 	c*=mix(.7,1.,smoothstep(0.,6.,u.y)); if(top) c=vec3(.42,.41,.39)*mix(.7,1.1,gr);
 	float r=h1(vec3(id,sd*91.)); vec3 rd=normalize(side?vec3(vdir.z,vdir.y,abs(vdir.x)):vec3(vdir.x,vdir.y,abs(vdir.z))); vec3 em=vec3(0.); vec3 gc=vec3(.02,.03,.035);
+#ifdef LEVE
+	if(win>.01){ em=mix(vec3(1.,.72,.42),vec3(.75,.88,1.),step(.75,r))*step(.68,h1(vec3(id*1.7,sd*13.)))*night*mix(.28,.5,fade)*(.5+.5*r); gc=mix(vec3(.05,.07,.085),vec3(.10,.10,.09),r); }
+#else
 	if(win>.01&&fade>.05){ // sala: cruza raio com as paredes internas
 		vec3 room=vec3(ww,fh,4.); vec3 ro=vec3(f.x*ww,f.y*fh,0.); vec3 t3=vec3(((rd.x>0.?room.x:0.)-ro.x)/rd.x,((rd.y>0.?room.y:0.)-ro.y)/rd.y,room.z/max(rd.z,.001)); float t=min(t3.x,min(t3.y,t3.z)); vec3 h=ro+rd*t;
 		vec3 rc=mix(vec3(.55,.5,.42),vec3(.4,.46,.52),r); if(t==t3.y) rc*=rd.y<0.?.35:1.25; if(t==t3.x) rc*=.7; if(t==t3.z&&h.y<1.1+r&&h.x>ww*.3) rc*=.35; float cur=step(f.x,lo.x+(hi.x-lo.x)*r*.6); rc=mix(rc,vec3(.75,.7,.62),cur*.8);
 		float lit=step(.52,h1(vec3(id*1.7,sd*13.))); em=rc*lit*night*mix(vec3(1.,.72,.42),vec3(.75,.88,1.),step(.75,r))*1.7; gc=rc*.10; }
 	else if(win>.01) em=vec3(.5,.36,.2)*night*.5;
+#endif
 	ALBEDO=mix(c,gc,win); EMISSION=em*win; ROUGHNESS=mix(.86-.35*wetness,.06,win); METALLIC=mix(0.,glassy?.55:.15,win); SPECULAR=mix(.3,.7,win);
 	// relevo das molduras
 	vec2 e=vec2(smoothstep(lo.x-aa.x*2.,lo.x,f.x)-smoothstep(hi.x,hi.x+aa.x*2.,f.x),smoothstep(lo.y-aa.y*2.,lo.y,f.y)-smoothstep(hi.y,hi.y+aa.y*2.,f.y)); AO=mix(1.,.6,win*(1.-smoothstep(hi.y-.18,hi.y,f.y)*0.)*smoothstep(hi.y-.25,hi.y,f.y)); AO_LIGHT_AFFECT=.7;

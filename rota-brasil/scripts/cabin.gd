@@ -68,8 +68,13 @@ func _spot() -> Transform3D:
 		"buzina": var B := Transform3D(rig.steer_n.get_meta("b"), rig.steer_n.position); var b := B.basis * Basis(Vector3.RIGHT, -1.05); return Transform3D(b, B * Vector3(0.0, 0.035, 0.01) - b * Vector3(0, -0.012, -0.07))
 	var b := Basis(Vector3.UP, 0.3) * Basis(Vector3.RIGHT, 0.12); return Transform3D(b, Vector3(rig.m.radio[0] - 0.02, rig.m.radio[2] - 0.07, -rig.m.radio[1] + 0.012) - b * Vector3(0.03, -0.03, -0.168))
 
+var junta := 0.0
 func _process(dt: float) -> void:
-	dt = minf(dt, 0.05); phi = rig.steer * Rig.WHEEL; var rate := (phi - last_phi) / maxf(dt, 0.001); last_phi = phi; idle = idle + dt if absf(rate) < 0.25 else 0.0
+	if G.q.leve and not rig.cockpit:
+		junta += dt
+		if junta < 0.066: return
+		dt = junta; junta = 0.0
+	dt = minf(dt, 0.1); phi = rig.steer * Rig.WHEEL; var rate := (phi - last_phi) / maxf(dt, 0.001); last_phi = phi; idle = idle + dt if absf(rate) < 0.25 else 0.0
 	var drv: Person = rig.driver; var show_: bool = drv != null and drv.get_meta("in", true)
 	# troca de marcha: a mao direita vai ate a alavanca
 	if rig.gear != last_gear:

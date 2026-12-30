@@ -47,6 +47,12 @@ var park := false
 var simple := false
 var shake := 0.0
 
+static var _cena := {}
+## modelos ficam na memoria desde a tela de carregamento: nada de ler o disco com o jogo andando
+static func cena(k: String) -> PackedScene:
+	if not _cena.has(k): _cena[k] = load("res://assets/models/%s.glb" % k); meta(k)
+	return _cena[k]
+const REBOQUES := ["t_bau", "t_graneleiro", "t_tanque", "t_container", "t_cacamba", "t_frigo"]
 static func meta(k: String) -> Dictionary:
 	if not _meta.has(k): _meta[k] = JSON.parse_string(FileAccess.get_file_as_string("res://assets/models/%s.json" % k))
 	return _meta[k]
@@ -55,7 +61,7 @@ static func meta(k: String) -> Dictionary:
 static func dress(s: Node3D, k: String, color, own := {}) -> void:
 	var mm := meta(k); var c: Color = color if color != null else (Color(mm.color[0], mm.color[1], mm.color[2]) if mm.has("color") else Color(0.6, 0.08, 0.05))
 	var over := {paint = M.smat("paint", {color = c, macro = M.macro, drops = M.ocean.get_shader_parameter("nm")})}; over.merge(own, true)
-	for n in s.find_children("*", "MeshInstance3D", true): n.mesh = n.mesh.duplicate(); M.remat(n.mesh, over); n.set_meta("over", over)
+	for n in s.find_children("*", "MeshInstance3D", true): M.veste(n, over); n.set_meta("over", over)
 	var wr := s.get_node("WheelR"); var wf := s.get_node_or_null("WheelF"); var i := 0
 	for ax in ([mm.axF] if mm.has("axF") else []) + mm.get("axR", mm.get("ax")):
 		var front: bool = mm.has("axF") and i == 0
@@ -68,9 +74,10 @@ static func dress(s: Node3D, k: String, color, own := {}) -> void:
 func setup(k: String, color = null, simple_ := false) -> Rig:
 	kind = k; m = meta(k); trailer = k.begins_with("t_"); simple = simple_
 	mt = {tail = M.std(Color(0.55, 0.01, 0.01), 0.15, 0, 0.1), blink_l = M.std(Color(1, 0.36, 0), 0.2, 0, 0.01), blink_r = M.std(Color(1, 0.36, 0), 0.2, 0, 0.01), reverse = M.std(Color(0.85, 0.85, 0.85), 0.2, 0, 0.01), head = M.std(Color(1, 0.96, 0.86), 0.08, 0.1, 0.1), marker = M.std(Color(1, 0.45, 0.05), 0.3, 0, 0.1), glass = M.smat("glass"), cluster = M.smat("cluster", {art = load("res://assets/textures/cluster.png"), ico = load("res://assets/textures/cluster_i.png"), tint = Cabin.TINT.get(k, Color.WHITE)}), gps = M.screen_mat(), dash = M.leather(Cabin.DASH.get(k, Color(0.085, 0.085, 0.09)), 0.62, 9.0), dome = M.std(Color(0.9, 0.88, 0.8), 0.3, 0, 0.02), seat = M.leather(Cabin.SEAT.get(k, Color(0.12, 0.1, 0.09)), 0.55, 6.0)}
-	var s: Node3D = load("res://assets/models/%s.glb" % k).instantiate(); add_child(s); dress(s, k, color, mt); body = s.get_node("Body")
+	var s: Node3D = cena(k).instantiate(); add_child(s); dress(s, k, color, mt); body = s.get_node("Body")
 	for c in s.get_children():
 		if String(c.name).begins_with("W") and c.name.contains("_"): wheels.append({n = c, s = c.get_node("s"), y = c.position.y, front = c.name.begins_with("W0") and not trailer}); susp.append(0.0)
+	var bb := body.get_aabb(); M.sombra(self, bb.size.x, bb.size.z, bb.get_center().z)
 	if trailer: legs = s.get_node("Legs"); return self
 	doors = [s.get_node("DoorL"), s.get_node("DoorR")]; steer_n = s.get_node("Steer"); steer_n.set_meta("b", steer_n.basis); wipers = [s.get_node("Wiper0"), s.get_node("Wiper1")]
 	for w in wipers: w.set_meta("b", w.basis)
@@ -81,6 +88,7 @@ func setup(k: String, color = null, simple_ := false) -> Rig:
 	if not simple:
 		driver = Person.new(Color(0.16, 0.3, 0.52), Color(0.12, 0.13, 0.17)); driver.mode = "sit"; driver.position = Vector3(m.hip[0], m.hip[2] - 0.98, -m.hip[1] + 0.02); add_child(driver); cab = Cabin.new().setup(self, s); add_child(cab)
 		p_smoke = _part(Vector3(m.stack[0], m.stack[2], -m.stack[1]), 28, 1.8, 0.22, Vector3(0, 1.6, 0.4), Color(0.25, 0.25, 0.26, 0.35), 3.2); add_child(p_smoke)
+	if simple and G.q.leve: return self
 	p_dust = _part(Vector3(0, 0.25, -m.axR[-1]), 46, 2.6, 0.9, Vector3(0, 0.9, 1.5), Color(0.55, 0.33, 0.2, 0.4), 3.6); p_dust.process_material.emission_box_extents = Vector3(1.2, 0.1, 0.8); add_child(p_dust)
 	p_spray = _part(Vector3(0, 0.3, -m.axR[-1]), 40, 1.1, 0.7, Vector3(0, 1.2, 2.0), Color(0.75, 0.8, 0.85, 0.22), 2.6); p_spray.process_material.emission_box_extents = Vector3(1.2, 0.1, 0.6); add_child(p_spray)
 	return self
@@ -118,4 +126,5 @@ func _process(dt: float) -> void:
 	if on and not simple: shake += dt * rpm * 0.1; body.position.y = sin(shake) * 0.0016 * (1.0 + throttle)
 	if driver: driver.look = clampf(steer * -0.0 + (steer * 0.9), -0.6, 0.6); driver.visible = driver.get_meta("in", true); driver.hide_head = cockpit; driver.position.z = steer_n.position.z + 0.44 if cockpit else -m.hip[1] + 0.02
 	if p_smoke: p_smoke.emitting = on and not cockpit; p_smoke.amount_ratio = clampf(0.2 + throttle * 0.8, 0, 1)
-	var sp := absf(speed); p_dust.emitting = dirt_road and sp > 4.0; p_dust.amount_ratio = clampf(sp / 22.0, 0.1, 1); p_spray.emitting = Sky3D.wet > 0.35 and sp > 9.0; p_spray.amount_ratio = clampf(sp / 25.0, 0.1, 1)
+	var sp := absf(speed); if p_dust == null: return
+	p_dust.emitting = dirt_road and sp > 4.0; p_dust.amount_ratio = clampf(sp / 22.0, 0.1, 1); p_spray.emitting = Sky3D.wet > 0.35 and sp > 9.0; p_spray.amount_ratio = clampf(sp / 25.0, 0.1, 1)

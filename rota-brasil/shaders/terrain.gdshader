@@ -15,6 +15,15 @@ void add(float l,float w,vec2 uv,vec2 dx,vec2 dy,inout vec3 c,inout vec4 n,inout
 	vec4 t=textureGrad(nrh,vec3(uv,l),dx,dy); float k=w*(.35+t.a*1.3); k*=k; // mistura por altura
 	c+=textureGrad(alb,vec3(uv,l),dx,dy).rgb*k; n+=t*k; s+=k;
 }
+#ifdef LEVE
+void soma(float l,float w,vec2 uv,vec2 dx,vec2 dy,inout vec3 c,inout float s){ if(w<.2) return; c+=textureGrad(alb,vec3(uv,l),dx,dy).rgb*w; s+=w; }
+void fragment(){ // versao leve: so as camadas fortes, sem relevo fino
+	vec2 p=wp.xz+world_off.xz; vec3 N=normalize(wn); vec2 uv=p*.22; vec2 dx=dFdx(wp.xz)*.22, dy=dFdy(wp.xz)*.22; vec3 m=texture(macro,p*.0043).rgb;
+	float rock=smoothstep(.16,.34,1.-N.y+(m.g-.5)*.12); float k=1.-rock; vec3 c=vec3(0.); float s=1e-4;
+	soma(0.,wa.r*k*(.55+m.b*.9),uv,dx,dy,c,s); soma(1.,wa.g*k*(.55+(1.-m.b)*.9),uv,dx,dy,c,s); soma(2.,wa.b*k,uv,dx,dy,c,s); soma(3.,wa.a,uv*.7,dx*.7,dy*.7,c,s); soma(5.,wb.x*k,uv,dx,dy,c,s); soma(6.,wb.y*k,uv*.55,dx*.55,dy*.55,c,s); soma(4.,rock*(1.-wa.a),uv*.45,dx*.45,dy*.45,c,s);
+	c=s<.05?textureGrad(alb,vec3(uv,0.),dx,dy).rgb:c/s; ALBEDO=c*mix(.74,1.2,m.g)*mix(1.,.62,wetness); ROUGHNESS=mix(.95,.5,wetness); SPECULAR=.25;
+}
+#else
 void fragment(){
 	vec2 p=wp.xz+world_off.xz; vec3 N=normalize(wn); float dist=length(VERTEX);
 	vec2 uv=p*.22; vec2 dx=dFdx(wp.xz)*.22, dy=dFdy(wp.xz)*.22;
@@ -32,3 +41,4 @@ void fragment(){
 	ALBEDO=c*mix(1.,.62,wet); ROUGHNESS=mix(mix(n.b,.98,far*.5),.12,max(pud,wet*.35)); SPECULAR=mix(.28,.5,wet); AO=mix(.62,1.,n.a); AO_LIGHT_AFFECT=.25;
 	NORMAL=normalize((VIEW_MATRIX*vec4(mix(N,vec3(0.,1.,0.),pud*.9),0.)).xyz);
 }
+#endif

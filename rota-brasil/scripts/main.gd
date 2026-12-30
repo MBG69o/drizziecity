@@ -85,12 +85,31 @@ func spawn_trailer(k: String, tons: float) -> void:
 	var t = Truck.new().setup(k, null, tons); dyn.add_child(t); t.global_transform = Transform3D(truck.global_basis, truck.global_transform * Vector3(0, 0.02, -truck.m.fifth[1])); t.reset_physics_interpolation(); truck.attach(t); sfx.one("door", -4, 0.7)
 	t.crashed.connect(_crash)
 
+## tela de carregamento: guarda os modelos na memoria e desenha uma amostra de cada material, para nada compilar ou ler o disco dirigindo
+var fila: Array = Rig.ORDER + Rig.REBOQUES
+var amostra: Node3D
 func _loading(_d: float) -> void:
+	if not fila.is_empty(): Rig.cena(fila.pop_back())
 	get_viewport().disable_3d = not stream.ready_near or G.autotest != ""   # nada de desenhar 3D atras da tela de carregamento
 	if not stream.ready_near: warm = 0
 	else: warm += 1
-	if (warm > 8 or G.autotest != "") and fs.t > 0.5:
-		truck.freeze = false; G.boot_ok(); ui.loading(false); fs.go(&"MENU") if G.autotest == "" else start()
+	if warm == 1 and G.autotest == "": _amostra()
+	if (warm > 14 or G.autotest != "") and fs.t > 0.5 and fila.is_empty():
+		if amostra: amostra.queue_free(); amostra = null
+		truck.freeze = false; espera = 4.0; G.boot_ok(); ui.loading(false); fs.go(&"MENU") if G.autotest == "" else start()
+func _amostra() -> void:
+	amostra = Node3D.new(); cam.add_child(amostra); amostra.position = Vector3(0, 0, -9); var i := [0]   # em lista: a funcao abaixo copia numeros soltos
+	var bota := func(n: Node3D, tam: float): amostra.add_child(n); n.position = Vector3((i[0] % 14 - 6.5) * 0.7, (i[0] / 14 - 2.5) * 0.9, 0); i[0] += 1; n.scale = Vector3.ONE * 0.5 / maxf(tam, 0.1)
+	for k in M.lib:
+		var me: Mesh = M.lib[k]; var t := me.get_aabb().get_longest_axis_size(); var mi := MeshInstance3D.new(); mi.mesh = me; bota.call(mi, t)
+		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.use_colors = sky.compat; mm.mesh = me; mm.instance_count = 1; mm.set_instance_transform(0, Transform3D.IDENTITY); mm.set_instance_custom_data(0, Color(8, 20, 8, 0.4) if k == "tower" else Color(0, 0, 0, 0))
+		if sky.compat: mm.set_instance_color(0, Color.WHITE)
+		var mu := MultiMeshInstance3D.new(); mu.multimesh = mm; bota.call(mu, t)
+	for k in ["grifo", "t_bau"]: var r := Rig.new().setup(k, null, true); bota.call(r, 16.0); for b in r.beams: b.visible = true
+	bota.call(Led.quad("BR", "ROTA", "ROTA", 88, 0.09), 8.0); var l := Label3D.new(); l.text = "Rota 1"; l.font = M.f_sign; l.alpha_cut = Label3D.ALPHA_CUT_DISCARD; l.shaded = true; bota.call(l, 2.0)
+	for m in [M.ocean, M.river, M.road, M.terrain]: var q := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(1, 1); pm.material = m; q.mesh = pm; bota.call(q, 1.0)
+	for p in [truck.rig.p_smoke, truck.rig.p_dust, truck.rig.p_spray]: if p: var c: GPUParticles3D = p.duplicate(); c.emitting = true; bota.call(c, 2.0)
+	var o := OmniLight3D.new(); o.omni_range = 4; amostra.add_child(o); var sp := SpotLight3D.new(); amostra.add_child(sp)
 func start() -> void:
 	ui.clear(); playing = true; walking = false; G.p.started = true; fs.go(&"DIRIGE"); truck.hand = false; quest.resume()
 	if G.p.done == 0 and G.p.job.is_empty(): G.say("Abra o tablet e aceite seu primeiro frete", 1)
@@ -341,14 +360,36 @@ func _process(dt: float) -> void:
 	if Engine.get_process_frames() % 120 == 0: truck.rig.set_dirt(clampf(0.12 + fmod(G.p.km, 900.0) / 1400.0 - Sky3D.wet * 0.2, 0.05, 0.7))
 	_camera(dt); stream.focus = cam.global_position + W.origin if fs.st != &"CARREGA" else truck.abs_pos(); _autoscale(dt)
 
+## fluidez automatica: baixa a resolucao, depois o nivel, por fim trava em 30 quadros estaveis. Subir e raro, para nao oscilar
+var ruim := 0.0
+var bom := 0.0
+var teto := 1.0
+var subiu := 1e9
+var espera := 4.0
+var at := 0.0
+func recomeca() -> void: auto_s = 1.0; teto = 1.0; ruim = 0.0; bom = 0.0; espera = 4.0
 func _autoscale(dt: float) -> void:
-	fps_a = lerpf(fps_a, 1.0 / maxf(dt, 0.001), 0.03)
-	if not G.set_.auto or G.autotest != "" or fs.is_(&"CARREGA") or Engine.get_process_frames() % 45 != 0: return
-	var tg: float = minf(G.set_.fps, DisplayServer.screen_get_refresh_rate() if DisplayServer.screen_get_refresh_rate() > 20 else 60.0); var o := auto_s
-	if fps_a < tg * 0.82: auto_s = maxf(0.55, auto_s - 0.06)
-	elif fps_a > tg * 0.96: auto_s = minf(1.0, auto_s + 0.03)
-	if o != auto_s: var v := get_viewport(); v.scaling_3d_scale = maxf(0.42, G.q.scale * auto_s); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if v.scaling_3d_scale < 0.99 and not sky.lite else Viewport.SCALING_3D_MODE_BILINEAR
-	if auto_s <= 0.56 and fps_a < tg * 0.55 and G.set_.q == -1 and G.detect() > 0 and not has_meta("low"): set_meta("low", 1); G.preset(maxi(0, G.detect() - 1)); G.changed.emit()
+	if dt > 0.5 or fs.is_(&"CARREGA"): espera = maxf(espera, 2.0); return
+	fps_a = lerpf(fps_a, 1.0 / maxf(dt, 0.001), 0.04); espera -= dt; at += dt; subiu += dt
+	if not G.set_.auto or G.autotest != "" or at < 0.7: return
+	at = 0.0
+	if espera > 0.0 or not stream.ready_near: return
+	var hz := DisplayServer.screen_get_refresh_rate(); var tg: float = minf(Engine.max_fps, hz if hz > 20 else 60.0); var o := auto_s; ajusta(fps_a, tg)
+	if o != auto_s: var v := get_viewport(); v.scaling_3d_scale = maxf(0.36, G.q.scale * auto_s); v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if v.scaling_3d_scale < 0.99 and not sky.lite else Viewport.SCALING_3D_MODE_BILINEAR; espera = 1.2
+func ajusta(f: float, tg: float) -> void:
+	if f < tg * 0.86:
+		bom = 0.0; ruim += 0.7
+		if auto_s > 0.61:
+			if subiu < 10.0: teto = maxf(0.6, auto_s - 0.1)
+			auto_s = maxf(0.6, auto_s - (0.2 if f < tg * 0.6 else 0.1)); ruim = 0.0
+		elif ruim > 3.0:
+			ruim = 0.0; var r: int = G.ORDEM.find(G.auto_q()); espera = 5.0
+			if G.set_.q == -1 and r > 0 and (f < 29.0 or r > 2 or tg <= 30): G.set_.nivel = G.ORDEM[r - 1]; G.save_cfg(); G.apply_quality(); teto = 1.0; auto_s = 0.8
+			elif tg > 30.0: Engine.max_fps = 30; teto = 1.0
+	elif f > tg * 0.96:
+		ruim = 0.0; bom += 0.7
+		if bom > 12.0 and auto_s < teto - 0.01: auto_s = minf(teto, auto_s + 0.1); bom = 0.0; subiu = 0.0
+	else: bom = 0.0; ruim = 0.0
 
 func _camera(dt: float) -> void:
 	var dm: bool = truck.rig.cab.dome if truck.rig.cab else false; cab_l.visible = dm or cam_mode == 1; cab_l.light_energy = 1.5 if dm else 0.42; cab_l.light_color = Color(1, 0.86, 0.66) if dm else Color(0.9, 0.94, 1); var T: Transform3D = truck.get_global_transform_interpolated(); var sp := absf(truck.vf); var up := Vector3.UP; var lk := touch.look * 0.0042; touch.look = Vector2.ZERO

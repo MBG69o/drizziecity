@@ -21,7 +21,9 @@ void fragment(){
 		float lane=t==1?3.6:hw; float lx=t==1?mod(ax-1.2,3.6)-1.8:ax-hw*.5; // trilha de pneus
 		float tr=exp(-pow((abs(lx)-.95)*2.6,2.)); c*=1.-.2*tr*(.6+.4*m.g); c*=mix(.82,1.16,m.r);
 		float patch_=step(.80,texture(macro,floor(vec2(x*.28,y*.06))*.173).g); c=mix(c,c*.66,patch_*.7);
+#ifndef LEVE
 		float ck=abs(texture(macro,p*.019+m.rg*.05).r-.47); float selo=smoothstep(.013,.006,ck)*smoothstep(.42,.62,m.b+mm.r*.3); c=mix(c,vec3(.022),selo*.75); n.b=mix(n.b,.42,selo); // trincas seladas com piche
+#endif
 		if(t==0){ mark=max(mark,band(ax,hw-.35,.07)); float sec=step(.45,fract(y/420.)); float solid=band(ax,.14,.055); float dash=band(x,0.,.07)*step(fract(y/12.),.34); float ce=mix(dash,solid,sec); mark=max(mark,ce); mc=mix(mc,vec3(.86,.58,.07),step(ax,.6)); }
 		if(t==1){ mark=max(band(ax,1.25,.07),band(ax,8.45,.07)); mark=max(mark,band(ax,4.85,.07)*step(fract(y/12.),.34)); mc=mix(mc,vec3(.86,.58,.07),step(ax,1.6)); }
 		if(t==2||t==4){ mark=band(x,0.,.06)*step(fract(y/6.),.4); mc=vec3(.86,.58,.07); }
@@ -35,12 +37,18 @@ void fragment(){
 	// bump mapping a partir do mapa de altura (sem tangentes)
 	vec2 b=(n.xy*2.-1.)*(1.1-mark*.5); vec3 N=normalize(normalize(wn)+vec3(b.x,0.,b.y)*.8);
 	float low=smoothstep(.62,.42,m.g*.6+mm.g*.25+n.a*.2+(dirt>0.?-.05:0.)); float pud=low*smoothstep(.35,.9,wetness)*(1.-edge*.6);
+#ifdef LEVE
+	vec2 rp=vec2(0.); float ring=0.;
+#else
 	float tt=TIME*3.; vec2 rp=fract(p*1.7+floor(tt)*vec2(.37,.71))-.5; float rr=length(rp); float ring=sin((rr-fract(tt)*.5)*60.)*exp(-pow((rr-fract(tt)*.5)*14.,2.))*rain*pud;
+#endif
 	N=normalize(mix(N,vec3(0.,1.,0.),pud*.96)+vec3(rp.x,0.,rp.y)*ring*1.4);
 	ALBEDO=c*mix(1.,.52,wetness*(walk?.6:1.))*mix(1.,.72,pud); ROUGHNESS=mix(mix(n.b,.55,mark*.5),mix(.34,.03,pud),wetness); SPECULAR=mix(.32,.55,wetness); METALLIC=0.; AO=mix(.75,1.,n.a);
 	NORMAL=normalize((VIEW_MATRIX*vec4(N,0.)).xyz);
+#ifndef LEVE
 	if(use_refl>.01&&wetness>.2){ // reflexo planar no asfalto molhado: espelho nas pocas, borrado na pelicula de agua
 		float fit=smoothstep(.55,.12,abs(dot(wp-refl_o,refl_n))); float F=.03+.97*pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),5.); float film=1.-pud; vec2 u=vec2(1.-SCREEN_UV.x,SCREEN_UV.y)+vec2(-(N.x-wn.x),N.z-wn.z)*mix(.05,.09,pud); vec3 pr=vec3(0.);
 		for(int i=0;i<5;i++) pr+=texture(refl,clamp(u+vec2(0.,(float(i)-2.)*.016*film),vec2(.002),vec2(.998))).rgb*.2;
 		float k=fit*use_refl*wetness*mix(.55,1.,pud)*(walk?.5:1.)*(1.-edge*.7); EMISSION+=pr*F*k; SPECULAR*=1.-k*.85; ALBEDO*=1.-F*k; }
+#endif
 }

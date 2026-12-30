@@ -3,6 +3,9 @@ extends Node
 var lib := {}
 var mats := {}
 var macro: Texture2D
+var borrao: StandardMaterial3D
+func sombra(p: Node3D, larg: float, comp: float, z := 0.0) -> void:
+	var n := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(larg * 1.35, comp * 1.15); q.material = borrao; n.mesh = q; n.position = Vector3(0, 0.06, z); n.layers = 2; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.visible = G.q.shadow <= 0; n.add_to_group("borrao"); p.add_child(n)
 var terrain: ShaderMaterial
 var road: ShaderMaterial
 var ocean: ShaderMaterial
@@ -16,15 +19,28 @@ var f_b: Font
 var f_txt: Font
 var f_sign: Font
 
+## materiais que tem versao leve (sem refracao, relevo fino, salas nas janelas...) para celulares modestos
+const LEVES := ["terrain", "road", "water", "facade", "wall", "foliage", "glass"]
+var vivos := []
+func troca() -> void:
+	var v := []
+	for x in vivos:
+		var m = x[0].get_ref()
+		if m: m.shader = sh(x[1]); v.append(x)
+	vivos = v
 func sh(n: String) -> Shader:
+	var arq := n; var leve: bool = G.q.leve and n in LEVES
+	if leve: n += "_leve"
 	if _sh.has(n): return _sh[n]
-	var r: Shader = load("res://shaders/%s.gdshader" % n)
+	var r: Shader = load("res://shaders/%s.gdshader" % arq)
+	if leve: var c := Shader.new(); c.code = r.code.replace("shader_type spatial;", "shader_type spatial;\n#define LEVE\n"); r = c
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":   # motor Compativel: sem vento por vertice
 		var c := Shader.new(); c.code = r.code.replace("global uniform vec3 wind;", "const vec3 wind=vec3(0.);").replace("global uniform vec3 world_off;", "const vec3 world_off=vec3(0.);").replace("global uniform vec3 sun_dir;", "const vec3 sun_dir=vec3(.4,.8,.3);").replace("*2.-1.,dz,1.)", "*2.-1.,dz*2.-1.,1.)").replace("*2.-1.,d2,1.)", "*2.-1.,d2*2.-1.,1.)"); r = c
 	_sh[n] = r; return r
 var _sh := {}
 func smat(n: String, p := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = sh(n)
+	if n in LEVES: vivos.append([weakref(m), n])
 	for k in p: m.set_shader_parameter(k, p[k])
 	return m
 func std(c: Color, r := 0.7, m := 0.0, em := 0.0) -> StandardMaterial3D:
@@ -38,7 +54,7 @@ func screen_mat() -> StandardMaterial3D: var s := std(Color(0.02, 0.03, 0.03), 0
 func wood_mat() -> StandardMaterial3D:
 	var s := std(Color(1, 1, 1), 0.22); s.albedo_texture = load("res://assets/textures/woodtrim.png"); s.uv1_scale = Vector3(2.2, 5, 1); s.clearcoat_enabled = true; s.clearcoat = 0.7; s.clearcoat_roughness = 0.08; return s
 func _ready() -> void:
-	var T := "res://assets/textures/"
+	G.changed.connect(troca); var T := "res://assets/textures/"
 	macro = load(T + "foam_noise.png"); smoke = load(T + "smoke.png"); glow = load(T + "glow.png")
 	f_ui = load("res://assets/fonts/barlow-condensed-latin-500-normal.woff2"); f_b = load("res://assets/fonts/barlow-condensed-latin-700-normal.woff2"); f_txt = load("res://assets/fonts/barlow-latin-500-normal.woff2"); f_sign = load("res://assets/fonts/overpass-latin-700-normal.woff2")
 	var ta = load(T + "terrain_albedo.png"); var tn = load(T + "terrain_nrh.png"); var wa = load(T + "wall_albedo.png"); var wn = load(T + "wall_nrh.png")
@@ -64,6 +80,9 @@ func _ready() -> void:
 	var u := BoxMesh.new(); u.material = facade; lib["tower"] = u
 	var pm := BoxMesh.new(); pm.material = mats.concrete; lib["ubox"] = pm
 	lib["pmv"] = Led.portico()
+	# sombra simples sob os veiculos quando a sombra do sol esta desligada
+	var bg := Gradient.new(); bg.set_color(0, Color(0, 0, 0, 0.62)); bg.set_color(1, Color(0, 0, 0, 0)); bg.add_point(0.55, Color(0, 0, 0, 0.5)); var bt := GradientTexture2D.new(); bt.gradient = bg; bt.fill = GradientTexture2D.FILL_SQUARE; bt.fill_from = Vector2(0.5, 0.5); bt.fill_to = Vector2(1, 0.5); bt.width = 64; bt.height = 64
+	borrao = StandardMaterial3D.new(); borrao.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; borrao.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; borrao.albedo_texture = bt; borrao.render_priority = -1
 	# passaro
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for v in [Vector3(0, 0, -0.35), Vector3(0.75, 0, 0.05), Vector3(0, 0, 0.2), Vector3(0, 0, -0.35), Vector3(0, 0, 0.2), Vector3(-0.75, 0, 0.05), Vector3(-0.09, 0, 0.1), Vector3(0.09, 0, 0.1), Vector3(0, 0, 0.5)]: st.set_normal(Vector3.UP); st.add_vertex(v)
@@ -73,6 +92,12 @@ func _collect(s: Node) -> void:
 	for c in s.get_children(): _collect(c)
 	if s is MeshInstance3D:
 		lib[String(s.name)] = remat(s.mesh)
+
+## veste um objeto com os materiais do jogo sem copiar a malha: todos os veiculos iguais dividem a mesma geometria
+func veste(n: MeshInstance3D, over := {}) -> void:
+	for i in n.mesh.get_surface_count():
+		var o = n.mesh.surface_get_material(i); var k: String = o.resource_name if o else ""; var r = over.get(k, mats.get(k))
+		if r: n.set_surface_override_material(i, r)
 
 func remat(m: Mesh, over := {}) -> Mesh:
 	for i in m.get_surface_count():

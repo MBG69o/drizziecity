@@ -32,6 +32,9 @@ func _go() -> void:
 				m.sky.weather(StringName(a[1])); var g = {"TEMPESTADE": [1.0, 1.0, 1.0], "CHUVA": [0.9, 0.6, 1.0], "NUBLADO": [0.75, 0.0, 0.0], "LIMPO": [0.2, 0.0, 0.0], "NEBLINA": [0.6, 0.0, 0.3]}[a[1]]; Sky3D.rain = g[1]; Sky3D.wet = g[2]; m.sky.cover = g[0]
 			"hud": m.hud.modulate.a = float(a[1]); m.touch.modulate.a = float(a[1]); m.ui.root.modulate.a = float(a[1])
 			"nowait": pass
+			"off":
+				for n in ([m.hud] if a[1] == "hud" else ([m.touch] if a[1] == "touch" else ([m.traffic] if a[1] == "traffic" else ([m.sky] if a[1] == "sky" else ([m.truck.rig] + m.truck.rig.find_children("*", "", true, false) if a[1] == "rig" else []))))): n.set_process(false); n.set_physics_process(false)
+			"sim": sim(float(a[1]), float(a[2]))
 			"lights": m.truck.rig.lights = int(a[1])
 			"gas": m.bot = true; m.truck.hand = false; m.truck.throttle = float(a[1]); m.truck.brake = float(a[2]) if a.size() > 2 else 0.0; m.truck.steer_in = float(a[3]) if a.size() > 3 else 0.0
 			"trailer": m.spawn_trailer(a[1], float(a[2])); print("massa ", m.truck.mass_total())
@@ -131,6 +134,7 @@ func _go() -> void:
 				for c in W.cities:
 					if c.n == a[1]: m.set_city(c)
 				print("NAV ", m.nav.size(), " ", m.navi, " resta ", m.nav_left)
+			"lag": await lag(float(a[1]), float(a[2]) / 3.6)
 			"auto": await auto(float(a[1]), float(a[2]) / 3.6)
 			"q": G.preset(int(a[1])); G.changed.emit()
 			"set": G.set_[a[1]] = int(a[2]); G.apply_quality()
@@ -163,3 +167,36 @@ func poi_tp(o: Array) -> void:
 
 func _touch(i: int, p: Vector2, on: bool) -> void:
 	var e := InputEventScreenTouch.new(); e.index = i; e.position = get_viewport().get_final_transform() * p; e.pressed = on; Input.parse_input_event(e)
+
+# mede travadas: dirige pelo GPS e registra o tempo real de cada quadro
+## aparelho de mentira: quadro = cpu + pixels * custo * peso do nivel; confere onde a regulagem automatica para
+func sim(cpu: float, gpu: float) -> void:
+	G.set_.q = -1; G.set_.nivel = -1; Engine.max_fps = 60; m.recomeca(); G.apply_quality(); var peso := [0.55, 1.0, 1.6, 2.2, 0.4]; var h := []; var f := 60.0; var t := 0.0; var tr := 0; var u := ""; var ba := 0.0
+	while t < 150.0:
+		var n: int = G.auto_q(); var sc: float = maxf(0.36, G.q.scale * m.auto_s); var ms: float = maxf(1000.0 / Engine.max_fps, maxf(cpu * (0.7 if G.q.leve else 1.0), gpu * peso[n] * sc * sc)); f = lerpf(f, 1000.0 / ms, 0.8); m.espera -= 0.7; m.subiu += 0.7; t += 0.7
+		if m.espera <= 0.0: var o: float = m.auto_s; m.ajusta(f, Engine.max_fps); if o != m.auto_s: m.espera = 1.2
+		var w := "%s %.2f lim%d" % [G.q.nm, sc, Engine.max_fps]
+		if w != u: u = w; tr += 1; h.append("%.0fs %s %.0ffps" % [t, w, f]); ba = t
+	print("STAT sim cpu=%.0f gpu=%.0f trocas=%d ultima=%.0fs final=%s %.0ffps | " % [cpu, gpu, tr, ba, u, f], h)
+
+func lag(t: float, vmax: float) -> void:
+	m.stream.prof = []; var fr := []; var fis := []; var ev := []; var go := [true]; var pf := [0]
+	var mk := func(): pf[0] = Time.get_ticks_usec()
+	get_tree().physics_frame.connect(mk)
+	var f := func():
+		var l := Time.get_ticks_usec(); var ne := 0
+		while go[0]:
+			await get_tree().process_frame
+			if not go[0]: return
+			var n := Time.get_ticks_usec(); fr.append(n - l); fis.append(n - pf[0] if pf[0] > l else 0); ev.append(m.stream.prof.slice(ne)); ne = m.stream.prof.size(); l = n
+	f.call(); await auto(t, vmax); go[0] = false; get_tree().physics_frame.disconnect(mk); var o: Array = fr.duplicate(); o.sort(); var s := 0
+	for x in o: s += x
+	print("STAT lag quadros=%d media=%.2f p95=%.2f p99=%.2f max=%.2f acima8=%d acima16=%d ms" % [o.size(), s / 1000.0 / o.size(), o[int(o.size() * 0.95)] / 1000.0, o[int(o.size() * 0.99)] / 1000.0, o[-1] / 1000.0, o.filter(func(x): return x > 8000).size(), o.filter(func(x): return x > 16000).size()])
+	var g := {}
+	for p in m.stream.prof:
+		var k: String = p[1] if p[1] is String else ("detalhe" if p[1] is Vector2i else ("capim" if p[1] is Vector4i else "relevo%d" % p[1].x)); if not g.has(k): g[k] = [0, 0, 0]
+		g[k][0] += 1; g[k][1] += p[0]; g[k][2] = maxi(g[k][2], p[0])
+	for k in g: print("STAT lag %s n=%d media=%.2f max=%.2f ms" % [k, g[k][0], g[k][1] / 1000.0 / g[k][0], g[k][2] / 1000.0])
+	var ord := range(fr.size()); ord.sort_custom(func(a, b): return fr[a] > fr[b])
+	for q in ord.slice(0, 14): print("STAT pico q=%d total=%.1f fisica=%.1f %s" % [q, fr[q] / 1000.0, fis[q] / 1000.0, ev[q].map(func(e): return "%s:%.1f" % [e[1], e[0] / 1000.0])])
+	m.stream.prof = null
