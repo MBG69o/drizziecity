@@ -37,7 +37,7 @@ const Visao = {
     const h = y1 - ey, v = h / (h > 0 ? dn : dn + hyp(x1 - x0, z1 - z0)) + .004, H0 = this.H[k], K = NBIN / TAU, i1 = Math.min(NBIN - 1, Math.ceil((a1 + PI) * K)); for (let i = Math.max(0, Math.floor((a0 + PI) * K) - 1); i <= i1; i++) if (H0[i] < v) return false; return true;
   },
   antes(cam) { // logo antes de desenhar
-    const n = this.n = { fora: 0, tapados: 0, simples: 0, cheios: 0 }, E = this.escondidos; E.length = 0; const x = cam.position.x, z = cam.position.z, q = Mundo.q, som = q ? 100 : 0, alc = [60, 105, 160][q];
+    const n = this.n = { fora: 0, tapados: 0, simples: 0, cheios: 0 }, E = this.escondidos; E.length = 0; const x = cam.position.x, z = cam.position.z, q = Mundo.q, som = q ? 100 - Carga.n * 14 : 0, lg = Carga.longe, alc = [60, 105, 160][q] * lg;
     this.fr.setFromProjectionMatrix(this.mt.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const oc = this.pode = this.on && Math.abs(cam.matrixWorld.elements[9]) < .7 && cam.position.y - H(x, z) < 45; if (oc) { this.juntar(x, z); this.horizonte(cam); }
     const some = o => { if (o.visible) { o.visible = false; E.push(o); } };
     for (const b of blocos.values()) { if (!b.g.visible || !b.cel) continue;
@@ -48,7 +48,7 @@ const Visao = {
       if (oc && b.pl) for (const p of b.pl) if (this.tapada(p.lx[0], p.lx[1], p.lx[2], p.lx[3], p.lx[4])) some(p);
     }
     vegLonge();
-    for (const v of J.carros) { const d = hyp(v.x - x, v.z - z); if (v.cm && v.gl) { const l = this.lod && !v.explodiu && d > (v.longe ? .9 : 1) * [38, cel0 ? 45 : 60, cel0 ? 55 : 85][q] ? 1 : 0; if (l !== (v.longe || 0)) { v.longe = l; v.cm.geometry = l ? inteiro(v) : v.gc; if (!v.fr) for (const r of v.rodas) r.visible = !l; } const rl = this.lod && d > (v.rlonge ? .9 : 1) * [16, 22, 28][q] ? 1 : 0; if (rl !== (v.rlonge || 0)) { v.rlonge = rl; for (const r of v.rodas) { r.gc = r.gc || r.geometry; r.geometry = rl ? rodaLeve(r.gc) : r.gc; } } } if (oc && v !== J.v && d > som && d > 18 && v.g.visible && !v.d.voa && v.y - H(v.x, v.z) < 2) { const r = v.d.L * .5 + .8; if (this.tapada(v.x - r, v.y + 4, v.z - r, v.x + r, v.z + r)) { some(v.g); n.tapados++; } } }
+    for (const v of J.carros) { const d = hyp(v.x - x, v.z - z); if (v.cm && v.gl) { const l = this.lod && !v.explodiu && d > (v.longe ? .9 : 1) * [38, cel0 ? 45 : 60, cel0 ? 55 : 85][q] * lg ? 1 : 0; if (l !== (v.longe || 0)) { v.longe = l; v.cm.geometry = l ? inteiro(v) : v.gc; if (!v.fr) for (const r of v.rodas) r.visible = !l; } const rl = this.lod && d > (v.rlonge ? .9 : 1) * [16, 22, 28][q] * lg ? 1 : 0; if (rl !== (v.rlonge || 0)) { v.rlonge = rl; for (const r of v.rodas) { r.gc = r.gc || r.geometry; r.geometry = rl ? rodaLeve(r.gc) : r.gc; } } } if (oc && v !== J.v && d > som && d > 18 && v.g.visible && !v.d.voa && v.y - H(v.x, v.z) < 2) { const r = v.d.L * .5 + .8; if (this.tapada(v.x - r, v.y + 4, v.z - r, v.x + r, v.z + r)) { some(v.g); n.tapados++; } } }
     if (oc) for (const p of J.gente) if (p !== J.p && p.m.visible && !p.veic && p.y - H(p.x, p.z) < 2) { const d = hyp(p.x - x, p.z - z); if (d > som && d > 16 && this.tapada(p.x - .9, p.y + 2.3, p.z - .9, p.x + .9, p.z + .9)) { some(p.m); n.tapados++; } }
     caixasLonge();
   },

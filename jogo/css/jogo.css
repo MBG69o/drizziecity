@@ -75,3 +75,7 @@ body.deitado{--vw:1vh;--vh:1vw;position:fixed;left:0;top:0;transform-origin:0 0;
 
 .campo{font:600 18px var(--fv);padding:12px 14px;margin:0 0 8px;border:0;border-radius:6px;background:var(--papel);color:var(--tinta);width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
 #menuL.grade{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px}#menuL.grade button{flex-direction:column;justify-content:center;gap:4px;min-height:104px;padding:9px 6px;text-align:center}#menuL.grade span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;line-height:1.05}#menuL.grade span .ic{width:36px;height:36px;margin:0}#menuL.grade small{text-align:center;font-size:14px}
+
+#menuL button{transition:opacity .26s ease-out,transform .3s cubic-bezier(.2,.8,.3,1),background .12s}#menuL button.fora{opacity:0;transform:translateX(-26px) scale(.97)}#menuL.grade button.fora{transform:translateY(24px) scale(.94)}
+#menuL{--a:0px;--b:0px;-webkit-mask-image:linear-gradient(#0000,#000 var(--a),#000 calc(100% - var(--b)),#0000);mask-image:linear-gradient(#0000,#000 var(--a),#000 calc(100% - var(--b)),#0000)}#menuL.acima{--a:26px}#menuL.abaixo{--b:34px}
+@media (prefers-reduced-motion:reduce){#menuL button{transition:none}}

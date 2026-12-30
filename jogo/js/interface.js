@@ -1,5 +1,13 @@
 // Interface: HUD, minimapa, mapa, celular, menus, toque.
 'use strict';
+// Rolagem animada das listas: cada linha entra deslizando quando chega à parte visível, e as pontas esmaecem onde ainda há o que ver.
+const Rolagem = {
+  liga(L, mesmo) {
+    if (this.o) this.o.disconnect(); if (!L.dataset.r) { L.dataset.r = 1; L.addEventListener('scroll', () => this.pontas(L), { passive: true }); } this.pontas(L); if (mesmo || !window.IntersectionObserver || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    let n = 0; const B = [...L.children]; for (const b of B) b.classList.add('fora'); this.o = new IntersectionObserver(E => { let k = 0; for (const e of E) if (e.isIntersecting) { e.target.style.transitionDelay = (n ? k * 18 : k * 32) + 'ms'; k++; e.target.classList.remove('fora'); this.o.unobserve(e.target); } if (k) n = 1; }, { root: L, threshold: .05 }); for (const b of B) this.o.observe(b);
+  },
+  pontas(L) { L.classList.toggle('acima', L.scrollTop > 6); L.classList.toggle('abaixo', L.scrollHeight - L.clientHeight - L.scrollTop > 6); }
+};
 const UI = {
   t: {}, obj(t) { $('obj').innerHTML = fmt(t); $('obj').hidden = !t; }, aviso(t) { const d = document.createElement('div'); d.innerHTML = fmt(t); $('avisos').append(d); while ($('avisos').children.length > 4) $('avisos').firstChild.remove(); setTimeout(() => d.remove(), 4600); }, dica(t) { $('dica').innerHTML = fmt(t); $('dica').hidden = false; clearTimeout(this.td); this.td = setTimeout(() => $('dica').hidden = true, 9000); },
   titulo(a, b) { this.faixa(a, b, 'missao'); }, passou(n, g) { this.faixa('MISSÃO CUMPRIDA', n + (g ? ` · +R$ ${g}` : ''), 'ok'); }, falhou(n, m) { this.faixa('NÃO DEU CERTO', m || n, 'ruim'); }, segredo(a, b) { this.faixa(a, b + ' · +R$ 100', 'seg'); },
@@ -24,7 +32,7 @@ const UI = {
   cordel(n, v, tot) { $('cordel').hidden = false; $('cN').textContent = `Cartão-postal nº ${n} — ${tot} de 20`; $('cV').textContent = v.split(' / ').join('\n'); clearTimeout(this.tcd); this.tcd = setTimeout(() => $('cordel').hidden = true, 9000); },
   danca(N, t, ac, n, K) { const d = $('danca'); d.hidden = !N; if (!N) return; $('dP').textContent = `${ac} / ${n}`; $('dT').innerHTML = N.filter(o => !o.ok && o.t - t > -.3 && o.t - t < 2.2).map(o => `<i style="left:${o.k * 25 + 12.5}%;bottom:${12 + (o.t - t) * 40}%" class="k${o.k}">${K[o.k][0]}</i>`).join(''); },
   creditos() { $('cred').hidden = false; J.pausa = 1; document.exitPointerLock && document.exitPointerLock(); },
-  menu(tit, itens, sub) { J.pausa = 1; soltarMouse(); In.k = {}; $('menuL').innerHTML = $('menuL').className = ''; $('menuT').textContent = tit; $('menuS').textContent = sub || ''; for (const [n, d, f, off] of itens) { const b = document.createElement('button'); b.disabled = !!off; const s = document.createElement('span'), r = document.createElement('small'); s.innerHTML = fmt(n); r.innerHTML = fmt(d); b.append(s, r); b.onclick = () => { Som.fx('clique'); f(); }; $('menuL').append(b); } $('menuBox').hidden = false; const p = $('menuL').querySelector('button:not(:disabled)'); if (p && !In.toque) p.focus(); },
+  menu(tit, itens, sub) { J.pausa = 1; soltarMouse(); In.k = {}; const L0 = $('menuL'), mesmo = !$('menuBox').hidden && $('menuT').textContent === tit, topo = mesmo ? L0.scrollTop : 0; L0.innerHTML = L0.className = ''; $('menuT').textContent = tit; $('menuS').textContent = sub || ''; for (const [n, d, f, off] of itens) { const b = document.createElement('button'); b.disabled = !!off; const s = document.createElement('span'), r = document.createElement('small'); s.innerHTML = fmt(n); r.innerHTML = fmt(d); b.append(s, r); b.onclick = () => { Som.fx('clique'); f(); }; $('menuL').append(b); } $('menuBox').hidden = false; const p = $('menuL').querySelector('button:not(:disabled)'); if (p && !In.toque) p.focus({ preventScroll: mesmo }); L0.scrollTop = topo; Rolagem.liga(L0, mesmo); },
   fechar() { $('menuBox').hidden = true; $('mapa').hidden = true; $('cred').hidden = true; J.pausa = 0; In.hit = {}; In.k = {}; prenderMouse(); }
 };
 function soltarMouse() { if (document.pointerLockElement) document.exitPointerLock(); }

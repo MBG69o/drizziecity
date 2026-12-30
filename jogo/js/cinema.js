@@ -155,7 +155,7 @@ float es=smoothstep(.16,.0,pr+.10*(rg(vW.xz*2.+tempo*.4)-.5)+.03*sin(tempo*.9+rg
     }; return m;
   },
   antes(w, h) { // só separa a água em outra passada quando há açude à vista e perto
-    const p = Fx.refracao && !Fx.eco && Mundo.q > 0 && this.perto(); this.u.refr.value = p ? 1 : 0; if (!p) { cam.layers.enable(1); return false; } cam.layers.disable(1); this.u.tFun.value = Pos.al.texture; this.u.tPro.value = Pos.al.depthTexture; this.u.tela.value.set(w, h); this.u.nf.value.set(cam.near, cam.far); return true;
+    const p = Fx.refracao && !Fx.eco && Mundo.q > 0 && this.perto(); this.u.refr.value = p ? 1 : 0; if (!p) { cam.layers.enable(1); this.u.tFun.value = this.u.tPro.value = null; return false; } cam.layers.disable(1); this.u.tFun.value = Pos.al.texture; this.u.tPro.value = Pos.al.depthTexture; this.u.tela.value.set(w, h); this.u.nf.value.set(cam.near, cam.far); return true;
   },
   perto() { const c = cam.position; for (const a of acudes) { const dx = a.x - c.x, dz = a.z - c.z, d = hyp(dx, dz) - a.r; if (d < 170 && (d < 8 || dx * Olhar.fx + dz * Olhar.fz > -a.r)) return true; } return false; },
   depois(cena) { const a = rend.autoClear, m = cena.matrixWorldAutoUpdate; rend.setRenderTarget(null); cam.layers.set(1); rend.autoClear = false; cena.matrixWorldAutoUpdate = false; const s = rend.shadowMap.needsUpdate; rend.shadowMap.needsUpdate = false; rend.setRenderTarget(Pos.al); rend.render(cena, cam); rend.shadowMap.needsUpdate = s; rend.autoClear = a; cena.matrixWorldAutoUpdate = m; cam.layers.set(0); }

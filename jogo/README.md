@@ -78,12 +78,17 @@ dá para ver fachadas, portas nem cores de parede: isso continua aproximado.
 Em **Opções**:
 
 - **Qualidade gráfica**: Leve, HD+ e Full HD. No computador são 720, 900 e 1080 linhas; no celular, 540, 720 e 1080.
-  O computador começa em HD+ e o celular em Leve, que desenha direto na tela, sem os efeitos pesados.
+  O computador começa em HD+. No celular, a primeira abertura desenha alguns quadros em HD+ e mede a placa de vídeo: só fica
+  em Leve, sem os efeitos pesados, o aparelho que não aguenta nem com economia.
 - **Limite de quadros**: 30, 60, 90 ou 120 por segundo. 120 só aparece em tela de 120 Hz ou mais.
 - **Resolução automática**: quando o aparelho não acompanha, a imagem perde um pouco de nitidez em vez de travar. Se ainda
   não bastar, o jogo baixa a qualidade sozinho e avisa. Ele guarda a nitidez que o aparelho aguentou e já começa nela na
   próxima vez; abaixo do máximo, a imagem é ampliada com um filtro que mantém os contornos. Se foi você quem escolheu a
   qualidade, ela só cai abaixo de 22 fps.
+- **Economia automática** (`js/economia.js`): antes de baixar a qualidade ou pausar um efeito, o jogo barateia o que quase não
+  se nota, em três degraus: modelos simples mais perto, menos leituras de textura, sombra e luz volumétrica em mapas menores,
+  gente e carros distantes calculados em quadros alternados e ruas com menos movimento. O degrau fica guardado no aparelho e
+  volta atrás quando sobra folga.
 - **Mostrar fps**.
 - **Efeitos visuais**: liga e desliga, um a um, o capim procedural, os reflexos planares, a luz volumétrica e o brilho, e
   escolhe o estilo de cor. Reflexos e luz volumétrica só existem de HD+ para cima e pausam sozinhos quando o fps cai.
@@ -91,6 +96,10 @@ Em **Opções**:
 Desde a 2.0 o acabamento inclui céu HDR com nuvens volumétricas, água com refração e cáustica, sombras de borda macia, oclusão de
 ambiente, profundidade de campo nas conversas, desfoque de movimento, partículas iluminadas, lâmpadas nas fachadas e grão de filme.
 Cada um tem a sua chave em **Efeitos visuais**; no modo Leve quase todos ficam desligados.
+
+Desde a 2.1 há letreiros luminosos (LED com hora e temperatura, néon, cruz de farmácia, poste de barbeiro e varal de lâmpadas,
+com textos genéricos), pedras de granito esculpidas por ruído (`js/rochas.js`), remendos e trincas no asfalto, chuva escorrida
+e reboco caído nas paredes, e menus cujos itens entram conforme a rolagem.
 
 Os reflexos aparecem nos açudes e no chão molhado. Capim e pedras são criados na própria placa de vídeo, em volta da câmera.
 
@@ -165,7 +174,7 @@ personagens, crimes e empresas da trama são fictícios.
 ## Arquivos
 
 - `js/nucleo.js` utilitários, entrada e som · `materiais.js` texturas e materiais · `mundo.js` mapa e clima ·
-  `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `fisica.js` (pneus, marchas e colisões) · `movimento.js` (passada, equilíbrio e quedas das pessoas) · `visao.js` (frustum culling, occlusion culling e LOD) · `corpos.js` (corpos rígidos, raios e suspensão) · `maquina.js` (estados das pessoas) · `mochila.js` · `modulos.js` · `cinema.js` (céu, água, partículas, objetos e lente) · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
+  `posfx.js` acabamento da imagem · `efeitos.js` capim, reflexos e cor · `personagens.js` · `heroi3d.js` importação de GLB · `carrocerias.js` (carros, ônibus, caminhões) · `motos.js` (motos e postura do piloto) · `veiculos.js` · `fisica.js` (pneus, marchas e colisões) · `movimento.js` (passada, equilíbrio e quedas das pessoas) · `visao.js` (frustum culling, occlusion culling e LOD) · `corpos.js` (corpos rígidos, raios e suspensão) · `maquina.js` (estados das pessoas) · `mochila.js` · `economia.js` (níveis de economia) · `modulos.js` · `rochas.js` · `letreiros.js` · `cinema.js` (céu, água, partículas, objetos e lente) · `jogo.js` regras, IA e polícia · `missoes.js` · `eventos.js` eventos, segredos e lojas ·
   `icones.js` · `controles.js` (toque) · `interface.js` · `principal.js`
 - `serras.js` relevo distante e nomes dos cumes; `data/serras.js` e a altura dos morros em `data/mapa.js` vêm de `python3 serras.py <pasta com osm/> mapa.js serras.js`, depois do `gerar_mapa.py`.
 - `data/mapa.js`: gerado por `ferramentas/`. Para refazer: `python3 baixar_dados.py <tema>` para cada tema,
